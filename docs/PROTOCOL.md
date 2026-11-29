@@ -28,6 +28,12 @@ Count a search as complete when its candidate history and all four rounds are pr
 
 The first 20-pair batch used one SQLite ledger across compute nodes. Accounting errors interrupted eight searches and were recorded as candidate failures in eleven others. Four pairs received all 16 replies on both sides. Retain the raw first-batch data and these four descriptive pairs in the experiment records. Score the full rerun with the original cases and seeds from its fresh registration.
 
+## Scoped specialist variant
+
+In `single` and `multi` every stage receives the same shared context, so the role comparison isolates the effect of the system prompts. The optional `multi_scoped` variant keeps the four `multi` prompts but gives each role only the evidence its job needs. The analyst receives the incumbent's measurements and counters, the attempt history and any knowledge cards, but no code. The advisor receives the analysis, the incumbent and starting code, the history and the cards. The implementer receives the advice, the incumbent and starting code, the shared API guidance and the most recent failure, without the history or counters. The reviewer receives the measured candidate, the advice and the incumbent's measurements. Candidate, call and token budgets and the judge are unchanged. [Scopes](../kernel_study/agents/local.py)
+
+Register it with `"scoped": true` in `role-study.json`. Each case and seed then adds a `multi_scoped` search (and `multi_scoped_knowledge` when cards are registered), with comparisons against `multi` on the shared context and against `single`. The schedules of registrations without the key are unchanged. Because only the analyst receives the starting counters, the matched-evidence check for a scoped search requires them in the analysis prompt alone. `kernel-study run scoped-smoke` runs one scoped matvec search outside the registered comparison.
+
 ## Analysis in the original proposal
 
 The original twelve-case design specified 20 candidates and 100 calls per search, with three seeds for each of four role and knowledge conditions. Its source-only and configuration-control runs retain their original measurement protocols. The public role comparison reports results separately by model snapshot, provider, source and GPU.

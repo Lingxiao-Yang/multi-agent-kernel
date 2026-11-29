@@ -46,7 +46,7 @@ def jobs(plan, phase):
     if phase=='matched-smoke':
         spec = plan['phases'][phase]
         return [(spec['case'],agent,spec['seed']) for agent in ('greedy','single')]
-    standalone = {'smoke':'single', 'multi-smoke':'multi', 'calibration':'greedy'}
+    standalone = {'smoke':'single', 'multi-smoke':'multi', 'scoped-smoke':'multi_scoped', 'calibration':'greedy'}
     if phase in standalone:
         phase_plan = plan['phases'][phase]
         return [(phase_plan['case'],standalone[phase],phase_plan['seed'])]
@@ -148,21 +148,27 @@ def shared_start_metrics(directory, source):
     return metrics
 
 
-def check_single_evidence(directory, evidence, specs):
+def evidence_stages(agent):
+    # A scoped specialist team gives the starting counters to its analyst only.
+    return ('analyze',) if agent.startswith('multi_scoped') else ('analyze','advise','implement')
+
+
+def check_single_evidence(directory, evidence, specs, required=('analyze','advise','implement')):
     stages = {}
     with (directory/'model_events.jsonl').open() as stream:
         for request in map(json.loads, stream):
             if request['event'] != 'request':
                 continue
             prompt = json.loads(next(m['content'] for m in request['messages'] if m['role']=='user'))
-            if prompt['incumbent'].get('id',0) != 0:
+            incumbent = prompt.get('incumbent',{})
+            if incumbent.get('id',0) != 0 or 'result' not in incumbent:
                 continue
-            ncu = prompt['incumbent']['result'].get('profile',{}).get('ncu',{})
+            ncu = incumbent['result'].get('profile',{}).get('ncu',{})
             identical = (ncu.get('metrics')==evidence['metrics'] and
                          ncu.get('roofline')==evidence['roofline'] and prompt['hardware']['specs']==specs)
             stage = request['stage']
             stages[stage] = stages.get(stage,True) and identical
-    return dict(stages=stages, identical={'analyze','advise','implement'} <= stages.keys() and all(stages.values()),
+    return dict(stages=stages, identical=all(stages.get(stage,False) for stage in required) and all(stages.values()),
                 metric_count=sum(len(row) for row in evidence['metrics'].values()), metric_hash=digest(evidence['metrics']))
 
 
@@ -237,7 +243,8 @@ def run_job(args, plan, case_id, agent, seed, retry=False):
         result = search(case,agent,seed,protocol,provider,output)
     audit(output,agent)
     if 'shared_ncu_metrics' in protocol and result['status']=='complete':
-        report = check_single_evidence(output,describe_ncu(protocol['shared_ncu_metrics']),plan['gpu_specs'])
+        report = check_single_evidence(output,describe_ncu(protocol['shared_ncu_metrics']),plan['gpu_specs'],
+                                       evidence_stages(agent))
         write_json(output/'matched-evidence.json',report)
         if not report['identical']:
             raise ValueError('the actual model prompts did not match the registered hardware evidence')
