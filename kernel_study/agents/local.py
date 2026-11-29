@@ -35,6 +35,41 @@ STAGE_CONTRACTS = {
 }
 
 
+# ``multi_scoped`` keeps the four role prompts of ``multi`` but gives each role only its own evidence.
+# The analyst sees measurements and outcomes without code, the advisor turns the analysis into a plan
+# for the current code, the implementer sees the plan, the code and the last failure, and the reviewer
+# sees the measured candidate. ``single`` and ``multi`` still receive the full shared context.
+SCOPES = {
+    'analyze': ('case','attempt','budget','hardware','incumbent.result','history','knowledge_cards'),
+    'advise': ('case','attempt','budget','hardware','incumbent.source','starting_module','analyze','history',
+               'knowledge_cards','shared_api_guidance'),
+    'implement': ('case','attempt','budget','hardware','incumbent.source','starting_module','advise',
+                  'previous_proposal','last_failure','shared_api_guidance','api_documentation'),
+    'review': ('case','attempt','budget','incumbent.result','advise','proposed_candidate','measured_result'),
+}
+
+
+def scoped(variant):
+    return variant.startswith('multi_scoped')
+
+
+def scoped_view(stage, context, history=()):
+    """The part of the shared search state that one specialist role receives."""
+    view = {}
+    for key in SCOPES[stage]:
+        if key.startswith('incumbent.'):
+            part = key.split('.',1)[1]
+            view.setdefault('incumbent',{'id':context['incumbent']['id']})[part] = context['incumbent'][part]
+        elif key == 'last_failure':
+            if history and history[-1]['result']['status'] != 'ok':
+                view[key] = history_context(history[-1:])[0]
+        elif key in context:
+            view[key] = context[key]
+    if 'stage_instructions' in context:
+        view['stage_instructions'] = {stage: context['stage_instructions'][stage]}
+    return view
+
+
 class ProposalError(ValueError):
     pass
 
@@ -99,6 +134,8 @@ def search(case, variant, seed, protocol, provider, output, drop_role=None, drop
             replacement = 'advise' if stage == 'implement' else 'implement'
             system = ROLES[replacement] if variant.startswith('multi') else GENERAL
         prompt = system + '\n' + STAGE_CONTRACTS[stage]
+        if scoped(variant):
+            context = scoped_view(stage, context, history)
         event(log, 'model_request', stage=stage, system=prompt, context=context, budget=budget.snapshot())
         reply = provider.complete(prompt, context, stage, seed + budget.calls)
         budget.charge_tokens(reply.input_tokens, reply.output_tokens)

@@ -19,6 +19,8 @@ def registration(output, plan):
         raise ValueError('qualification seeds must be reported separately')
     if type(spec['knowledge']) is not bool:
         raise ValueError('register whether to include the knowledge-card variants')
+    if type(spec.get('scoped', False)) is not bool:
+        raise ValueError('register whether to include the scoped specialist variant')
     return spec
 
 
@@ -26,6 +28,11 @@ def comparisons(spec):
     pairs = [('single','multi')]
     if spec['knowledge']:
         pairs.extend([('single_knowledge','multi_knowledge'),('single','single_knowledge'),('multi','multi_knowledge')])
+    if spec.get('scoped'):
+        # Scoping is compared with the same prompts on a shared context, and with the single agent.
+        pairs.extend([('multi','multi_scoped'),('single','multi_scoped')])
+        if spec['knowledge']:
+            pairs.extend([('multi_knowledge','multi_scoped_knowledge'),('single_knowledge','multi_scoped_knowledge')])
     return pairs
 
 
@@ -39,6 +46,9 @@ def schedule(spec):
             if spec['knowledge']:
                 cards = [a+'_knowledge' for a in arms]
                 arms = cards+arms if (i+j//2)%2 else arms+cards
+            if spec.get('scoped'):
+                extra = ['multi_scoped'] + (['multi_scoped_knowledge'] if spec['knowledge'] else [])
+                arms = arms + extra if (i+j)%3 == 0 else extra + arms if (i+j)%3 == 1 else arms[:1] + extra + arms[1:]
             jobs.extend((case,a,seed) for a in arms)
     return jobs
 
