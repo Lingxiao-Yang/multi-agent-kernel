@@ -152,8 +152,10 @@ def test_scoped_evidence_check_requires_counters_only_for_the_analyst(tmp_path):
     specs = {'sm_count':108}
     with_counters = {'incumbent':{'id':0,'result':{'profile':{'ncu':evidence}}},'hardware':{'specs':specs}}
     without = {'incumbent':{'id':0,'source':'code'},'hardware':{'specs':specs}}
+    review = {'incumbent':{'id':0,'result':{'candidate':{'median_ms':1.}}},'measured_result':{}}
     lines = [dict(event='request', stage='analyze', messages=[{'role':'user','content':json.dumps(with_counters)}]),
-             dict(event='request', stage='implement', messages=[{'role':'user','content':json.dumps(without)}])]
+             dict(event='request', stage='implement', messages=[{'role':'user','content':json.dumps(without)}]),
+             dict(event='request', stage='review', messages=[{'role':'user','content':json.dumps(review)}])]
     (tmp_path/'model_events.jsonl').write_text('\n'.join(map(json.dumps, lines)))
     assert campaign.evidence_stages('multi_scoped') == ('analyze',)
     assert campaign.check_single_evidence(tmp_path, evidence, specs, ('analyze',))['identical']
@@ -232,3 +234,27 @@ def test_registration_rejects_inconsistent_arms(tmp_path, extra, message):
     write_json(tmp_path/'role-study.json', dict(dict(revision=revision, cases=[4], seeds=[44], knowledge=False, scoped=True), **extra))
     with pytest.raises(ValueError, match=message):
         campaign.campaign_plan('roles', tmp_path)
+
+
+def test_the_evidence_check_reads_actual_scoped_prompts(tmp_path, monkeypatch, public_case, mock_environment, protocol):
+    evidence = {'metrics':{'k':{'dram':1}}, 'roofline':{'bound':'memory'}}
+    specs = local.kernelbench.experiment()['gpu_specs']
+
+    class Provider:
+        name, model = 'test', 'test-model'
+
+        def complete(self, system, context, stage, seed):
+            answer = dict(source=SOURCE.format(block=128), rationale='r') if stage == 'implement' else {stage:'text'}
+            return Reply(json.dumps(answer), 1, 1, self.model, {})
+    ok = dict(status='ok', confirmed=False, paired_speedup=1., candidate={'median_ms':1.}, incumbent={'median_ms':1.},
+              profile={'ncu':evidence})
+    monkeypatch.setattr(local, 'run_worker', lambda *a: dict(ok))
+    monkeypatch.setattr(select, 'run_worker', lambda *a: dict(ok))
+    local.search(public_case, 'multi_scoped', 11, dict(protocol, candidate_cap=1, call_cap=4), Provider(), tmp_path/'run')
+    lines = []
+    for e in map(json.loads, (tmp_path/'run'/'events.jsonl').read_text().splitlines()):
+        if e['event'] == 'model_request':
+            lines.append(dict(event='request', stage=e['stage'], messages=[{'role':'user','content':json.dumps(e['context'])}]))
+    (tmp_path/'model_events.jsonl').write_text('\n'.join(map(json.dumps, lines)))
+    report = campaign.check_single_evidence(tmp_path, evidence, specs, campaign.evidence_stages('multi_scoped'))
+    assert report['identical'] and report['stages'] == {'analyze':True}

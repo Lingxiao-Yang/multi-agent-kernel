@@ -161,7 +161,8 @@ def check_single_evidence(directory, evidence, specs, required=('analyze','advis
                 continue
             prompt = json.loads(next(m['content'] for m in request['messages'] if m['role']=='user'))
             incumbent = prompt.get('incumbent',{})
-            if incumbent.get('id',0) != 0 or 'result' not in incumbent:
+            # A scoped reviewer sees the start's timing but not the counters or specs it is checked against.
+            if incumbent.get('id',0) != 0 or 'result' not in incumbent or 'hardware' not in prompt:
                 continue
             ncu = incumbent['result'].get('profile',{}).get('ncu',{})
             identical = (ncu.get('metrics')==evidence['metrics'] and
