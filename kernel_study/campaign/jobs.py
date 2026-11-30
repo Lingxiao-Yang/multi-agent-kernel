@@ -221,6 +221,9 @@ def run_job(args, plan, case_id, agent, seed, retry=False):
                     worker_timeout_s=600,search_space='native',feedback_mode='timing-and-ncu',
                     full_calibration=args.phase=='calibration',shared_api_guidance=VERSION,validation_seeds=plan['validation_seeds'],
                     final_validation_seeds=plan['final_validation_seeds'])
+    registered = plan['role_study'] if args.phase=='roles' else plan['phases'].get(args.phase,{})
+    if registered.get('analyst_roofline'):
+        protocol['analyst_roofline'] = True
     ledger = Ledger(output,output.name,cap,calls,args.input_price,args.output_price,float(allowance))
     provider = MeteredChat(ledger,output,model=args.model,endpoint=args.endpoint,max_output_tokens=protocol['max_output_tokens'],
                            temperature=protocol['temperature'],input_price=args.input_price,output_price=args.output_price)

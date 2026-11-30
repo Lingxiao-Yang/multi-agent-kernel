@@ -13,6 +13,7 @@ from ..tasks import kernelbench
 from ..tasks.starts import start
 from .guidance import CONTRACT, VERSION, guidance, history_context
 from .knowledge import select_cards
+from .structure import code_structure
 
 GENERAL = ('You are a general GPU kernel optimizer. Use the supplied evidence to optimize the current incumbent. '
            'Do not invent measurements. All decisions about retention are made by the harness. Return JSON only.')
@@ -36,17 +37,46 @@ STAGE_CONTRACTS = {
 
 
 # ``multi_scoped`` keeps the four role prompts of ``multi`` but gives each role only its own evidence.
-# The analyst sees measurements and outcomes without code, the advisor turns the analysis into a plan
+# The analyst sees measurements, outcomes and a static outline of the code's kernels and launches
+# (grid, block sizes, loops) without the source, the advisor turns the analysis into a plan
 # for the current code, the implementer sees the plan, the code and the last failure, and the reviewer
 # sees the measured candidate. ``single`` and ``multi`` still receive the full shared context.
 SCOPES = {
-    'analyze': ('case','attempt','budget','hardware','incumbent.result','history','knowledge_cards'),
+    'analyze': ('case','attempt','budget','hardware','incumbent.result','incumbent.structure','history','knowledge_cards'),
     'advise': ('case','attempt','budget','hardware','incumbent.source','starting_module','analyze','history',
                'knowledge_cards','shared_api_guidance'),
     'implement': ('case','attempt','budget','hardware','incumbent.source','starting_module','advise',
                   'previous_proposal','last_failure','shared_api_guidance','api_documentation'),
     'review': ('case','attempt','budget','incumbent.result','advise','proposed_candidate','measured_result'),
 }
+
+
+SHARED_INSTRUCTIONS = {
+    'analyze':'Inspect the current code and previous failure. Distinguish compiler/API mistakes, output coverage, and numerical errors from performance hypotheses.',
+    'advise':'Give a concise implementable plan. If the previous proposal failed, identify the exact repair and verify shape/constexpr/masking invariants before proposing more optimization.',
+    'implement':'Return the complete native module and a rationale. Check output coverage, strides and reduction precision. Repairs consume this attempt; no unmeasured speedup claims.',
+    'review':'Return concise diagnosis, outcome, and next_step fields. Explain the measured result. Only the implementation stage supplies an executable module.'}
+
+# The shared analyze instruction refers to the code, which the scoped analyst receives only as an outline.
+SCOPED_INSTRUCTIONS = {
+    'analyze':'Inspect the outline of the current code and the previous failure. Distinguish compiler/API mistakes, output coverage, and numerical errors from performance hypotheses.',
+}
+
+# Registered as ``analyst_roofline``. It extends the analyze instruction of every variant alike.
+ROOFLINE = ('Before ranking hypotheses, use the case shapes, dtypes and hardware specs to estimate the minimum bytes '
+            'the operation must read and write, the floating-point operations it must perform, their ratio '
+            '(arithmetic intensity) and the ridge point (peak FLOP/s for the arithmetic the kernel uses divided by '
+            'peak memory bandwidth). State whether the operation is memory-bound or compute-bound, give its '
+            'lower-bound latency and compare the measured latency with it. State how many programs the launch '
+            'grid creates for these shapes and compare that with the SM count. Rank hypotheses only after this; '
+            'a change that only raises the compute ceiling cannot speed up a memory-bound operation.')
+
+
+def stage_instructions(protocol):
+    instructions = dict(SHARED_INSTRUCTIONS)
+    if protocol.get('analyst_roofline'):
+        instructions['analyze'] += ' ' + ROOFLINE
+    return instructions
 
 
 def scoped(variant):
@@ -59,14 +89,18 @@ def scoped_view(stage, context, history=()):
     for key in SCOPES[stage]:
         if key.startswith('incumbent.'):
             part = key.split('.',1)[1]
-            view.setdefault('incumbent',{'id':context['incumbent']['id']})[part] = context['incumbent'][part]
+            value = code_structure(context['incumbent']['source']) if part == 'structure' else context['incumbent'][part]
+            view.setdefault('incumbent',{'id':context['incumbent']['id']})[part] = value
         elif key == 'last_failure':
             if history and history[-1]['result']['status'] != 'ok':
                 view[key] = history_context(history[-1:])[0]
         elif key in context:
             view[key] = context[key]
-    if 'stage_instructions' in context:
-        view['stage_instructions'] = {stage: context['stage_instructions'][stage]}
+    if stage in context.get('stage_instructions',{}):
+        instruction = context['stage_instructions'][stage]
+        if stage in SCOPED_INSTRUCTIONS:
+            instruction = instruction.replace(SHARED_INSTRUCTIONS[stage], SCOPED_INSTRUCTIONS[stage])
+        view['stage_instructions'] = {stage: instruction}
     return view
 
 
@@ -177,11 +211,9 @@ def search(case, variant, seed, protocol, provider, output, drop_role=None, drop
             candidate = None
             if shared_guidance:
                 context['shared_api_guidance'] = shared_guidance
-                context['stage_instructions'] = {
-                    'analyze':'Inspect the current code and previous failure. Distinguish compiler/API mistakes, output coverage, and numerical errors from performance hypotheses.',
-                    'advise':'Give a concise implementable plan. If the previous proposal failed, identify the exact repair and verify shape/constexpr/masking invariants before proposing more optimization.',
-                    'implement':'Return the complete native module and a rationale. Check output coverage, strides and reduction precision. Repairs consume this attempt; no unmeasured speedup claims.',
-                    'review':'Return concise diagnosis, outcome, and next_step fields. Explain the measured result. Only the implementation stage supplies an executable module.'}
+                context['stage_instructions'] = stage_instructions(protocol)
+            elif protocol.get('analyst_roofline'):
+                context['stage_instructions'] = {'analyze':ROOFLINE}
             if last_proposal is not None:
                 context['previous_proposal'] = last_proposal
             try:

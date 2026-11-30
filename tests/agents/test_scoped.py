@@ -47,7 +47,9 @@ def test_each_role_sees_only_its_own_evidence():
     context = shared_context()
     failed = [{'attempt':1,'result':{'status':'compile_error','error':'arange extent','traceback':'long'}}]
     analyst = local.scoped_view('analyze', context, failed)
-    assert analyst['incumbent'] == {'id':1,'result':context['incumbent']['result']}
+    assert analyst['incumbent'].keys() == {'id','result','structure'}
+    assert analyst['incumbent']['result'] == context['incumbent']['result']
+    assert analyst['incumbent']['structure']['unavailable'].startswith('syntax error')
     assert {'history','knowledge_cards','hardware'} <= analyst.keys()
     assert not {'advise','previous_proposal','starting_module','shared_api_guidance','last_failure'} & analyst.keys()
     assert analyst['stage_instructions'] == {'analyze':'analyze instruction'}
@@ -157,3 +159,76 @@ def test_scoped_evidence_check_requires_counters_only_for_the_analyst(tmp_path):
     assert campaign.check_single_evidence(tmp_path, evidence, specs, ('analyze',))['identical']
     assert not campaign.check_single_evidence(tmp_path, evidence, specs)['identical']
     assert campaign.jobs(campaign.kernelbench.experiment(), 'scoped-smoke') == [(4,'multi_scoped',11)]
+
+
+def test_the_outline_shows_the_launch_without_the_source():
+    outline = local.code_structure((ROOT/'kernel_study/tasks/baselines/matvec.py').read_text())
+    (kernel,), (launch,) = outline['kernels'], outline['launches']
+    assert kernel['constexpr'] == ['BLOCK_M','BLOCK_K'] and kernel['loops'] == ['tl.range(0, K, BLOCK_K)']
+    assert kernel['program_axes'] == [0] and kernel['operations'] == ['sum']
+    assert launch['grid'] == "(triton.cdiv(M, meta['BLOCK_M']),)" and launch['grid_names'] == {'M':'A.shape[0]'}
+    assert launch['keywords'] == {'BLOCK_M':128,'BLOCK_K':256,'num_warps':4,'num_stages':2}
+    assert 'tl.load' not in json.dumps(outline)
+    literal = local.code_structure(SOURCE.format(block=64))
+    assert literal['launches'][0]['grid'] == '(1,)' and literal['launches'][0]['keywords'] == {}
+    assert local.code_structure('def broken(:')['unavailable'].startswith('syntax error')
+
+
+def test_the_scoped_analyst_reads_the_outline_instruction():
+    context = dict(shared_context(), stage_instructions=local.stage_instructions({'analyst_roofline':True}))
+    analyst = local.scoped_view('analyze', context)
+    assert analyst['stage_instructions']['analyze'] == local.SCOPED_INSTRUCTIONS['analyze'] + ' ' + local.ROOFLINE
+    advisor = local.scoped_view('advise', context)
+    assert advisor['stage_instructions'] == {'advise':local.SHARED_INSTRUCTIONS['advise']}
+    assert local.stage_instructions({}) == local.SHARED_INSTRUCTIONS
+
+
+@pytest.mark.parametrize('roofline', [False, True])
+@pytest.mark.parametrize('variant', ['single', 'multi', 'multi_scoped'])
+def test_the_roofline_step_reaches_every_analyst_alike(tmp_path, monkeypatch, public_case, mock_environment, protocol,
+                                                         variant, roofline):
+    seen = {}
+
+    class Provider:
+        name, model = 'test', 'test-model'
+
+        def complete(self, system, context, stage, seed):
+            seen[stage] = copy.deepcopy(context)
+            answer = dict(source=SOURCE.format(block=128), rationale='r') if stage == 'implement' else {stage:'text'}
+            return Reply(json.dumps(answer), 1, 1, self.model, {})
+    ok = dict(status='ok', confirmed=False, paired_speedup=1., candidate={'median_ms':1.}, incumbent={'median_ms':1.})
+    monkeypatch.setattr(local, 'run_worker', lambda *a: dict(ok))
+    monkeypatch.setattr(select, 'run_worker', lambda *a: dict(ok))
+    registered = dict(protocol, candidate_cap=1, call_cap=4, **({'analyst_roofline':True} if roofline else {}))
+    local.search(public_case, variant, 11, registered, Provider(), tmp_path/'run')
+    analyze = seen['analyze']['stage_instructions']['analyze']
+    assert analyze.endswith(local.ROOFLINE) == roofline
+    assert ('structure' in seen['analyze']['incumbent']) == (variant == 'multi_scoped')
+    assert ('source' in seen['analyze']['incumbent']) == (variant != 'multi_scoped')
+    if variant == 'multi_scoped':
+        assert seen['analyze']['incumbent']['structure']['launches'][0]['kernel'] == 'gelu'
+
+
+def test_registered_arms_alternate_and_restrict_the_comparisons():
+    spec = dict(cases=[4], seeds=[44,55,66], knowledge=False, scoped=True, arms=['multi','multi_scoped'])
+    assert roles.schedule(spec) == [(4,'multi',44),(4,'multi_scoped',44),(4,'multi_scoped',55),(4,'multi',55),
+                                    (4,'multi',66),(4,'multi_scoped',66)]
+    assert roles.comparisons(spec) == [('multi','multi_scoped')]
+    unrestricted = {k:v for k,v in spec.items() if k != 'arms'}
+    assert len(roles.schedule(unrestricted)) == 9 and len(roles.comparisons(unrestricted)) == 3
+
+
+@pytest.mark.parametrize('extra, message', [
+    ({'arms':['multi']}, 'two distinct arms'),
+    ({'arms':['multi','multi','multi_scoped']}, 'two distinct arms'),
+    ({'arms':['multi','greedy']}, 'two distinct arms'),
+    ({'arms':['multi','multi_scoped'], 'scoped':False}, 'agree'),
+    ({'arms':['multi','multi_knowledge']}, 'agree'),
+    ({'analyst_roofline':'yes'}, 'roofline'),
+])
+def test_registration_rejects_inconsistent_arms(tmp_path, extra, message):
+    import subprocess
+    revision = subprocess.check_output(['git','-C',ROOT,'rev-parse','HEAD'], text=True).strip()
+    write_json(tmp_path/'role-study.json', dict(dict(revision=revision, cases=[4], seeds=[44], knowledge=False, scoped=True), **extra))
+    with pytest.raises(ValueError, match=message):
+        campaign.campaign_plan('roles', tmp_path)
