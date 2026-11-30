@@ -3,7 +3,8 @@
 Opened 2026-11-30 from main `801b6f4`; results branch starts at `dbff059`.
 Code branch: `experiment/task-selection-idea-search`.
 Artifact branch: `experiment-results/task-selection-idea-search`.
-Status: design checkpoint only; no new searches, GPU jobs or paid resources.
+Status: runner implemented; see the implementation checkpoint below and the
+results-branch journal for current submission state.
 
 ## Research objective
 
@@ -63,7 +64,7 @@ Preserve plans, source, errors and actual spend for every chain. Scope and
 roofline settings are fixed across these conditions; do not simultaneously
 introduce scoped roles as another factor.
 
-The portfolio orchestrator, still to be implemented, must allocate one shared
+The portfolio orchestrator allocates one shared
 condition-level allowance across all three chains and retries. It must not
 reset the dollar or total token ceiling per chain. Log chain seeds and order.
 Choose the condition's finalist using the same fresh-input judge and paired
@@ -114,4 +115,48 @@ task screen (including exclusions), all candidate traces and reports on the
 artifact branch. Start the new journal at
 `logs/task_selection_idea_search_steps.jsonl`. Record each implementation,
 test, protocol decision, submission, collection and analysis. The first
-checkpoint only opens these branches and records the proposed design.
+checkpoint only opened these branches and recorded the proposed design.
+
+## Implementation checkpoint — 2026-11-30
+
+`python -m kernel_study.campaign.portfolio` implements the matched 2 x 2
+pilot. Dollar and token allowances carry across chains, including unresolved
+reservations. No automatic retries are enabled in this first pilot; rerunning
+an existing case is rejected. Incomplete conditions stay in the report but
+cannot support a complete paired conclusion.
+
+All six candidate slots are replayed in fixed chain/attempt order by the same
+fresh-input judge. Per-chain final checks are additional validation, not a
+filter selecting only favorable chains. Portfolios therefore have extra GPU
+validation work, included in condition wall time. Direct finalist pairs run
+on the same GPU.
+
+The screen checks all six existing tasks, using fresh full-forward timings,
+pressure inputs and two sets of 20 self-comparisons. At most one false win
+per set is permitted. Eligible tasks have at least 1.2x library headroom;
+select the two largest measured headrooms, breaking ties by public ID.
+Save all exclusions and the algorithm directions in `idea_task_screen.json`
+before inference. If fewer than two tasks qualify, the paid pilot cannot run.
+
+The user approved **up to $8 new API spending within $100 total** this session.
+Each of eight conditions has a $1 ceiling. Prior exposure conservatively uses
+$27.3911236 recorded historical usage + $3.115666 archived scoped follow-up +
+a $40 reservation for the unarchived clean role-study rerun = $70.5067896.
+With this pilot the reserved exposure is $78.5067896. This is not a billing
+reconciliation: the newer private ledger was unavailable in this account.
+
+The pinned model is GPT-4.1-2025-04-14 at $2/$8 per million input/output tokens,
+ignoring cached discounts. Prices were checked against
+https://developers.openai.com/api/docs/models/gpt-4.1 . Availability and
+credentials must be checked before paid launch, with no silent substitution.
+
+The isolated runtime pins Torch 2.12.1+cu126 and Triton 3.7.1. Batch jobs stage
+it on node-local storage and enforce the registered GPU/driver/packages.
+Screening and paid execution are separate dependent jobs; no GPU work runs
+on a login node. The paid phase starts only after a successful fresh screen.
+
+```sh
+python -m scripts.run_idea_study screen --output /path/to/study --prior-exposure 70.5067896
+python -m scripts.run_idea_study pilot --output /path/to/study --prior-exposure 70.5067896
+python -m kernel_study.campaign.portfolio report --output /path/to/study/campaign
+```
