@@ -7,6 +7,8 @@ from contextlib import closing
 from ..judge.evaluate import ncu_evidence
 from ..records import digest, read_json, write_json
 
+VARIANTS = ('single','multi','multi_scoped','single_knowledge','multi_knowledge','multi_scoped_knowledge')
+
 
 def registration(output, plan):
     spec = read_json(output/'role-study.json')
@@ -21,6 +23,16 @@ def registration(output, plan):
         raise ValueError('register whether to include the knowledge-card variants')
     if type(spec.get('scoped', False)) is not bool:
         raise ValueError('register whether to include the scoped specialist variant')
+    if type(spec.get('analyst_roofline', False)) is not bool:
+        raise ValueError('register whether the analyst first places the operation on the roofline')
+    if 'arms' in spec:
+        arms = spec['arms']
+        if (not isinstance(arms, list) or len(arms) < 2 or len(set(arms)) != len(arms)
+                or any(a not in VARIANTS for a in arms)):
+            raise ValueError('register at least two distinct arms from ' + ', '.join(VARIANTS))
+        if (any('knowledge' in a for a in arms) != spec['knowledge']
+                or any(a.startswith('multi_scoped') for a in arms) != spec.get('scoped', False)):
+            raise ValueError('the registered arms must agree with the knowledge and scoped choices')
     return spec
 
 
@@ -33,10 +45,17 @@ def comparisons(spec):
         pairs.extend([('multi','multi_scoped'),('single','multi_scoped')])
         if spec['knowledge']:
             pairs.extend([('multi_knowledge','multi_scoped_knowledge'),('single_knowledge','multi_scoped_knowledge')])
+    if 'arms' in spec:
+        pairs = [pair for pair in pairs if set(pair) <= set(spec['arms'])]
     return pairs
 
 
 def schedule(spec):
+    if 'arms' in spec:
+        # A registered subset of arms rotates its running order from one case and seed to the next.
+        arms = spec['arms']
+        return [(case,arms[(k+i+j)%len(arms)],seed) for i,case in enumerate(spec['cases'])
+                for j,seed in enumerate(spec['seeds']) for k in range(len(arms))]
     jobs = []
     for i,case in enumerate(spec['cases']):
         for j,seed in enumerate(spec['seeds']):

@@ -30,9 +30,18 @@ The first 20-pair batch used one SQLite ledger across compute nodes. Accounting 
 
 ## Scoped specialist variant
 
-In `single` and `multi` every stage receives the same shared context, so the role comparison isolates the effect of the system prompts. The optional `multi_scoped` variant keeps the four `multi` prompts but gives each role only the evidence its job needs. The analyst receives the incumbent's measurements and counters, the attempt history and any knowledge cards, but no code. The advisor receives the analysis, the incumbent and starting code, the history and the cards. The implementer receives the advice, the incumbent and starting code, the shared API guidance and the most recent failure, without the history or counters. The reviewer receives the measured candidate, the advice and the incumbent's measurements. Candidate, call and token budgets and the judge are unchanged. [Scopes](../kernel_study/agents/local.py)
+In `single` and `multi` every stage receives the same shared context, so the role comparison isolates the effect of the system prompts. The optional `multi_scoped` variant keeps the four `multi` prompts but gives each role only the evidence its job needs. The analyst receives the incumbent's measurements and counters, the attempt history, any knowledge cards and a static outline of the incumbent read from its syntax tree: each Triton kernel's constexpr parameters, program axes, loops and reductions, and each launch's grid expression, the names it uses and its block sizes, warps and stages. It receives no source. [Outline](../kernel_study/agents/structure.py) The advisor receives the analysis, the incumbent and starting code, the history and the cards. The implementer receives the advice, the incumbent and starting code, the shared API guidance and the most recent failure, without the history or counters. The reviewer receives the measured candidate, the advice and the incumbent's measurements. Candidate, call and token budgets and the judge are unchanged. [Scopes](../kernel_study/agents/local.py)
 
 Register it with `"scoped": true` in `role-study.json`. Each case and seed then adds a `multi_scoped` search (and `multi_scoped_knowledge` when cards are registered), with comparisons against `multi` on the shared context and against `single`. The schedules of registrations without the key are unchanged. Because only the analyst receives the starting counters, the matched-evidence check for a scoped search requires them in the analysis prompt alone. `kernel-study run scoped-smoke` runs one scoped matvec search outside the registered comparison.
+
+`"analyst_roofline": true` adds one step to the analyze instruction of every registered variant alike. Before ranking hypotheses, the analyst estimates the operation's minimum traffic, its FLOPs, its arithmetic intensity and the ridge point from the hardware specs. It states whether the operation is memory- or compute-bound and gives its lower-bound latency, then the number of programs the grid creates against the SM count. Registrations without the key send the original instructions.
+
+`"arms"` restricts a registration to a subset of the variants, such as `["multi", "multi_scoped"]`. The arms must agree with the `knowledge` and `scoped` choices. Their running order rotates from one case and seed to the next, and the report compares only pairs of registered arms. A scoped follow-up on matvec alone, for example:
+
+```json
+{"revision": "<merged commit>", "cases": [4], "seeds": [101, 102, 103], "knowledge": false,
+ "scoped": true, "analyst_roofline": true, "arms": ["multi", "multi_scoped"]}
+```
 
 ## Analysis in the original proposal
 
