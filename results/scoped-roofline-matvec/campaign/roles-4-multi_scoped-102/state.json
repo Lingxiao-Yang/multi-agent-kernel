@@ -1,0 +1,481 @@
+{
+  "incumbent": {
+    "rationale": "This implementation applies the advice by reducing BLOCK_M from 128 to 64 (increasing the number of blocks and total parallelism), and processes the reduction dimension K in a single loop with BLOCK_K=256, ensuring tl.arange is only called with compile-time constants. All loads and stores are masked to safely handle out-of-bounds accesses. Accumulation is performed in FP32 for numerical stability, and the result is converted to BF16 when writing the output. The wrapper checks tensor metadata and launches the kernel as before. This approach avoids the previous error by not introducing any dynamic tl.arange or chunking, and strictly adheres to the Triton programming model and the plan's guidance.",
+    "source": "/work/11830/yidehao79/ls6/ks/roles-followup2/roles-4-multi_scoped-102/candidate_004.py",
+    "id": 4,
+    "parent_id": 0,
+    "result": {
+      "status": "ok",
+      "environment": {
+        "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+        "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+        "torch": "2.12.1+cu126",
+        "triton": "3.7.1",
+        "cuda": "12.6",
+        "gpu": "NVIDIA A100-PCIE-40GB",
+        "uuid": "a2a76589-82f4-0d5e-c7ec-5ea4556cabcf",
+        "node": "v330-024.ls6.tacc.utexas.edu",
+        "memory_bytes": 42406903808,
+        "capability": [
+          8,
+          0
+        ],
+        "sm_count": 108
+      },
+      "validation": [
+        {
+          "seed": 101,
+          "edge": "random",
+          "elements": 2048,
+          "max_abs_error": 1024.0,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        }
+      ],
+      "validation_seconds": 2.5582027919590473,
+      "first_validation_seconds": 1.4050746690481901,
+      "candidate": {
+        "median_ms": 6.724607944488525,
+        "p25_ms": 6.723584175109863,
+        "p75_ms": 6.72870397567749,
+        "min_ms": 6.719488143920898,
+        "samples_ms": [
+          6.730751991271973,
+          6.732800006866455,
+          6.724607944488525,
+          6.72870397567749,
+          6.723584175109863,
+          6.724607944488525,
+          6.721536159515381,
+          6.724607944488525,
+          6.719488143920898
+        ],
+        "warmup_gpu_ms": 2611.5297379493713,
+        "warmup_pairs": 145,
+        "warmup_median_ms": 6.72870397567749,
+        "slow_sample_threshold_ms": 7.065139174461365,
+        "slow_sample_indices": []
+      },
+      "incumbent": {
+        "median_ms": 10.770432472229004,
+        "p25_ms": 10.710016250610352,
+        "p75_ms": 10.864640235900879,
+        "min_ms": 10.598400115966797,
+        "samples_ms": [
+          10.710016250610352,
+          10.777600288391113,
+          10.979328155517578,
+          10.94655990600586,
+          10.864640235900879,
+          10.730496406555176,
+          10.770432472229004,
+          10.598400115966797,
+          10.688511848449707
+        ],
+        "warmup_gpu_ms": 2611.5297379493713,
+        "warmup_pairs": 145,
+        "warmup_median_ms": 10.742783546447754,
+        "slow_sample_threshold_ms": 11.279922723770142,
+        "slow_sample_indices": []
+      },
+      "paired_speedup": 1.6016446700147668,
+      "confirmed": true,
+      "confirmation": {
+        "candidate": {
+          "median_ms": 6.726655960083008,
+          "p25_ms": 6.723584175109863,
+          "p75_ms": 6.7297282218933105,
+          "min_ms": 6.717440128326416,
+          "samples_ms": [
+            6.7297282218933105,
+            6.726655960083008,
+            6.717440128326416,
+            6.731776237487793,
+            6.7942399978637695,
+            6.726655960083008,
+            6.723584175109863,
+            6.727680206298828,
+            6.719488143920898
+          ],
+          "warmup_gpu_ms": 2620.990468978882,
+          "warmup_pairs": 150,
+          "warmup_median_ms": 6.72870397567749,
+          "slow_sample_threshold_ms": 7.065139174461365,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 10.713088035583496,
+          "p25_ms": 10.663935661315918,
+          "p75_ms": 10.866687774658203,
+          "min_ms": 10.630144119262695,
+          "samples_ms": [
+            10.659839630126953,
+            10.663935661315918,
+            11.091967582702637,
+            10.713088035583496,
+            10.927103996276855,
+            10.678272247314453,
+            10.73459243774414,
+            10.866687774658203,
+            10.630144119262695
+          ],
+          "warmup_gpu_ms": 2620.990468978882,
+          "warmup_pairs": 150,
+          "warmup_median_ms": 10.672127723693848,
+          "slow_sample_threshold_ms": 11.20573410987854,
+          "slow_sample_indices": []
+        }
+      },
+      "worker_seconds": 8.43107127957046,
+      "process_seconds": 16.224783901125193,
+      "profile": {
+        "mode": "compiler-resources-and-ncu",
+        "kernels": [
+          {
+            "registers_per_thread": 128,
+            "spills": 0,
+            "shared_bytes": 512,
+            "num_warps": 4
+          }
+        ],
+        "ncu": {
+          "metrics": {
+            "_matvec_kernel": {
+              "sm__cycles_active.avg": 2543464.4,
+              "sm__warps_active.avg.pct_of_peak_sustained_active": 6.25,
+              "launch__occupancy_limit_blocks": 32,
+              "launch__occupancy_limit_registers": 4,
+              "launch__occupancy_limit_shared_mem": 10,
+              "launch__registers_per_thread": 128,
+              "sm__inst_executed.sum": 328741056,
+              "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+              "dram__bytes_read.sum": 4297106688,
+              "dram__bytes_write.sum": 2400128,
+              "dram__throughput.avg.pct_of_peak_sustained_elapsed": 24.36,
+              "dram__bytes.sum.per_second": 378819183489.34,
+              "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 24.36,
+              "launch__shared_mem_per_block_allocated": 1536,
+              "l1tex__t_sector_hit_rate.pct": 0.0,
+              "l1tex__throughput.avg.pct_of_peak_sustained_active": 29.06,
+              "lts__t_sector_hit_rate.pct": 25.44,
+              "lts__throughput.avg.pct_of_peak_sustained_active": 29.3,
+              "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+              "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+              "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 3.77,
+              "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 24.68,
+              "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 10.98,
+              "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.14,
+              "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+              "sm__throughput.avg.pct_of_peak_sustained_elapsed": 8.75,
+              "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 24.36
+            }
+          },
+          "roofline": {
+            "compute_sol_pct": 8.75,
+            "memory_sol_pct": 24.36,
+            "efficiency_pct": 24.36,
+            "at_roofline": false,
+            "headroom_pct": 75.64,
+            "bottleneck": "underutilized",
+            "uses_tensor_cores": false,
+            "warnings": []
+          },
+          "kernel_selection": "last"
+        }
+      }
+    }
+  },
+  "history": [
+    {
+      "attempt": 1,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "842c664f3b2e32584e82f77abc97f5cb90b42fa9244b99ac729fdb39008a8ac0",
+      "rationale": "This kernel implements the suggested changes from the previous advice:\n- BLOCK_M is reduced to 64, allowing more blocks to be launched, increasing SM utilization and potentially improving occupancy.\n- The K-dimension reduction is split into four smaller chunks (N_CHUNKS = 4, CHUNK_K = 64) within each BLOCK_K. This lowers per-thread register usage by not requiring a single large reduction buffer, at the cost of a small increase in loop overhead. This is beneficial for large-K matvecs where register pressure can limit occupancy.\n- All loads and stores are masked properly to protect boundaries. The grid is derived from the output shape and BLOCK_M. Strides are taken from tensor metadata. Output precision is preserved (accumulation in FP32, output in bfloat16).\n- The rest of the logic (argument handling, allocation, etc.) is unchanged, as it is correct and matches the shared plan.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "static_rejected",
+        "error": "line 41: device assignments must target local names"
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 16,
+        "token_safety_cap": 500000,
+        "attempts": 1,
+        "calls": 3,
+        "input_tokens": 10110,
+        "output_tokens": 2320,
+        "tokens": 12430
+      },
+      "review": {
+        "diagnosis": "The attempt failed due to a static compilation error: 'device assignments must target local names' on line 41. This indicates that the Triton kernel attempted to assign to a device tensor using an expression that is not a simple local variable. This commonly happens when using expressions such as 'a_ptr + ...' directly on the left-hand side of assignments or when trying to assign to computed indices/pointers instead of a local variable. The kernel logic for splitting the reduction and reducing BLOCK_M was not evaluated at runtime due to this static error. Previously, register pressure and low occupancy were identified as performance bottlenecks, but these cannot be assessed until the kernel compiles and runs.",
+        "outcome": "No performance or correctness data was generated. The code did not proceed to execution due to a static error in the kernel definition. Thus, the impact of the attempted optimizations (smaller BLOCK_M, split reduction) is unmeasured.",
+        "next_step": "Correct the Triton kernel so that all device memory assignments (such as tl.store or tl.load destinations) use only local variable names, not computed expressions. For example, ensure that tl.store is called with a pointer variable (like c_ptrs) and not with an expression. After fixing the static error, resubmit the kernel so it can be compiled and its performance and correctness can be evaluated."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 16,
+        "token_safety_cap": 500000,
+        "attempts": 1,
+        "calls": 4,
+        "input_tokens": 13879,
+        "output_tokens": 2604,
+        "tokens": 16483
+      }
+    },
+    {
+      "attempt": 2,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "2e6635c03a1c4e5c8814cdb49e59acd94e70597978b95bed094b8443bba8c194",
+      "rationale": "This implementation repairs the previous static error by ensuring all device pointer assignments (for tl.load and tl.store) use local pointer variables, never expressions. The kernel applies the advice: BLOCK_M is reduced from 128 to 64, increasing the number of concurrent blocks and improving SM occupancy. The K-dimension reduction is split into N_CHUNKS=4 (CHUNK_K=64) inside each BLOCK_K=256 loop, so each thread accumulates partial results in a small buffer, lowering register use and enabling higher warp occupancy. All masking is correct. Accumulation is in float32 for numerical stability, with output in bfloat16. The wrapper checks metadata, allocates the output, extracts strides, and launches the kernel with the correct grid size. Output coverage, stride, and reduction precision are preserved. The only changes from the incumbent are: (1) BLOCK_M reduced to 64; (2) K-dimension reduction split into 4 smaller accumulations then summed per row, reducing per-thread register use and increasing block-level parallelism.",
+      "accepted": false,
+      "previous_failure_attempt": 1,
+      "result": {
+        "status": "static_rejected",
+        "error": "line 45: device assignments must target local names"
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 16,
+        "token_safety_cap": 500000,
+        "attempts": 2,
+        "calls": 7,
+        "input_tokens": 27587,
+        "output_tokens": 5194,
+        "tokens": 32781
+      },
+      "review": {
+        "diagnosis": "The candidate kernel aimed to improve SM occupancy and register usage by reducing BLOCK_M and restructuring the reduction loop, but was rejected at static analysis. The specific error indicates that on line 45, a device assignment targets a non-local (likely an indexed or expression-based) pointer, which is disallowed by the Triton compiler. This typically means that a tl.load or tl.store is attempting to assign directly to a slice or field, rather than to a simple local variable name.",
+        "outcome": "No runtime or performance data was collected due to static rejection. The attempted structural improvements could not be validated. The original goal\u2014to increase parallelism by reducing per-thread buffer/register usage\u2014remains untested.",
+        "next_step": "Refactor the kernel so that all device assignments (especially for tl.load and tl.store) write only to local variable names, not slices or indexed expressions. In particular, ensure that 'partial_acc[:, c] =' on line 45 is replaced by assigning to a local variable, then storing into the buffer. After fixing, resubmit to validate kernel launch and performance impact."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 16,
+        "token_safety_cap": 500000,
+        "attempts": 2,
+        "calls": 8,
+        "input_tokens": 31466,
+        "output_tokens": 5425,
+        "tokens": 36891
+      }
+    },
+    {
+      "attempt": 3,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "687d6a93f5f0a1205db4a66f64a61f16290dea3595f3ad138a0664d6fe04b3f5",
+      "rationale": "This implementation directly repairs the previous static error by removing all device assignments to tensor slices and buffer indices, as Triton requires device assignments to target local variable names. Instead of using a partial_acc buffer and assigning to its columns (which caused the error), each chunk's partial accumulation is stored in a separate local variable (partial_acc_c0, partial_acc_c1, ...). After all N_CHUNKS are processed, the partial results are summed and accumulated into the main accumulator acc. This preserves the intent of splitting the K reduction into smaller chunks, thus reducing register usage per thread and increasing SM occupancy as advised. BLOCK_M is set to 64 for higher parallelism. Output coverage, stride, and reduction precision are correct, and all loads/stores are properly masked. The wrapper logic is unchanged except for the new kernel launch. This version strictly follows Triton constraints and the reduction chunking plan.",
+      "accepted": false,
+      "previous_failure_attempt": 2,
+      "result": {
+        "status": "compile_error",
+        "error_type": "CompilationError",
+        "error": "at 33:32:\n    acc = tl.zeros((BLOCK_M,), dtype=tl.float32)\n    CHUNK_K = BLOCK_K // N_CHUNKS\n\n    for k0 in tl.range(0, K, BLOCK_K):\n        # Accumulate in local variables (avoid device assignment to slices)\n        partial_acc_c0 = tl.zeros((BLOCK_M,), dtype=tl.float32)\n        partial_acc_c1 = tl.zeros((BLOCK_M,), dtype=tl.float32)\n        partial_acc_c2 = tl.zeros((BLOCK_M,), dtype=tl.float32)\n        partial_acc_c3 = tl.zeros((BLOCK_M,), dtype=tl.float32)\n        for c in range(N_CHUNKS):\n            chunk_k0 = k0 + c * CHUNK_K\n            offs_k = chunk_k0 + tl.arange(0, CHUNK_K)\n                                ^\narange's arguments must be of type tl.constexpr",
+        "worker_seconds": 8.446365404874086,
+        "process_seconds": 9.729834953323007
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 16,
+        "token_safety_cap": 500000,
+        "attempts": 3,
+        "calls": 11,
+        "input_tokens": 46626,
+        "output_tokens": 8153,
+        "tokens": 54779
+      },
+      "review": {
+        "diagnosis": "The attempt failed with a Triton compilation error. The error message indicates that tl.arange's arguments must be of type tl.constexpr, but in the line 'offs_k = chunk_k0 + tl.arange(0, CHUNK_K)', chunk_k0 is not a compile-time constant. This is because chunk_k0 depends on k0 and c, which are runtime loop variables, and Triton's tl.arange only accepts compile-time constant ranges. As a result, the kernel cannot be compiled and did not run.",
+        "outcome": "No performance or correctness measurements were produced due to the compilation failure. The root cause is a misunderstanding of Triton's requirements for tl.arange parameters: they must be compile-time constants, but the attempted code computes the start offset dynamically within the loop.",
+        "next_step": "Refactor the kernel so that tl.arange is only ever called with compile-time constant arguments. Instead of iterating over chunks with dynamic offsets, consider unrolling the chunk loop or restructuring the memory access patterns so all range extents are known at compile time. Alternatively, process the full BLOCK_K in a single tl.arange and mask out-of-bounds accesses, or use pointer arithmetic to handle per-chunk boundaries without passing dynamic values to tl.arange. Validate the kernel compiles before further performance tuning."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 16,
+        "token_safety_cap": 500000,
+        "attempts": 3,
+        "calls": 12,
+        "input_tokens": 50814,
+        "output_tokens": 8423,
+        "tokens": 59237
+      }
+    },
+    {
+      "attempt": 4,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "07bff9171ca54371dd733b09e40d6cb3f3608a93274e64c77d5b77d0b94942d8",
+      "rationale": "This implementation applies the advice by reducing BLOCK_M from 128 to 64 (increasing the number of blocks and total parallelism), and processes the reduction dimension K in a single loop with BLOCK_K=256, ensuring tl.arange is only called with compile-time constants. All loads and stores are masked to safely handle out-of-bounds accesses. Accumulation is performed in FP32 for numerical stability, and the result is converted to BF16 when writing the output. The wrapper checks tensor metadata and launches the kernel as before. This approach avoids the previous error by not introducing any dynamic tl.arange or chunking, and strictly adheres to the Triton programming model and the plan's guidance.",
+      "accepted": true,
+      "previous_failure_attempt": 3,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a2a76589-82f4-0d5e-c7ec-5ea4556cabcf",
+          "node": "v330-024.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 2.5582027919590473,
+        "first_validation_seconds": 1.4050746690481901,
+        "candidate": {
+          "median_ms": 6.724607944488525,
+          "p25_ms": 6.723584175109863,
+          "p75_ms": 6.72870397567749,
+          "min_ms": 6.719488143920898,
+          "warmup_gpu_ms": 2611.5297379493713,
+          "warmup_pairs": 145,
+          "warmup_median_ms": 6.72870397567749,
+          "slow_sample_threshold_ms": 7.065139174461365,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 10.770432472229004,
+          "p25_ms": 10.710016250610352,
+          "p75_ms": 10.864640235900879,
+          "min_ms": 10.598400115966797,
+          "warmup_gpu_ms": 2611.5297379493713,
+          "warmup_pairs": 145,
+          "warmup_median_ms": 10.742783546447754,
+          "slow_sample_threshold_ms": 11.279922723770142,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 1.6016446700147668,
+        "confirmed": true,
+        "confirmation": {
+          "candidate": {
+            "median_ms": 6.726655960083008,
+            "p25_ms": 6.723584175109863,
+            "p75_ms": 6.7297282218933105,
+            "min_ms": 6.717440128326416,
+            "warmup_gpu_ms": 2620.990468978882,
+            "warmup_pairs": 150,
+            "warmup_median_ms": 6.72870397567749,
+            "slow_sample_threshold_ms": 7.065139174461365,
+            "slow_sample_indices": []
+          },
+          "incumbent": {
+            "median_ms": 10.713088035583496,
+            "p25_ms": 10.663935661315918,
+            "p75_ms": 10.866687774658203,
+            "min_ms": 10.630144119262695,
+            "warmup_gpu_ms": 2620.990468978882,
+            "warmup_pairs": 150,
+            "warmup_median_ms": 10.672127723693848,
+            "slow_sample_threshold_ms": 11.20573410987854,
+            "slow_sample_indices": []
+          }
+        },
+        "worker_seconds": 8.43107127957046,
+        "process_seconds": 16.224783901125193,
+        "profile": {
+          "mode": "compiler-resources-and-ncu",
+          "kernels": [
+            {
+              "registers_per_thread": 128,
+              "spills": 0,
+              "shared_bytes": 512,
+              "num_warps": 4
+            }
+          ],
+          "ncu": {
+            "metrics": {
+              "_matvec_kernel": {
+                "sm__cycles_active.avg": 2543464.4,
+                "sm__warps_active.avg.pct_of_peak_sustained_active": 6.25,
+                "launch__occupancy_limit_blocks": 32,
+                "launch__occupancy_limit_registers": 4,
+                "launch__occupancy_limit_shared_mem": 10,
+                "launch__registers_per_thread": 128,
+                "sm__inst_executed.sum": 328741056,
+                "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+                "dram__bytes_read.sum": 4297106688,
+                "dram__bytes_write.sum": 2400128,
+                "dram__throughput.avg.pct_of_peak_sustained_elapsed": 24.36,
+                "dram__bytes.sum.per_second": 378819183489.34,
+                "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 24.36,
+                "launch__shared_mem_per_block_allocated": 1536,
+                "l1tex__t_sector_hit_rate.pct": 0.0,
+                "l1tex__throughput.avg.pct_of_peak_sustained_active": 29.06,
+                "lts__t_sector_hit_rate.pct": 25.44,
+                "lts__throughput.avg.pct_of_peak_sustained_active": 29.3,
+                "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+                "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+                "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 3.77,
+                "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 24.68,
+                "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 10.98,
+                "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.14,
+                "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+                "sm__throughput.avg.pct_of_peak_sustained_elapsed": 8.75,
+                "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 24.36
+              }
+            },
+            "roofline": {
+              "compute_sol_pct": 8.75,
+              "memory_sol_pct": 24.36,
+              "efficiency_pct": 24.36,
+              "at_roofline": false,
+              "headroom_pct": 75.64,
+              "bottleneck": "underutilized",
+              "uses_tensor_cores": false,
+              "warnings": []
+            },
+            "kernel_selection": "last"
+          }
+        }
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 16,
+        "token_safety_cap": 500000,
+        "attempts": 4,
+        "calls": 15,
+        "input_tokens": 68210,
+        "output_tokens": 10884,
+        "tokens": 79094
+      },
+      "review": {
+        "diagnosis": "The latest candidate demonstrates a substantial performance improvement over the incumbent. Median inference time dropped from ~10.7 ms to ~6.7 ms, confirming a 1.6x speedup. This was achieved primarily by reducing BLOCK_M from 128 to 64 (improving parallelism and SM utilization) and lowering register pressure (registers per thread decreased from 255 to 128), resulting in higher achievable occupancy. Memory throughput also increased from 16.25% to 24.36% of peak, and SM utilization improved, though still far from hardware limits. The kernel remains memory bound and underutilized, with DRAM throughput still under 25% of peak and SM throughput at 8.75%. There are no correctness issues, no slow samples, and resource usage (registers, shared memory) is within reasonable bounds.",
+        "outcome": "Success: The candidate is both correct and significantly faster than the incumbent, but the kernel still leaves considerable headroom in memory and compute throughput. No regressions or new failures are observed.",
+        "next_step": "To further improve performance, focus on increasing memory and compute throughput. Consider increasing BLOCK_K for better coalescing and fewer loop iterations, experimenting with more aggressive software pipelining or double buffering, and exploring use of more warps per block or increased num_stages. Profile L2 and shared memory usage for additional bottlenecks, and explore reordering computation or using vectorized loads/stores if bandwidth allows. If possible, consider fusing additional operations or batching multiple vectors to further increase arithmetic intensity."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 16,
+        "token_safety_cap": 500000,
+        "attempts": 4,
+        "calls": 16,
+        "input_tokens": 73142,
+        "output_tokens": 11214,
+        "tokens": 84356
+      }
+    }
+  ],
+  "budget": {
+    "candidate_cap": 4,
+    "call_cap": 16,
+    "token_safety_cap": 500000,
+    "attempts": 4,
+    "calls": 16,
+    "input_tokens": 73142,
+    "output_tokens": 11214,
+    "tokens": 84356
+  }
+}

@@ -1,0 +1,527 @@
+{
+  "incumbent": {
+    "rationale": "The key bottleneck in the incumbent is excessive register usage (255 registers/thread, occupancy-limited to 2 blocks/SM). The simplest, highest-leverage improvement is to further decrease BLOCK_M to reduce per-thread register pressure, thus enabling more thread blocks per SM and improving global memory throughput. We reduce BLOCK_M from 128 to 64 (keeping BLOCK_K at 256, as further lowering BLOCK_K would increase the number of global memory accesses and overhead). This should immediately reduce register usage and raise occupancy. No changes are made to the math, masking, or output layout. The rest of the kernel is unchanged to isolate the effect of this one variable. This implementation is safe, mathematically equivalent, and aligns with the primary advice and analysis.",
+    "source": "/work/11830/yidehao79/ls6/ks/roles-followup2/roles-4-multi-104/candidate_001.py",
+    "id": 1,
+    "parent_id": 0,
+    "result": {
+      "status": "ok",
+      "environment": {
+        "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+        "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+        "torch": "2.12.1+cu126",
+        "triton": "3.7.1",
+        "cuda": "12.6",
+        "gpu": "NVIDIA A100-PCIE-40GB",
+        "uuid": "a2a76589-82f4-0d5e-c7ec-5ea4556cabcf",
+        "node": "v330-024.ls6.tacc.utexas.edu",
+        "memory_bytes": 42406903808,
+        "capability": [
+          8,
+          0
+        ],
+        "sm_count": 108
+      },
+      "validation": [
+        {
+          "seed": 101,
+          "edge": "random",
+          "elements": 2048,
+          "max_abs_error": 1024.0,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        }
+      ],
+      "validation_seconds": 2.561126345768571,
+      "first_validation_seconds": 1.4018044210970402,
+      "candidate": {
+        "median_ms": 6.721536159515381,
+        "p25_ms": 6.719488143920898,
+        "p75_ms": 6.724607944488525,
+        "min_ms": 6.717440128326416,
+        "samples_ms": [
+          6.722559928894043,
+          6.732800006866455,
+          6.724607944488525,
+          6.788095951080322,
+          6.721536159515381,
+          6.717440128326416,
+          6.718463897705078,
+          6.719488143920898,
+          6.719488143920898
+        ],
+        "warmup_gpu_ms": 2614.3006806373596,
+        "warmup_pairs": 147,
+        "warmup_median_ms": 6.724607944488525,
+        "slow_sample_threshold_ms": 7.060838341712952,
+        "slow_sample_indices": []
+      },
+      "incumbent": {
+        "median_ms": 10.714112281799316,
+        "p25_ms": 10.708992004394531,
+        "p75_ms": 10.738688468933105,
+        "min_ms": 10.574848175048828,
+        "samples_ms": [
+          10.684415817260742,
+          10.744832038879395,
+          10.738688468933105,
+          10.708992004394531,
+          10.574848175048828,
+          10.728447914123535,
+          10.714112281799316,
+          10.810367584228516,
+          10.710016250610352
+        ],
+        "warmup_gpu_ms": 2614.3006806373596,
+        "warmup_pairs": 147,
+        "warmup_median_ms": 10.686464309692383,
+        "slow_sample_threshold_ms": 11.220787525177002,
+        "slow_sample_indices": []
+      },
+      "paired_speedup": 1.5939975665580288,
+      "confirmed": true,
+      "confirmation": {
+        "candidate": {
+          "median_ms": 6.724607944488525,
+          "p25_ms": 6.7205119132995605,
+          "p75_ms": 6.738944053649902,
+          "min_ms": 6.715392112731934,
+          "samples_ms": [
+            6.738944053649902,
+            6.715392112731934,
+            6.723584175109863,
+            6.724607944488525,
+            6.785024166107178,
+            6.719488143920898,
+            6.747136116027832,
+            6.724607944488525,
+            6.7205119132995605
+          ],
+          "warmup_gpu_ms": 2622.9964833259583,
+          "warmup_pairs": 150,
+          "warmup_median_ms": 6.724607944488525,
+          "slow_sample_threshold_ms": 7.060838341712952,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 10.844160079956055,
+          "p25_ms": 10.678272247314453,
+          "p75_ms": 10.919936180114746,
+          "min_ms": 10.576895713806152,
+          "samples_ms": [
+            10.893312454223633,
+            10.919936180114746,
+            10.936320304870605,
+            10.576895713806152,
+            10.953727722167969,
+            10.678272247314453,
+            10.810367584228516,
+            10.844160079956055,
+            10.663935661315918
+          ],
+          "warmup_gpu_ms": 2622.9964833259583,
+          "warmup_pairs": 150,
+          "warmup_median_ms": 10.754048347473145,
+          "slow_sample_threshold_ms": 11.291750764846801,
+          "slow_sample_indices": []
+        }
+      },
+      "worker_seconds": 8.439367024227977,
+      "process_seconds": 16.228344962000847,
+      "profile": {
+        "mode": "compiler-resources-and-ncu",
+        "kernels": [
+          {
+            "registers_per_thread": 128,
+            "spills": 0,
+            "shared_bytes": 512,
+            "num_warps": 4
+          }
+        ],
+        "ncu": {
+          "metrics": {
+            "_matvec_kernel": {
+              "sm__cycles_active.avg": 2529370.52,
+              "sm__warps_active.avg.pct_of_peak_sustained_active": 6.26,
+              "launch__occupancy_limit_blocks": 32,
+              "launch__occupancy_limit_registers": 4,
+              "launch__occupancy_limit_shared_mem": 10,
+              "launch__registers_per_thread": 128,
+              "sm__inst_executed.sum": 328741056,
+              "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+              "dram__bytes_read.sum": 4297291904,
+              "dram__bytes_write.sum": 2435200,
+              "dram__throughput.avg.pct_of_peak_sustained_elapsed": 24.44,
+              "dram__bytes.sum.per_second": 380122529577.18,
+              "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 24.44,
+              "launch__shared_mem_per_block_allocated": 1536,
+              "l1tex__t_sector_hit_rate.pct": 0.0,
+              "l1tex__throughput.avg.pct_of_peak_sustained_active": 29.22,
+              "lts__t_sector_hit_rate.pct": 25.45,
+              "lts__throughput.avg.pct_of_peak_sustained_active": 28.32,
+              "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+              "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+              "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 3.78,
+              "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 24.53,
+              "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 10.94,
+              "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.14,
+              "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+              "sm__throughput.avg.pct_of_peak_sustained_elapsed": 8.85,
+              "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 24.44
+            }
+          },
+          "roofline": {
+            "compute_sol_pct": 8.85,
+            "memory_sol_pct": 24.44,
+            "efficiency_pct": 24.44,
+            "at_roofline": false,
+            "headroom_pct": 75.56,
+            "bottleneck": "underutilized",
+            "uses_tensor_cores": false,
+            "warnings": []
+          },
+          "kernel_selection": "last"
+        }
+      }
+    }
+  },
+  "history": [
+    {
+      "attempt": 1,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "913b9e406cf01c7ce71ee0298774a2e4ade1c690fc984c697b1f6e033b12f7bb",
+      "rationale": "The key bottleneck in the incumbent is excessive register usage (255 registers/thread, occupancy-limited to 2 blocks/SM). The simplest, highest-leverage improvement is to further decrease BLOCK_M to reduce per-thread register pressure, thus enabling more thread blocks per SM and improving global memory throughput. We reduce BLOCK_M from 128 to 64 (keeping BLOCK_K at 256, as further lowering BLOCK_K would increase the number of global memory accesses and overhead). This should immediately reduce register usage and raise occupancy. No changes are made to the math, masking, or output layout. The rest of the kernel is unchanged to isolate the effect of this one variable. This implementation is safe, mathematically equivalent, and aligns with the primary advice and analysis.",
+      "accepted": true,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a2a76589-82f4-0d5e-c7ec-5ea4556cabcf",
+          "node": "v330-024.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 2.561126345768571,
+        "first_validation_seconds": 1.4018044210970402,
+        "candidate": {
+          "median_ms": 6.721536159515381,
+          "p25_ms": 6.719488143920898,
+          "p75_ms": 6.724607944488525,
+          "min_ms": 6.717440128326416,
+          "warmup_gpu_ms": 2614.3006806373596,
+          "warmup_pairs": 147,
+          "warmup_median_ms": 6.724607944488525,
+          "slow_sample_threshold_ms": 7.060838341712952,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 10.714112281799316,
+          "p25_ms": 10.708992004394531,
+          "p75_ms": 10.738688468933105,
+          "min_ms": 10.574848175048828,
+          "warmup_gpu_ms": 2614.3006806373596,
+          "warmup_pairs": 147,
+          "warmup_median_ms": 10.686464309692383,
+          "slow_sample_threshold_ms": 11.220787525177002,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 1.5939975665580288,
+        "confirmed": true,
+        "confirmation": {
+          "candidate": {
+            "median_ms": 6.724607944488525,
+            "p25_ms": 6.7205119132995605,
+            "p75_ms": 6.738944053649902,
+            "min_ms": 6.715392112731934,
+            "warmup_gpu_ms": 2622.9964833259583,
+            "warmup_pairs": 150,
+            "warmup_median_ms": 6.724607944488525,
+            "slow_sample_threshold_ms": 7.060838341712952,
+            "slow_sample_indices": []
+          },
+          "incumbent": {
+            "median_ms": 10.844160079956055,
+            "p25_ms": 10.678272247314453,
+            "p75_ms": 10.919936180114746,
+            "min_ms": 10.576895713806152,
+            "warmup_gpu_ms": 2622.9964833259583,
+            "warmup_pairs": 150,
+            "warmup_median_ms": 10.754048347473145,
+            "slow_sample_threshold_ms": 11.291750764846801,
+            "slow_sample_indices": []
+          }
+        },
+        "worker_seconds": 8.439367024227977,
+        "process_seconds": 16.228344962000847,
+        "profile": {
+          "mode": "compiler-resources-and-ncu",
+          "kernels": [
+            {
+              "registers_per_thread": 128,
+              "spills": 0,
+              "shared_bytes": 512,
+              "num_warps": 4
+            }
+          ],
+          "ncu": {
+            "metrics": {
+              "_matvec_kernel": {
+                "sm__cycles_active.avg": 2529370.52,
+                "sm__warps_active.avg.pct_of_peak_sustained_active": 6.26,
+                "launch__occupancy_limit_blocks": 32,
+                "launch__occupancy_limit_registers": 4,
+                "launch__occupancy_limit_shared_mem": 10,
+                "launch__registers_per_thread": 128,
+                "sm__inst_executed.sum": 328741056,
+                "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+                "dram__bytes_read.sum": 4297291904,
+                "dram__bytes_write.sum": 2435200,
+                "dram__throughput.avg.pct_of_peak_sustained_elapsed": 24.44,
+                "dram__bytes.sum.per_second": 380122529577.18,
+                "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 24.44,
+                "launch__shared_mem_per_block_allocated": 1536,
+                "l1tex__t_sector_hit_rate.pct": 0.0,
+                "l1tex__throughput.avg.pct_of_peak_sustained_active": 29.22,
+                "lts__t_sector_hit_rate.pct": 25.45,
+                "lts__throughput.avg.pct_of_peak_sustained_active": 28.32,
+                "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+                "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+                "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 3.78,
+                "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 24.53,
+                "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 10.94,
+                "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.14,
+                "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+                "sm__throughput.avg.pct_of_peak_sustained_elapsed": 8.85,
+                "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 24.44
+              }
+            },
+            "roofline": {
+              "compute_sol_pct": 8.85,
+              "memory_sol_pct": 24.44,
+              "efficiency_pct": 24.44,
+              "at_roofline": false,
+              "headroom_pct": 75.56,
+              "bottleneck": "underutilized",
+              "uses_tensor_cores": false,
+              "warnings": []
+            },
+            "kernel_selection": "last"
+          }
+        }
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 16,
+        "token_safety_cap": 500000,
+        "attempts": 1,
+        "calls": 3,
+        "input_tokens": 16431,
+        "output_tokens": 2331,
+        "tokens": 18762
+      },
+      "review": {
+        "diagnosis": "The latest candidate, which reduced BLOCK_M from 128 to 64 to lower register usage, improved performance: kernel median time dropped from 10.7 ms to 6.72 ms (1.59x speedup), and register usage halved from 255 to 128 per thread, raising the occupancy limit from 2 to 4 blocks per SM. This increased achieved memory bandwidth from 16.3% to 24.4% of peak (as measured by dram__throughput.avg.pct_of_peak_sustained_elapsed). However, the kernel is still well short of the cuBLAS baseline (median 3.02 ms, 2.2x faster), and is also far from the hardware memory roofline (theoretical lower bound: ~2.8 ms for 4.3 GB at 1.555 TB/s). L1 cache is still bypassed, L2 hit rate remains low (~25%), and no tensor core acceleration is used. Long scoreboard stalls persist, indicating continued memory latency bottlenecks. The kernel remains memory-bandwidth-bound, but is still underutilizing available bandwidth due to remaining occupancy, memory access, and tiling inefficiencies.",
+        "outcome": "Success: Substantial performance improvement was achieved by reducing register pressure, confirming the analysis that excessive register usage was the primary bottleneck. However, the kernel is still far from optimal: it achieves only 24% of peak memory bandwidth (vs. >90% for cuBLAS), and is more than 2x slower than the baseline. Room for further improvement remains.",
+        "next_step": "Continue to reduce register usage if possible by further decreasing BLOCK_M (e.g., to 32), or consider reducing BLOCK_K with attention to the tradeoff between register pressure and the number of memory accesses. Additionally, optimize memory access patterns to improve cache utilization (especially L2) and consider tiling over K to enable better prefetch/coalescing. If register pressure cannot be reduced further without excessive loop overhead, explore using multiple smaller accumulators or loop unrolling to balance occupancy and efficiency. If the kernel becomes compute-bound after maximizing memory throughput, then investigate using tensor cores for BF16 multiply-accumulate. Always validate correctness and check all masking and boundary conditions when adjusting tile sizes."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 16,
+        "token_safety_cap": 500000,
+        "attempts": 1,
+        "calls": 4,
+        "input_tokens": 25221,
+        "output_tokens": 2807,
+        "tokens": 28028
+      }
+    },
+    {
+      "attempt": 2,
+      "parent_id": 1,
+      "interface": "native",
+      "source_hash": "93d8e7b7e14eb7c2f7d588392f494e353007247852b44cedfcf13c8c5a4db5fa",
+      "rationale": "Following the plan, we further reduce BLOCK_M from 64 to 32 to lower register usage and potentially increase occupancy. This is safe because the kernel shape (M=2048, K=1048576) divides cleanly, and all output elements will remain covered by the grid. We retain BLOCK_K=256 to avoid excessive loop iterations and memory transaction overhead. We also apply vectorized loads for the B vector (using tl.load with a dtype of tl.float32 and a block of 8 elements at a time), which could improve memory coalescing, L2 cache utilization, and reduce load instructions. The rest of the kernel logic (masking, FP32 accumulation, output conversion, stride extraction, and launch configuration) is unchanged. This direction is justified by the measured evidence that further reducing register usage was still promising for raising bandwidth and occupancy, and that improving memory access pattern for B (which is small and shared across rows) may help L2 reuse. The kernel continues to use proper boundary masking and stride-based addressing for correctness. This module is different from the incumbent and directly implements the best-supported next step.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "compile_error",
+        "error_type": "CompilationError",
+        "error": "at 30:21:\n    m_mask = offs_m < M\n    offs_m = tl.max_contiguous(tl.multiple_of(offs_m, BLOCK_M), BLOCK_M)\n    acc = tl.zeros((BLOCK_M,), dtype=tl.float32)\n    for k0 in tl.range(0, K, BLOCK_K):\n        offs_k = k0 + tl.arange(0, BLOCK_K)\n        k_mask = offs_k < K\n        offs_k = tl.max_contiguous(tl.multiple_of(offs_k, BLOCK_K), BLOCK_K)\n        a_ptrs = a_ptr + (offs_m[:, None] * stride_am + offs_k[None, :] * stride_ak)\n        acc_tile = tl.zeros((BLOCK_M,), dtype=tl.float32)\n        # Vectorized B load: load BLOCK_BV elements at a time\n        for bv0 in tl.static_range(0, BLOCK_K, BLOCK_BV):\n            offs_b = offs_k[bv0 : bv0 + BLOCK_BV]\n                     ^\nunsupported tensor index: <triton.language.core.slice object at 0x15504c1f3620>",
+        "worker_seconds": 8.486125761643052,
+        "process_seconds": 9.73036965355277
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 16,
+        "token_safety_cap": 500000,
+        "attempts": 2,
+        "calls": 7,
+        "input_tokens": 55773,
+        "output_tokens": 5844,
+        "tokens": 61617
+      },
+      "review": {
+        "diagnosis": "The most recent attempt failed with a Triton CompilationError due to an unsupported tensor index: specifically, attempting to slice a Triton tensor using Python slice notation (offs_k[bv0 : bv0 + BLOCK_BV]) inside the kernel. In Triton, slicing with runtime/computed indices (such as from loop variables) is not supported on device tensors; only compile-time shapes and ranges (via tl.arange, tl.static_range, etc.) are valid. The implementation also attempted to use this slicing for both the B vector and the A tile, which violates Triton's static shape requirements. No kernel was launched, so no performance or correctness data is available.",
+        "outcome": "Failure: The kernel did not compile or run due to use of unsupported Python-style tensor slicing in device code. No measurement of performance or correctness could be made. The error is purely at the API/compilation layer, not due to numerical or coverage mistakes.",
+        "next_step": "Repair the kernel by avoiding runtime slicing of Triton tensors. Instead, use tl.arange or similar compile-time constructs to create per-iteration offsets for sub-tiles. For example, inside the BLOCK_K loop, use a nested loop over a compile-time static_range (e.g., for bv0 in tl.static_range(0, BLOCK_K // BLOCK_BV)), and within each, compute a local arange for the sub-tile (e.g., bv = bv0 * BLOCK_BV + tl.arange(0, BLOCK_BV)). Use these to index into offs_k and generate pointer arrays for loads. Ensure all tile shapes are compile-time constants and all masking and boundary checks are preserved. Before further optimization, confirm functional kernel compilation and output coverage with the new access pattern."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 16,
+        "token_safety_cap": 500000,
+        "attempts": 2,
+        "calls": 8,
+        "input_tokens": 68649,
+        "output_tokens": 6206,
+        "tokens": 74855
+      }
+    },
+    {
+      "attempt": 3,
+      "parent_id": 1,
+      "interface": "native",
+      "source_hash": "5abe478ecb70b9c614e221e41f866096fb237154869da0baa6be866f7bc8efe3",
+      "rationale": "This implementation repairs the previous candidate by eliminating Python-style slicing of Triton tensors, which is unsupported in device code. Instead, it performs explicit sub-tiling using tl.static_range and tl.arange to create local offsets and access sub-blocks of the B vector and A tile. All shapes for loads, stores, and accumulators are specified as tuples with compile-time constants. Masking is applied at every boundary. The kernel uses BLOCK_M=32 (for higher occupancy) and BLOCK_K=256 (for balanced memory traffic and register usage). The grid is defined as (triton.cdiv(M, BLOCK_M),) to cover all outputs. All strides and shape logic are preserved. This module is distinct from the previous incumbent and directly addresses both correctness and vectorized memory access in the Triton kernel.",
+      "accepted": false,
+      "previous_failure_attempt": 2,
+      "result": {
+        "status": "compile_error",
+        "error_type": "CompilationError",
+        "error": "at 27:21:\n):\n    pid_m = tl.program_id(0)\n    offs_m = pid_m * BLOCK_M + tl.arange(0, BLOCK_M)\n    m_mask = offs_m < M\n    offs_m = tl.max_contiguous(tl.multiple_of(offs_m, BLOCK_M), BLOCK_M)\n    acc = tl.zeros((BLOCK_M,), dtype=tl.float32)\n    for k0 in tl.range(0, K, BLOCK_K):\n        offs_k_blk = k0 + tl.arange(0, BLOCK_K)\n        k_mask_blk = offs_k_blk < K\n        offs_k_blk = tl.max_contiguous(tl.multiple_of(offs_k_blk, BLOCK_K), BLOCK_K)\n        for kv in tl.static_range(0, BLOCK_K // BLOCK_BV):\n            offs_k = offs_k_blk[kv * BLOCK_BV + tl.arange(0, BLOCK_BV)]\n                     ^\nDid you forget to add @triton.jit ? (`_semantic` argument must be provided outside of JIT functions.)",
+        "worker_seconds": 8.484566064551473,
+        "process_seconds": 9.734891457483172
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 16,
+        "token_safety_cap": 500000,
+        "attempts": 3,
+        "calls": 11,
+        "input_tokens": 102580,
+        "output_tokens": 8907,
+        "tokens": 111487
+      },
+      "review": {
+        "diagnosis": "This attempt failed with a Triton CompilationError. The error message indicates that slicing a Triton device tensor with a computed (non-constexpr) index, such as offs_k_blk[kv * BLOCK_BV + tl.arange(0, BLOCK_BV)], is unsupported. While the attempt correctly replaced Python slicing with tl.static_range and tl.arange for sub-tile iteration, the actual index expression is not a compile-time constant, violating Triton's device-side indexing constraints. As a result, the kernel did not compile and could not be profiled or tested for correctness or performance. No output coverage, numerical, or resource usage data is available.",
+        "outcome": "Failure: The kernel did not compile due to a device-side API misuse\u2014attempting to index a Triton tensor with a non-constexpr range expression. No measurements could be gathered.",
+        "next_step": "Repair the implementation by ensuring that all sub-tile indexing is performed with compile-time constants and that all indexing expressions for device tensors use only static (constexpr) ranges. In particular, replace any usage of tensor[index] where index is not a plain tl.arange or static integer with proper tiling logic: for each sub-tile, compute the global offsets as k0 + kv * BLOCK_BV + tl.arange(0, BLOCK_BV), and use these directly to construct A and B pointers without slicing an existing tensor. Carefully verify that all shapes passed to tl.zeros, tl.load, and tl.store are tuples of compile-time constants. After confirming correct compilation, proceed to measure output coverage and performance before making further optimizations."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 16,
+        "token_safety_cap": 500000,
+        "attempts": 3,
+        "calls": 12,
+        "input_tokens": 116317,
+        "output_tokens": 9239,
+        "tokens": 125556
+      }
+    },
+    {
+      "attempt": 4,
+      "parent_id": 1,
+      "interface": "native",
+      "source_hash": "9b52751614a6df3c0638da3a46fb94d81c864d68b269d2e789ce0467c81f946c",
+      "rationale": "This implementation directly repairs the previous failure by strictly avoiding any device-side slicing or indexing of Triton tensors with non-constexpr (dynamic) expressions. Instead, we construct the global K offsets for each sub-tile of B and A using only compile-time constants and tl.arange. Specifically:\n\n- In the BLOCK_K loop, we use an inner tl.static_range loop for vectorization (BLOCK_BV subtiles).\n- For each sub-tile, we compute offs_k_sub = k0 + kv * BLOCK_BV + tl.arange(0, BLOCK_BV) (all compile-time), and use these offsets directly in pointer arithmetic to load the B sub-vector and the A sub-tile.\n- No slicing or advanced indexing of device tensors occurs; all offsets are scalar or tl.arange expressions.\n- All shapes for tl.zeros, tl.load, and tl.store are tuples of compile-time constants.\n- Masking is correctly applied for both M and K boundaries at all loads and stores.\n- Accumulation remains in FP32 for precision, with output conversion to BF16.\n- BLOCK_M=32 and BLOCK_K=256 are chosen to further reduce register usage and increase occupancy, following the evidence that this is safe and promising for performance.\n- The output grid covers all M rows with no gaps or overlaps. All strides and shape logic are preserved.\n\nThis module is distinct from the incumbent (which uses a single K tile per loop and no explicit sub-tiling or vectorization). The implementation is safe, mathematically equivalent, and strictly follows Triton's device rules for index expressions and compile-time constants.",
+      "accepted": false,
+      "previous_failure_attempt": 3,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a2a76589-82f4-0d5e-c7ec-5ea4556cabcf",
+          "node": "v330-024.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 3.2873672544956207,
+        "first_validation_seconds": 2.1313337329775095,
+        "candidate": {
+          "median_ms": 28.92083168029785,
+          "p25_ms": 28.913663864135742,
+          "p75_ms": 28.933120727539062,
+          "min_ms": 28.903423309326172,
+          "warmup_gpu_ms": 2625.0629167556763,
+          "warmup_pairs": 72,
+          "warmup_median_ms": 28.913663864135742,
+          "slow_sample_threshold_ms": 30.359347057342532,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 6.721536159515381,
+          "p25_ms": 6.718463897705078,
+          "p75_ms": 6.726655960083008,
+          "min_ms": 6.717440128326416,
+          "warmup_gpu_ms": 2625.0629167556763,
+          "warmup_pairs": 72,
+          "warmup_median_ms": 6.72870397567749,
+          "slow_sample_threshold_ms": 7.065139174461365,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 0.23241157909350124,
+        "confirmed": false,
+        "worker_seconds": 6.55488701350987,
+        "process_seconds": 14.521280236542225
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 16,
+        "token_safety_cap": 500000,
+        "attempts": 4,
+        "calls": 15,
+        "input_tokens": 152644,
+        "output_tokens": 11899,
+        "tokens": 164543
+      },
+      "review": {
+        "diagnosis": "The most recent candidate compiled and ran, but performance regressed drastically: the kernel's median time increased to 28.9 ms from the incumbent's 6.7 ms (a 4.3x slowdown). There were no correctness or coverage failures. The only relevant change was to use explicit sub-tiling and vectorization over K (BLOCK_M=32, BLOCK_K=256, BLOCK_BV=8), which should have enabled higher occupancy and better memory access. However, this approach introduced excessive loop overhead by deeply nesting the BLOCK_K loop (4096 iterations per row block) and the BLOCK_BV sub-tiling (32 iterations per BLOCK_K), resulting in many very small loads and stores. This overhead dominates, causing the kernel to spend far more time on loop management and to issue many more memory transactions of small size, reducing memory bandwidth utilization. The previous performance-limiting bottleneck (register pressure, low occupancy) was replaced by loop and memory transaction inefficiency.",
+        "outcome": "Failure: The kernel is functionally correct and compiles, but is over 4x slower than the previous best. The vectorized sub-tiling and aggressive reduction of BLOCK_M introduced excessive loop and memory transaction overhead, negating any potential gains from higher occupancy or vectorization. The attempt confirms that simply increasing the number of small loads or reducing tile size without careful tuning can severely harm performance for memory-bound, low-arithmetic-intensity workloads.",
+        "next_step": "Revert the excessive sub-tiling and deep inner-loop structure. Restore the previous approach where each program instance loads a reasonably sized tile of A and B (e.g., BLOCK_M=64 or 128, BLOCK_K=256), and performs the reduction internally with as few loop iterations as possible. Avoid introducing an inner loop over BLOCK_BV unless the memory access size per iteration is large enough to amortize loop overhead; instead, let tl.load read the entire BLOCK_K vector per iteration, or at least a large chunk (e.g., 128\u2013256 elements at a time). Consider experimenting with BLOCK_M=64 and BLOCK_K=256 or 512, as in the incumbent, to balance register usage and the number of memory transactions. Only introduce further sub-tiling if it can be shown (via profiling) to improve memory bandwidth utilization. Optionally, revisit memory coalescing and L2 cache usage by prefetching B or tiling over M if memory bandwidth remains underutilized."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 16,
+        "token_safety_cap": 500000,
+        "attempts": 4,
+        "calls": 16,
+        "input_tokens": 167656,
+        "output_tokens": 12414,
+        "tokens": 180070
+      }
+    }
+  ],
+  "budget": {
+    "candidate_cap": 4,
+    "call_cap": 16,
+    "token_safety_cap": 500000,
+    "attempts": 4,
+    "calls": 16,
+    "input_tokens": 167656,
+    "output_tokens": 12414,
+    "tokens": 180070
+  }
+}
