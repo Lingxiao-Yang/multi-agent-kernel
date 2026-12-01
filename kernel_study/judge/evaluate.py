@@ -103,10 +103,10 @@ def evaluate(request):
         result = dict(status='ok',environment=environment(),validation=records,validation_seconds=validation_seconds,
                       first_validation_seconds=first_check_seconds,candidate=candidate,incumbent=incumbent,
                       paired_speedup=speedup,confirmed=False)
-        if speedup > protocol['improvement_threshold']:
+        if request.get('force_confirmation') or speedup > protocol['improvement_threshold']:
             c,i = timing.time_pair(forward,parent,protocol)
             result['confirmation'] = {'candidate':c,'incumbent':i}
-            result['confirmed'] = i['median_ms']/c['median_ms'] > protocol['improvement_threshold']
+            result['confirmed'] = min(speedup,i['median_ms']/c['median_ms']) > protocol['improvement_threshold']
         if request.get('library'):
             result['library_candidate'],result['library'] = timing.time_pair(forward,lambda: model(*inputs),protocol)
         if request.get('final') and request.get('compare_compile',True):

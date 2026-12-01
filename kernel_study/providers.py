@@ -28,13 +28,17 @@ class ChatProvider:
     name = 'llm'
 
     def __init__(self, model, endpoint, max_output_tokens=4096, temperature=0.7,
-                 api_key_env='OPENAI_API_KEY', input_price=None, output_price=None, dollar_cap=None):
+                 api_key_env='OPENAI_API_KEY', input_price=None, output_price=None, dollar_cap=None,
+                 stage_output_caps=None):
         if not model or not endpoint:
             raise ValueError('Explicit pinned model and endpoint are required')
         if not endpoint.startswith('https://') and not endpoint.startswith('http://localhost:'):
             raise ValueError('Use HTTPS or a localhost inference endpoint')
         self.model, self.endpoint = model, endpoint.rstrip('/')
         self.max_output_tokens, self.temperature = max_output_tokens, temperature
+        self.stage_output_caps = dict(stage_output_caps or {})
+        if any(type(n) is not int or n <= 0 or n > max_output_tokens for n in self.stage_output_caps.values()):
+            raise ValueError('stage output caps must be positive and no larger than the global cap')
         self.key = os.environ.get(api_key_env, '')
         self.input_price, self.output_price, self.dollar_cap = input_price, output_price, dollar_cap
         self.spent = 0.
@@ -45,7 +49,7 @@ class ChatProvider:
     def complete(self, system, context, stage, seed):
         messages = [{'role':'system', 'content':system},
                     {'role':'user', 'content':json.dumps({'stage':stage, **context}, sort_keys=True)}]
-        return self.send_messages(messages,stage,seed,json_output=True)
+        return self.send_messages(messages,stage,seed,json_output=True,max_tokens=self.stage_output_caps.get(stage))
 
     def send_messages(self, messages, stage, seed, json_output=False, max_tokens=None):
         output_cap = self.max_output_tokens if max_tokens is None else min(max_tokens,self.max_output_tokens)
@@ -97,6 +101,7 @@ class ChatProvider:
                 self.spent += actual_cost
         return Reply(data['choices'][0]['message']['content'], usage['prompt_tokens'], usage['completion_tokens'],
                      data.get('model', self.model), {'request_id':data.get('id'),
+                     'finish_reason':data['choices'][0].get('finish_reason'),
                      'system_fingerprint':data.get('system_fingerprint'), 'usage':usage,
                      'elapsed_s':time.perf_counter()-start, 'estimated_usd':actual_cost})
 

@@ -9,6 +9,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from ..agents.guidance import VERSION
+from ..agents import ideas
 from ..agents.local import search
 from ..budget import BudgetExceeded, Ledger
 from ..judge.evaluate import describe_ncu
@@ -100,29 +101,37 @@ def run_condition(case, condition, seed, protocol, output, spec, metrics,
                     code_hashes=code_hashes(), registration_hash=digest(spec))
     write_json(output / 'manifest.json', manifest)
     try:
+        idea_mode = protocol.get('idea_protocol') == ideas.VERSION
+        calls_per_attempt = len(ideas.STAGES) if idea_mode else 4
         for i, (chain_seed, attempts) in enumerate(allocations(condition, seed)):
             allowance, token_allowance = remaining(summaries, spec['condition_cap_usd'], 500000)
             if allowance <= 0 or token_allowance <= 0:
                 raise BudgetExceeded('condition_budget_exhausted')
             directory = output / f'chain-{i}'
-            p = dict(protocol, candidate_cap=attempts, call_cap=4 * attempts,
+            p = dict(protocol, candidate_cap=attempts, call_cap=calls_per_attempt * attempts,
                      token_safety_cap=token_allowance, attempt_budget_usd=allowance)
-            ledger = ConditionLedger(directory, directory.name, attempts, 4 * attempts,
+            ledger = ConditionLedger(directory, directory.name, attempts, calls_per_attempt * attempts,
                                      spec['input_price'], spec['output_price'], allowance,
                                      token_allowance=token_allowance)
             provider = provider_factory(ledger, directory, model=spec['model'], endpoint=spec['endpoint'],
                                         input_price=spec['input_price'], output_price=spec['output_price'],
                                         max_output_tokens=p['max_output_tokens'], temperature=p['temperature'])
-            summary = search_fn(case, condition.split('-')[0], chain_seed, p, provider, directory)
+            variant = ('multi-independent' if condition.startswith('multi') else 'single-sequential') if idea_mode else condition.split('-')[0]
+            summary = search_fn(case, variant, chain_seed, p, provider, directory)
             summaries.append(summary)
             chains.append((directory, summary))
             event(journal, 'chain_finished', chain=i, status=summary['status'],
                   committed_usd=summary['budget_committed_usd'])
-            problem = roles.integrity_problem(directory, attempts)
+            problem = (roles.integrity_problem(directory, attempts, ideas.STAGES) if idea_mode
+                       else roles.integrity_problem(directory, attempts))
             if problem:
                 raise ValueError(problem)
-            evidence = check_single_evidence(directory, describe_ncu(metrics),
-                                             kernelbench.experiment()['gpu_specs'])
+            required = ('idea_a','idea_b','critic','implement') if idea_mode else ('analyze','advise','implement')
+            if idea_mode:
+                evidence = check_single_evidence(directory,describe_ncu(metrics),
+                    kernelbench.experiment()['gpu_specs'],required=required)
+            else:
+                evidence = check_single_evidence(directory,describe_ncu(metrics),kernelbench.experiment()['gpu_specs'])
             write_json(directory / 'matched-evidence.json', evidence)
             if not evidence['identical']:
                 raise ValueError('mismatched shared evidence')
