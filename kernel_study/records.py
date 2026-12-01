@@ -54,8 +54,10 @@ def environment():
 def code_hashes():
     package = ROOT/'kernel_study'
     files = [path for path in package.glob('*.py') if path.name != 'cli.py']
-    files.extend(package/'campaign'/name for name in ('__init__.py', 'jobs.py', 'preflight.py', 'roles.py'))
+    files.extend(package/'campaign'/name for name in ('__init__.py', 'jobs.py', 'preflight.py', 'roles.py', 'portfolio.py'))
     for directory in ('tasks', 'judge', 'agents'):
         files.extend((package/directory).rglob('*.py'))
-    files.extend(ROOT/p for p in ('configs/agent_baseline.json', 'configs/protocol.json', 'configs/greedy.json', 'knowledge/cards.json'))
+    files.extend(ROOT/p for p in ('configs/agent_baseline.json', 'configs/protocol.json', 'configs/greedy.json', 'knowledge/cards.json',
+                                 'configs/idea_task_screen.json', 'scripts/run_idea_study.py',
+                                 'scripts/run_idea_recovery.py'))
     return {path.relative_to(ROOT).as_posix():digest(path.read_text(encoding='utf-8')) for path in sorted(files)}
