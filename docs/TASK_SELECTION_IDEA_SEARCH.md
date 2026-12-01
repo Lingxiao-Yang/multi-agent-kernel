@@ -160,3 +160,49 @@ python -m scripts.run_idea_study screen --output /path/to/study --prior-exposure
 python -m scripts.run_idea_study pilot --output /path/to/study --prior-exposure 70.5067896
 python -m kernel_study.campaign.portfolio report --output /path/to/study/campaign
 ```
+
+## Completed-job audit and evidence fix — 2026-11-30
+
+Screen job 3627540 completed in 27m03s. All six tasks passed correctness,
+stress and calibration checks (zero confirmations in both sets of 20
+self-comparisons). Matvec (3.559x library headroom) and matmul (1.293x)
+were selected by the frozen rule; the remaining four failed only headroom.
+
+Pilot job 3627542 ended in 25m39s with exit 2. All eight conditions were
+interrupted by `mismatched shared evidence` after their first chain. The
+portfolio runner omitted `feedback_mode='timing-and-ncu'`, so the worker
+returned compiler resources but no shared counters. Post-search checks
+caught this, but too late to prevent 128 calls / 32 attempts costing
+$2.76048. No condition endpoint or direct finalist pair was produced.
+These records must not support a matched-role or restart advantage claim.
+
+The runner now enables that mode. Before the first API reservation, every
+search with registered shared counters checks the worker's actual counters
+and derived roofline against the registration. Missing or changed evidence
+interrupts with zero calls and zero charged attempts. Regression tests cover
+the worker's mode gate, missing counters, changed counters, and missing or
+changed roofline evidence, plus a successful matched-evidence search.
+The post-search prompt audit remains enabled.
+
+Remaining incremental authorization is $5.23952, not a fresh $8. A full
+repeat at the original $1-per-condition ceiling would require $2.76048
+additional authorization (worst-case combined new spend $10.76048).
+Do not reset or overwrite the failed run, reuse its candidates as new
+endpoints, or pool it with a corrected cohort. Before paid rerun, validate
+the corrected baseline evidence on a GPU without API calls, then freeze
+a new registration/revision and directory. Reuse screening only with
+unchanged source/task/runtime hashes and the original shortlist recorded.
+
+The failed cohort still informs engineering: the single matvec chain kept
+trying forbidden wrapper reductions; multi matmul invented unsupported
+Triton allocation APIs. The current contract already requires numerical
+work in Triton. A later, separately registered guidance comparison could
+make this more explicit for every arm. Preserve the judge and equal
+information. Successful finalists largely changed tiles/warps, so this
+screen establishes numerical headroom, not algorithmic difficulty.
+After the corrected development pilot, expand to tasks requiring distinct
+algorithms and repeated seed blocks, with an untouched confirmation set.
+
+Raw records, diagnostic chain outcomes, accounting and the detailed report
+are on `experiment-results/task-selection-idea-search`, under
+`results/idea_search_3627542/` and `reports/IDEA_SEARCH_PILOT_REPORT.md`.

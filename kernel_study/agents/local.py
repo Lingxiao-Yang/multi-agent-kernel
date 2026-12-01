@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 
 from ..budget import Budget, LedgerError, interruption
-from ..judge.evaluate import run_worker
+from ..judge.evaluate import describe_ncu, run_worker
 from ..judge.select import screen_candidate, select_final
 from ..records import ROOT, code_hashes, digest, environment, event, read_json, utcnow, write_json
 from ..tasks import kernelbench
@@ -195,6 +195,16 @@ def search(case, variant, seed, protocol, provider, output, drop_role=None, drop
             summary = {'status':'baseline_failed','manifest':manifest,'budget':budget.snapshot()}
             write_json(output/'summary.json', summary)
             return summary
+        if 'shared_ncu_metrics' in protocol:
+            ncu = base_result.get('profile', {}).get('ncu', {})
+            metrics = protocol['shared_ncu_metrics']
+            # Reject missing or changed shared evidence before reserving any API call.
+            if (protocol.get('feedback_mode') != 'timing-and-ncu'
+                    or not metrics or ncu.get('metrics') != metrics
+                    or 'roofline' not in ncu
+                    or ncu['roofline'] != describe_ncu(metrics)['roofline']):
+                raise ValueError('shared_ncu_evidence_missing_or_mismatched')
+            event(log, 'shared_evidence_verified', metric_hash=digest(metrics))
         incumbent = {'id':0, 'source':str(base_source), 'result':base_result}
         baseline = incumbent
         while not budget.stop_reason():

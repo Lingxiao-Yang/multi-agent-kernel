@@ -200,6 +200,17 @@ def screen(preflight, output):
     return rows
 
 
+def search_protocol(spec, plan, metrics):
+    protocol = dict(read_json(ROOT/'configs/protocol.json'))
+    protocol.update(plan['timing'], shared_api_guidance=VERSION, analyst_roofline=True,
+                    candidate_cap=6, call_cap=24, token_safety_cap=500000, worker_timeout_s=600,
+                    search_space='native', shared_ncu_metrics=metrics, feedback_mode='timing-and-ncu',
+                    validation_seeds=plan['validation_seeds'], final_validation_seeds=plan['final_validation_seeds'],
+                    model=spec['model'], endpoint=spec['endpoint'],
+                    input_usd_per_million=spec['input_price'], output_usd_per_million=spec['output_price'])
+    return protocol
+
+
 def run_case(args):
     spec = validate_registration(read_json(args.registration))
     plan = kernelbench.experiment()
@@ -227,13 +238,7 @@ def run_case(args):
             raise ValueError('case already started; inspect existing usage, do not reset its budget')
         write_json(pair / 'started.json', dict(device=device, registration_hash=digest(spec)))
         metrics = roles.starting_metrics(pair, args.preflight / str(args.case) / 'input.py', kernelbench.task_path(case))
-        protocol = dict(read_json(ROOT/'configs/protocol.json'))
-        protocol.update(plan['timing'], shared_api_guidance=VERSION, analyst_roofline=True,
-                        candidate_cap=6, call_cap=24, token_safety_cap=500000, worker_timeout_s=600,
-                        search_space='native', shared_ncu_metrics=metrics,
-                        validation_seeds=plan['validation_seeds'], final_validation_seeds=plan['final_validation_seeds'],
-                        model=spec['model'], endpoint=spec['endpoint'],
-                        input_usd_per_million=spec['input_price'], output_usd_per_million=spec['output_price'])
+        protocol = search_protocol(spec, plan, metrics)
         order = list(CONDITIONS)
         offset = spec['cases'].index(args.case)
         order = order[offset:] + order[:offset]

@@ -116,15 +116,58 @@ def test_repeated_incumbent_is_charged_but_never_timed_and_search_continues(tmp_
 
 def test_matched_smoke_shares_only_initial_counter_sample(tmp_path,monkeypatch,public_case,mock_environment,protocol):
     metrics={'start':{'counter':12}}
+    evidence=dict(metrics=metrics,roofline={'test':'shared roofline'})
+    monkeypatch.setattr(local,'describe_ncu',lambda value: evidence)
     profiled=[]
     def worker(request,directory,label):
         if request.get('profile'):
             profiled.append((label,request.get('shared_ncu_metrics')))
-        return measurement(confirmed=label.startswith('candidate_'))
+        result=measurement(confirmed=label.startswith('candidate_'))
+        # Match the real GPU worker's feedback-mode gate.
+        if request.get('profile') and request['protocol'].get('feedback_mode')=='timing-and-ncu':
+            result['profile']={'ncu':evidence}
+        return result
     mock_worker(monkeypatch,worker)
-    local.search(public_case,'single',771,dict(protocol,candidate_cap=1,shared_ncu_metrics=metrics),
-                 SourceProvider(),tmp_path/'run')
+    result=local.search(public_case,'single',771,
+                        dict(protocol,candidate_cap=1,shared_ncu_metrics=metrics,feedback_mode='timing-and-ncu'),
+                        SourceProvider(),tmp_path/'run')
+    assert result['status']=='complete' and result['budget']['calls']==4
     assert profiled==[('baseline',metrics),('profile_001',None)]
+
+
+@pytest.mark.parametrize('failure',['missing_mode','missing_ncu','changed_metrics','missing_roofline','changed_roofline'])
+def test_shared_evidence_failure_prevents_all_api_calls(tmp_path,monkeypatch,public_case,mock_environment,protocol,failure):
+    metrics={'start':{'counter':12}}
+    expected=dict(metrics=metrics,roofline={'bound':'memory'})
+    observed=copy.deepcopy(expected)
+    if failure=='changed_metrics': observed['metrics']['start']['counter']=13
+    if failure=='missing_roofline': observed.pop('roofline')
+    if failure=='changed_roofline': observed['roofline']['bound']='compute'
+    def worker(request,directory,label):
+        assert label=='baseline'
+        result=measurement()
+        if failure!='missing_ncu' and request['protocol'].get('feedback_mode')=='timing-and-ncu':
+            result['profile']={'ncu':observed}
+        else:
+            # The failed pilot returned compiler resources but no NCU evidence.
+            result['profile']={'kernels':[], 'mode':'compiler-resources'}
+        return result
+    class NoCalls(SourceProvider):
+        def complete(self,*args):
+            pytest.fail('missing evidence must be rejected before spending')
+    monkeypatch.setattr(local,'describe_ncu',lambda value: expected)
+    mock_worker(monkeypatch,worker)
+    settings=dict(protocol,shared_ncu_metrics=metrics,feedback_mode='timing-and-ncu')
+    if failure=='missing_mode': settings.pop('feedback_mode')
+    out=tmp_path/'run'
+    result=local.search(public_case,'multi',771,settings,NoCalls(),out)
+    assert result['status']=='interrupted'
+    assert result['stop_reason']=='shared_ncu_evidence_missing_or_mismatched'
+    assert result['budget']['calls']==result['budget']['attempts']==0
+    assert result['estimated_inference_usd']==result['budget_committed_usd']==0
+    assert result['history']==[] and result['final'] is None
+    assert not result['scientific_evidence']
+    assert not any(json.loads(line)['event']=='model_request' for line in (out/'events.jsonl').read_text().splitlines())
 
 
 def measurement(confirmed=False):

@@ -24,6 +24,14 @@ def test_conditions_match_candidate_call_budget_and_role_seeds():
     assert p.allocations('single-portfolio',201)==p.allocations('multi-portfolio',201)
 
 
+def test_portfolio_enables_the_gpu_workers_shared_counter_mode():
+    metrics={'start':{'counter':12}}
+    protocol=p.search_protocol(spec(),p.kernelbench.experiment(),metrics)
+    assert protocol['feedback_mode']=='timing-and-ncu'
+    assert protocol['shared_ncu_metrics']==metrics
+    assert protocol['analyst_roofline']
+
+
 @pytest.mark.parametrize('field,value', [('condition_cap_usd',1.01),('prior_committed_usd',93),
                                        ('prior_committed_usd',float('nan')),
                                        ('input_price',float('nan')),('cases',[4,4])])
