@@ -295,7 +295,10 @@ def search(case, variant, seed, protocol, provider, output, drop_role=None, drop
                'estimated_inference_usd':getattr(provider,'completed_cost',0)-starting_completed_cost,
                'budget_committed_usd':getattr(provider,'spent',0)-starting_cost,'selection':selection}
     if usage is not None:
-        summary['budget'].update(usage)
+        # The ledger counts implementation requests; malformed planning output can
+        # consume a search attempt without reaching that stage. Preserve both.
+        summary['budget'].update({k:v for k,v in usage.items() if k != 'attempts'})
+        summary['budget']['implementation_calls'] = usage['attempts']
         summary['estimated_inference_usd'] = usage['completed_usd']
         summary['budget_committed_usd'] = usage['committed_usd']
     if final:

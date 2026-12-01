@@ -240,3 +240,39 @@ Expected GPU runtime after allocation: roughly 10–20 minutes for verification
 and 60–120 minutes for the corrected pilot, with limits of 45 minutes and
 four hours respectively. Queue delay is additional. Stop after submission;
 the user will return after completion.
+
+## Recovery audit — 2026-11-30
+
+Verification 3628137 passed in 3m01s with zero API calls. Pilot 3628138 ran
+61m32s and completed seven of eight conditions, producing six direct pairs.
+The matvec single-portfolio condition was excluded after malformed analyst
+JSON skipped two registered stages. Its response used all 4096 output tokens
+and ended in an incomplete Unicode escape; the API finish reason was not
+retained, so truncation is inferred rather than independently confirmed.
+
+The corrected cohort used 46 attempts, 45 implementation calls and 182
+model calls, costing $4.055948 with no unsettled reservations. Together with
+the failed cohort this is $6.816428, leaving $3.944052 of the $10.76048
+incremental authorization. No paid rerun is part of this audit.
+
+Available direct role comparisons favor single: 4.97% lower matvec latency
+for chains, 17.24% lower matmul latency for chains, and 3.28% lower matmul
+latency for portfolios. Multi portfolios had 6.33%/14.63% lower latency than
+multi chains on matvec/matmul in the first paired rounds; the original
+one-sided checker did not run reverse-direction confirmation rounds.
+One seed block on two development tasks is not a population effect estimate.
+
+There is successful structural optimization: multi-portfolio matvec uses
+two Triton kernels for split-K partials and a final reduction; single-chain
+matvec reorders loads to prefetch the next tile. Their separate baseline
+speedups are approximately 3.214x and 3.207x and do not establish a direct
+advantage over each other. Matmul finalists still largely change tiles.
+
+The summary writer now preserves logical search attempts separately from
+ledger implementation-call counts. Archived outputs remain unchanged.
+Before further paid runs, register a symmetric malformed-response policy
+that preserves the four stages without unmetered retries, retain API finish
+reasons, and check both directions in final-pair timing. Then evaluate
+independent idea diversity on tasks requiring distinct algorithms, with
+matched single-agent restarts and repeated seeds. Preserve the negative
+results and reserve new confirmation tasks before inspecting agent outcomes.

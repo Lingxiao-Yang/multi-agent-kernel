@@ -190,6 +190,27 @@ def test_api_failure_is_not_completed_scientific_search(tmp_path, monkeypatch, p
     assert result['estimated_inference_usd']==0
 
 
+def test_malformed_planning_attempt_is_not_overwritten_by_implementation_count(tmp_path,monkeypatch,public_case,mock_environment,protocol):
+    out=tmp_path/'run'
+    ledger=Ledger(tmp_path,out.name,2,8,2.,8.,1.)
+    provider=MeteredChat(ledger,out,model='test-model',endpoint='http://localhost:1')
+    stages=[]
+    def send(self,messages,stage,*args):
+        stages.append(stage)
+        if len(stages)==1:
+            return Reply('invalid JSON',1,1,self.model,{})
+        return SourceProvider().complete(None,None,stage,None)
+    monkeypatch.setattr(ChatProvider,'send_messages',send)
+    mock_worker(monkeypatch,lambda *args: measurement())
+    result=local.search(public_case,'single',11,protocol,provider,out)
+    assert stages==['analyze','review','analyze','advise','implement','review']
+    assert len(result['history'])==result['budget']['attempts']==2
+    assert result['budget']['implementation_calls']==1
+    assert result['budget']['calls']==ledger.summary()['calls']==6
+    assert result['history'][0]['result']['status']=='proposal_error'
+    assert result['estimated_inference_usd']==ledger.summary()['completed_usd']
+
+
 @pytest.mark.parametrize('failure', ['sqlite', 'settlement', 'proposal_file'])
 def test_storage_or_accounting_failure_interrupts_search(tmp_path, monkeypatch, public_case, mock_environment, protocol, failure):
     out = tmp_path/'run'
