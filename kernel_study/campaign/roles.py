@@ -72,7 +72,7 @@ def schedule(spec):
     return jobs
 
 
-def integrity_problem(directory, rounds):
+def integrity_problem(directory, rounds, stage_sequence=('analyze','advise','implement','review')):
     ledger = directory/'usage.sqlite3'
     if not ledger.is_file():
         return 'missing per-search ledger'
@@ -92,7 +92,7 @@ def integrity_problem(directory, rounds):
             return 'model trace contains a request error'
         requests = [(e['id'],e['stage']) for e in events if e['event']=='request']
         replies = [e for e in events if e['event']=='response']
-        stages = ['analyze','advise','implement','review'] * rounds
+        stages = list(stage_sequence) * rounds
         if ([stage for _,stage in requests]!=stages or len({i for i,_ in requests})!=len(stages) or
                 [(e['id'],e['stage']) for e in replies]!=requests):
             return 'model requests and replies do not match the registered stages'

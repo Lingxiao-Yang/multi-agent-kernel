@@ -40,6 +40,20 @@ def test_reported_usage_replaces_conservative_cost_reservation(monkeypatch):
     assert p.completed_cost==pytest.approx(.0002)
 
 
+def test_stage_caps_and_finish_reason_are_preserved(monkeypatch):
+    payloads=[]
+    def response(request,**kwargs):
+        payloads.append(json.loads(request.data))
+        return io.BytesIO(json.dumps(dict(model='fixed',usage=dict(prompt_tokens=1,completion_tokens=2),
+            choices=[dict(message=dict(content='{}'),finish_reason='length')])).encode())
+    monkeypatch.setattr('urllib.request.urlopen',response)
+    p=ChatProvider('fixed','http://localhost:1',stage_output_caps={'critic':768})
+    reply=p.complete('JSON',{},'critic',1)
+    p.complete('JSON',{},'implement',2)
+    assert [v['max_completion_tokens'] for v in payloads]==[768,4096]
+    assert reply.metadata['finish_reason']=='length'
+
+
 def test_transport_failure_is_logged_and_upstream_cannot_silently_call_again(tmp_path,monkeypatch):
     import urllib.request
     import urllib.error

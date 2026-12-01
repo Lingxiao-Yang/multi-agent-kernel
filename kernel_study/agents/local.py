@@ -14,6 +14,7 @@ from ..tasks.starts import start
 from .guidance import CONTRACT, VERSION, guidance, history_context
 from .knowledge import select_cards
 from .structure import code_structure
+from . import ideas
 
 GENERAL = ('You are a general GPU kernel optimizer. Use the supplied evidence to optimize the current incumbent. '
            'Do not invent measurements. All decisions about retention are made by the harness. Return JSON only.')
@@ -159,15 +160,20 @@ def search(case, variant, seed, protocol, provider, output, drop_role=None, drop
     last_proposal = None
     profile_count = 1
     resolved_model = None
+    idea_mode = protocol.get('idea_protocol') == ideas.VERSION
+    if protocol.get('idea_protocol') and not idea_mode:
+        raise ValueError('unknown idea protocol')
+    if idea_mode and variant not in ('single-sequential','multi-independent'):
+        raise ValueError('unknown idea information-flow treatment')
     def call(stage, context):
         nonlocal resolved_model
         budget.reserve_call()
-        system = ROLES[stage] if variant.startswith('multi') else GENERAL
+        system = GENERAL if idea_mode else ROLES[stage] if variant.startswith('multi') else GENERAL
         if stage == drop_role:
             # Same call slot reassigned to implementer/general reasoning.
             replacement = 'advise' if stage == 'implement' else 'implement'
             system = ROLES[replacement] if variant.startswith('multi') else GENERAL
-        prompt = system + '\n' + STAGE_CONTRACTS[stage]
+        prompt = system + '\n' + (ideas.CONTRACTS[stage] if stage in ideas.CONTRACTS else STAGE_CONTRACTS[stage])
         if scoped(variant):
             context = scoped_view(stage, context, history)
         event(log, 'model_request', stage=stage, system=prompt, context=context, budget=budget.snapshot())
@@ -179,7 +185,12 @@ def search(case, variant, seed, protocol, provider, output, drop_role=None, drop
         resolved_model = reply.model
         try:
             answer = json.loads(reply.text)
+            if idea_mode and not isinstance(answer,dict):
+                raise TypeError('expected a JSON object')
         except (json.JSONDecodeError, TypeError) as exc:
+            if idea_mode:
+                event(log,'invalid_stage_response',stage=stage,error=str(exc),metadata=reply.metadata)
+                return {'response_error':str(exc),'stage':stage}
             raise ProposalError(str(exc)) from exc
         if stage == 'implement' and not isinstance(answer, dict):
             raise ProposalError('implementation must return a JSON object')
@@ -227,8 +238,11 @@ def search(case, variant, seed, protocol, provider, output, drop_role=None, drop
             if last_proposal is not None:
                 context['previous_proposal'] = last_proposal
             try:
-                for stage in ['analyze','advise']:
-                    context[stage] = call(stage, context)
+                if idea_mode:
+                    ideas.plan(call,context,independent=variant=='multi-independent')
+                else:
+                    for stage in ['analyze','advise']:
+                        context[stage] = call(stage, context)
                 candidate = call('implement', context)
                 last_proposal = dict(candidate)
                 write_json(output / f'proposal_{attempt:03d}.json', candidate)
