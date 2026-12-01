@@ -1,4 +1,36 @@
-# Idea-search pilot status — 2026-11-30
+# Idea-search recovery submitted — 2026-11-30
+
+**Next jobs submitted:** zero-API verification **3628137**, followed by paid
+pilot **3628138** only after successful verification. The pilot is cancelled
+if its dependency fails. Neither job has a result claimed at this checkpoint.
+
+The submission-time queue snapshot estimates verification starting at
+**2026-11-30 23:21:31 America/Chicago**, subject to change. Expected execution:
+10–20 minutes for verification (45-minute limit), then 60–120 minutes for
+the pilot (four-hour limit), plus any additional queue delay.
+
+The user approved $2.76048 additional spending. The corrected cohort retains
+its **$8 cap, $1 per condition**, within $10.76048 combined incremental
+authorization including the failed run. Conservative total exposure with
+the full new reservation is $81.2672696, within $100.
+
+Code revision: `fd41032ebb02e15b33c3c0b7b838a8e4a43670a1`.
+**209 CPU tests passed**, 10 GPU/upstream tests deselected; batch syntax and
+the real previous ledgers also checked. GPU verification is the queued job.
+
+The same shortlist, model, seed block 201, shared guidance and matched 2x2
+design are retained. Outputs use a fresh directory. The verification checks
+real GPU evidence with profiling enabled and verifies that disabled profiling
+fails before any model call. Paid launch requires matching code/registration
+hashes and unchanged prior spending. No automatic retries or budget resets.
+
+[Recovery submission receipt](../logs/idea_recovery_submission.json) ·
+[Recovery tests](../logs/idea_recovery_tests.log)
+
+Remote output: `$SCRATCH/idea-search-recovery-20261130/study`.
+No ongoing polling; the user will return after completion.
+
+## Previous cohort, preserved separately
 
 Screen job **3627540 completed**. Pilot job **3627542 failed its shared-evidence
 audit**, preserving 32 attempts / 128 calls costing $2.76048. No valid paired
@@ -8,13 +40,8 @@ Matvec (3.559x library headroom) and matmul (1.293x) passed the frozen screen.
 All six tasks passed numerical and calibration checks; the other four
 were excluded by insufficient measured headroom.
 
-The code branch fixes the missing NCU feedback flag and rejects missing or
-changed evidence before any model call. **197 CPU tests passed**; actual GPU
-verification remains pending. No new paid job has been submitted.
-
-**$5.23952 remains** from the $8 incremental approval. A fresh full rerun at
-the original ceilings needs $2.76048 additional authorization. Keep the
-failed cohort separate and validate the fix with zero API calls first.
+The failed run's $2.76048 remains charged and accounted for. Its records
+will not be pooled with the corrected cohort.
 
 Code: `experiment/task-selection-idea-search`.
 Results: `experiment-results/task-selection-idea-search`.

@@ -1,5 +1,9 @@
 # Idea-search pilot: completed-job audit, 2026-11-30
 
+Subsequent action: the additional $2.76048 was approved and recovery jobs
+3628137/3628138 were submitted. See the [current status](TASK_SELECTION_IDEA_SEARCH_STATUS.md).
+The audit below describes the preserved failed cohort and its original checkpoint.
+
 **The screen is valid; the paid cohort is incomplete and cannot establish a
 single-versus-multi or chain-versus-portfolio advantage.** The new runner
 omitted the flag enabling shared hardware counters. All eight conditions
@@ -31,7 +35,7 @@ This is ledger accounting, not provider billing reconciliation.
 
 Prior conservative exposure was $70.5067896, including a $40 reservation
 for another unarchived campaign. Adding this run gives $73.2672696 exposure.
-No new paid job has been submitted. Repeating all eight $1 condition ceilings
+At this audit checkpoint, no new paid job had been submitted. Repeating all eight $1 condition ceilings
 requires $2.76048 more incremental authorization; combined new-spending
 ceiling would be $10.76048. A lowered ceiling risks interrupting longer
 chains and is not silently substituted.
