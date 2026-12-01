@@ -29,3 +29,5 @@ Results branch: `experiment-results/independent-ideas`.
 [Step journal](../logs/independent_ideas_steps.jsonl)
 
 No additional paid experiments were submitted during this audit.
+
+Code [PR #13](https://github.com/Lingxiao-Yang/multi-agent-kernel/pull/13) and results [PR #14](https://github.com/Lingxiao-Yang/multi-agent-kernel/pull/14) are updated and ready for review.
