@@ -206,3 +206,37 @@ algorithms and repeated seed blocks, with an untouched confirmation set.
 Raw records, diagnostic chain outcomes, accounting and the detailed report
 are on `experiment-results/task-selection-idea-search`, under
 `results/idea_search_3627542/` and `reports/IDEA_SEARCH_PILOT_REPORT.md`.
+
+## Authorized recovery — 2026-11-30
+
+The user approved an additional **$2.76048**, making the combined incremental
+authorization $10.76048. After the failed cohort's settled $2.76048, the
+corrected cohort can retain its original **$8 ceiling ($1 per condition)**.
+Total conservative exposure including this full reservation is $81.2672696,
+within $100. The earlier failed run's budget is never reset.
+
+`scripts/run_idea_recovery.py verify` reconciles all eight old SQLite ledgers,
+requires settled requests and agreement with the summaries, and checks the
+combined authorization. It revalidates every original screen row against
+the current source/task/runtime hashes. The tasks, seed block 201, model,
+guidance, 6-versus-3x2 candidate allocation, and selection rules are unchanged.
+The copied preflight records remain identifiable as reused evidence; new
+baseline checks and fresh counters run on the allocated GPU.
+
+For each selected task, the real GPU worker must complete a baseline-only
+search with matching NCU/roofline evidence and fresh correctness validation.
+A second search deliberately disables NCU and must interrupt before any
+model reservation. Both controls use a provider that cannot make network
+requests, and verification runs without an API credential.
+
+The separate paid job requires successful verification of both tasks, the
+same full revision/code hashes/registration, and unchanged previous spending.
+It uses a new directory and does not resume or pool the failed searches.
+Slurm dependency `afterok` plus cancellation on invalid dependency prevents
+the paid job from starting when verification fails. Existing output
+directories and already-started cases are rejected; no automatic retry.
+
+Expected GPU runtime after allocation: roughly 10–20 minutes for verification
+and 60–120 minutes for the corrected pilot, with limits of 45 minutes and
+four hours respectively. Queue delay is additional. Stop after submission;
+the user will return after completion.
