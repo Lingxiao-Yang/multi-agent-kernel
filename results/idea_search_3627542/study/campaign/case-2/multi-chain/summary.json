@@ -1,0 +1,156 @@
+{
+  "status": "interrupted",
+  "manifest": {
+    "case": {
+      "public_id": 2,
+      "family": "matmul",
+      "output_shape": [
+        2048,
+        4096
+      ],
+      "k": 8192,
+      "dtype": "float32",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "id": "level1_2",
+      "problem": "import torch\nimport torch.nn as nn\n\nclass Model(nn.Module):\n    \"\"\"\n    Simple model that performs a single matrix multiplication (C = A * B)\n    \"\"\"\n    def __init__(self):\n        super(Model, self).__init__()\n    \n    def forward(self, A: torch.Tensor, B: torch.Tensor) -> torch.Tensor:\n        \"\"\"\n        Performs matrix multiplication.\n\n        Args:\n            A: Input tensor of shape (M, K).\n            B: Input tensor of shape (K, N).\n\n        Returns:\n            Output tensor of shape (M, N).\n        \"\"\"\n        return torch.matmul(A, B)\n\nM = 1024 * 2\nK = 4096 * 2\nN = 2048 * 2\n\ndef get_inputs():\n    A = torch.rand(M, K)\n    B = torch.rand(K, N)\n    return [A, B]\n\ndef get_init_inputs():\n    return []  # No special initialization inputs needed\n\n\ndef get_benchmark_config():\n    return {'warmup': 2610}\n",
+      "test": "from pathlib import Path\nfrom kernel_study.judge.policy import check_source\n\ncheck_source(Path(__file__).with_name('kernel.py').read_text())\n\nimport torch\nfrom kernel import kernel_function\nfrom kernel_study.tasks import kernelbench\nfrom kernel_study.judge.correctness import check_forward\n\ndef test_kernel():\n    plan = kernelbench.experiment()\n    case = plan['cases']['2']\n    with torch.no_grad():\n        model, inputs, buffers = kernelbench.task_inputs(case, plan['validation_seeds'][0])\n        check_forward(kernel_function, buffers, model(*inputs), case)\n    return True\n\nif __name__ == '__main__':\n    test_kernel()\n    print('PASS')\n"
+    },
+    "condition": "multi-chain",
+    "seed": 201,
+    "protocol": {
+      "schema_version": 2,
+      "status": "development-not-frozen",
+      "proposal": "proposal_final.pdf",
+      "candidate_cap": 6,
+      "call_cap": 24,
+      "token_safety_cap": 500000,
+      "max_output_tokens": 4096,
+      "profile_cap": 21,
+      "temperature": 0.7,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "warmup": 10,
+      "timing_repeats": 9,
+      "inner_repeats": 1,
+      "validation_seeds": [
+        101
+      ],
+      "final_validation_seeds": [
+        10001,
+        10002,
+        10003,
+        10004,
+        10005
+      ],
+      "improvement_threshold": 1.01,
+      "target_speedup": 1.1,
+      "worker_timeout_s": 600,
+      "feedback_mode": "timing-and-compiler-resources",
+      "model": "gpt-4.1-2025-04-14",
+      "endpoint": "https://api.openai.com/v1",
+      "input_usd_per_million": 2,
+      "output_usd_per_million": 8,
+      "warmup_ms": 2610,
+      "slow_sample_ratio": 1.05,
+      "shared_api_guidance": "native-triton-2026-11-22-v2",
+      "analyst_roofline": true,
+      "search_space": "native",
+      "shared_ncu_metrics": {
+        "matmul_tensor": {
+          "sm__cycles_active.avg": 13219217.2,
+          "sm__warps_active.avg.pct_of_peak_sustained_active": 54.22,
+          "launch__occupancy_limit_blocks": 32,
+          "launch__occupancy_limit_registers": 9,
+          "launch__occupancy_limit_shared_mem": 11,
+          "launch__registers_per_thread": 49,
+          "sm__inst_executed.sum": 2972712960,
+          "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+          "dram__bytes_read.sum": 5067115136,
+          "dram__bytes_write.sum": 35266432,
+          "dram__throughput.avg.pct_of_peak_sustained_elapsed": 18.92,
+          "dram__bytes.sum.per_second": 294195271086.84,
+          "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 18.92,
+          "launch__shared_mem_per_block_allocated": 9216,
+          "l1tex__t_sector_hit_rate.pct": 0.5,
+          "l1tex__throughput.avg.pct_of_peak_sustained_active": 95.11,
+          "lts__t_sector_hit_rate.pct": 64.77,
+          "lts__throughput.avg.pct_of_peak_sustained_active": 30.71,
+          "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+          "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+          "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 15.11,
+          "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 9.97,
+          "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 13.61,
+          "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.05,
+          "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+          "sm__throughput.avg.pct_of_peak_sustained_elapsed": 74.98,
+          "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 94.81
+        }
+      }
+    },
+    "code_hashes": {
+      "configs/agent_baseline.json": "efd244ac7844311611c63379cfbcc48f1a643375e549a2d18bb8124e4062115a",
+      "configs/greedy.json": "7ebba7fff18fe449a82b9de70725885904fcd651ffeeb93df4fb2c5bad78b60a",
+      "configs/idea_task_screen.json": "f143de5784cadd1b45269161541c1bbc0f4be4ddf284cd85fcc60c148b3b703e",
+      "configs/protocol.json": "e0612a531aa6d7cce324c56b4a78e6b97e898b448727d957d97bf4b597866b93",
+      "kernel_study/__init__.py": "7bdb40a3734c78413e9c6bb9da4c721aca54d6e20157de3290196f18a68c861e",
+      "kernel_study/agents/__init__.py": "b33cc3c11bfda9ecdb7c047bd51cd00ad8eeae2c133454e76f3bfb0d488fe5ab",
+      "kernel_study/agents/guidance.py": "d90d5fe5c827e08fde50326234d5b811751dae9f501ccc753510504d853f0530",
+      "kernel_study/agents/kernelagent.py": "bcf088024d393452de86f33696c52908a39eebefc1bdf31817c7a2f37d723fc6",
+      "kernel_study/agents/knowledge.py": "be5d0760a6f3a49fc3afa605e6b710806daf67aa00785de6590aac41e66d7be8",
+      "kernel_study/agents/local.py": "a6b3e6f4d59a0c77edea9bf83689361a3d33654b0db21158981b727e2bd89992",
+      "kernel_study/agents/structure.py": "f75f0a5823aa5003a24f4433aee85cc9370bb392d71ebacd894bc8395ccde202",
+      "kernel_study/budget.py": "ce150a6571048c55fa2e40e8f432cde765aa7b4757c8d44e75a939604a4156b6",
+      "kernel_study/campaign/__init__.py": "74e75ce325655c931099096ceba2a64417f63d27bff45678a7773eeb38978d34",
+      "kernel_study/campaign/jobs.py": "46ea746a943e2c51bb3467b05b17003570e67bf49d093b67d5945795db29550b",
+      "kernel_study/campaign/portfolio.py": "2ee6d5a4ab5f8dd9087b58f6ff24e0b9c3d6a4efeb9d59e87f460dc8ad6149ba",
+      "kernel_study/campaign/preflight.py": "c29662fd685c8a94741bbbfd60dbf03a2467f428c293198f91aaad3d18dbe770",
+      "kernel_study/campaign/roles.py": "7f88964e780846b53dcc2f3e9935091a582d36140caf5afdd2e8b999443094ad",
+      "kernel_study/judge/__init__.py": "1dbb4f0ca14855dd182b4d0bd3306595f80201eb105bca7add54d234443ce7ce",
+      "kernel_study/judge/correctness.py": "5ad5b4ea999ed89746c62d1774af8d99cd3f53b84aa43fae004d06bda34a501f",
+      "kernel_study/judge/evaluate.py": "8336d355e5adcecb1a613855833e1719d1e77fbefa7ae473819798030a115b6b",
+      "kernel_study/judge/policy.py": "3492a33b294ff730d74a024b25d656aa25ae993526446936b8ee6d2a49965c1d",
+      "kernel_study/judge/select.py": "e7dccc6f5465eca9bc0bc72d30d7402a7b118566eaff1d998f00fb45bb9bc5dc",
+      "kernel_study/judge/timing.py": "b15f5e4786b8ee576894ec7f080b0803b384feeecaf38cb44fe76e0be561f07a",
+      "kernel_study/providers.py": "ddebf5749961a80c6272b37669dcee8d3ff3f0006a1a0d98caffb639375073f4",
+      "kernel_study/records.py": "01abf39a4d0730e85e751b04fd499cba7262b428fd30c2abe3f7eb166818ca48",
+      "kernel_study/tasks/__init__.py": "4d52e322030365003b0548951e6cc6116ec215f426e067f0bde85351b0a77222",
+      "kernel_study/tasks/baselines/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kernel_study/tasks/baselines/gelu.py": "ea89595c75bf44ad1668eae6eb765b3bd5d587c141bf03dd7e6baf95bf69a499",
+      "kernel_study/tasks/baselines/layernorm.py": "37f7937591f684ab13199d22ff4609861afdb5f7e7c41df23bac39e80ccf079d",
+      "kernel_study/tasks/baselines/matmul.py": "f9e41154bea9556175f0c45dc10d6ae1e7ad1e4ed9e479d95b266ce283e0b857",
+      "kernel_study/tasks/baselines/matvec.py": "6f4d7a7578e55dd40c5f966cbe8ae9c2317e389fb7a3f15fbfacf7c70ef4a165",
+      "kernel_study/tasks/baselines/rmsnorm.py": "a5caed22cf12b17aa2232b834ab72d9149511675299a752d6a4c0664d757f103",
+      "kernel_study/tasks/baselines/softmax.py": "1b1ff1e691cacad6b077e955c89154ab8a014412b5c866cbca590da3626fe55e",
+      "kernel_study/tasks/kernelbench.py": "1e71b93deccc8cc7979e6e655c8647f15b13b8cdc45df800552483f75e8be5a4",
+      "kernel_study/tasks/starts.py": "e6ad4fcde39167bfdacead333adaf3ac0346dbff4a26cdbefb1c11ca5611c661",
+      "knowledge/cards.json": "0607da1c4e64cb2fe24d3b07d5d5c85a719a9e78aadfa88fbf06f96a864f7fa3",
+      "scripts/run_idea_study.py": "e42b528b096f5705a85c8e6af562838cea4209bab305405921d6d8f145cbd938"
+    },
+    "registration_hash": "343e570546ceddecf75b8683ab5d24f9d402227de26a2fc93ff932835d9692a9"
+  },
+  "error": "mismatched shared evidence",
+  "final": null,
+  "chains": [
+    {
+      "directory": "chain-0",
+      "status": "complete"
+    }
+  ],
+  "usage": [
+    {
+      "calls": 24,
+      "attempts": 6,
+      "input_tokens": 199398,
+      "output_tokens": 15818,
+      "committed_usd": 0.5253399999999999,
+      "completed_usd": 0.5253399999999999
+    }
+  ],
+  "committed_usd": 0.5253399999999999,
+  "estimated_usd": 0.5253399999999999,
+  "wall_seconds": 247.3610888272524
+}
