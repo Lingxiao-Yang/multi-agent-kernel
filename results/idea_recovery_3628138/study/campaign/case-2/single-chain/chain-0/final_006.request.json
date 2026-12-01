@@ -1,0 +1,97 @@
+{
+  "case": {
+    "public_id": 2,
+    "family": "matmul",
+    "output_shape": [
+      2048,
+      4096
+    ],
+    "k": 8192,
+    "dtype": "float32",
+    "atol": 0.0001,
+    "rtol": 0.0001,
+    "id": "level1_2",
+    "problem": "import torch\nimport torch.nn as nn\n\nclass Model(nn.Module):\n    \"\"\"\n    Simple model that performs a single matrix multiplication (C = A * B)\n    \"\"\"\n    def __init__(self):\n        super(Model, self).__init__()\n    \n    def forward(self, A: torch.Tensor, B: torch.Tensor) -> torch.Tensor:\n        \"\"\"\n        Performs matrix multiplication.\n\n        Args:\n            A: Input tensor of shape (M, K).\n            B: Input tensor of shape (K, N).\n\n        Returns:\n            Output tensor of shape (M, N).\n        \"\"\"\n        return torch.matmul(A, B)\n\nM = 1024 * 2\nK = 4096 * 2\nN = 2048 * 2\n\ndef get_inputs():\n    A = torch.rand(M, K)\n    B = torch.rand(K, N)\n    return [A, B]\n\ndef get_init_inputs():\n    return []  # No special initialization inputs needed\n\n\ndef get_benchmark_config():\n    return {'warmup': 2610}\n",
+    "test": "from pathlib import Path\nfrom kernel_study.judge.policy import check_source\n\ncheck_source(Path(__file__).with_name('kernel.py').read_text())\n\nimport torch\nfrom kernel import kernel_function\nfrom kernel_study.tasks import kernelbench\nfrom kernel_study.judge.correctness import check_forward\n\ndef test_kernel():\n    plan = kernelbench.experiment()\n    case = plan['cases']['2']\n    with torch.no_grad():\n        model, inputs, buffers = kernelbench.task_inputs(case, plan['validation_seeds'][0])\n        check_forward(kernel_function, buffers, model(*inputs), case)\n    return True\n\nif __name__ == '__main__':\n    test_kernel()\n    print('PASS')\n"
+  },
+  "protocol": {
+    "schema_version": 2,
+    "status": "development-not-frozen",
+    "proposal": "proposal_final.pdf",
+    "candidate_cap": 6,
+    "call_cap": 24,
+    "token_safety_cap": 500000,
+    "max_output_tokens": 4096,
+    "profile_cap": 21,
+    "temperature": 0.7,
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "warmup": 10,
+    "timing_repeats": 9,
+    "inner_repeats": 1,
+    "validation_seeds": [
+      101
+    ],
+    "final_validation_seeds": [
+      10001,
+      10002,
+      10003,
+      10004,
+      10005
+    ],
+    "improvement_threshold": 1.01,
+    "target_speedup": 1.1,
+    "worker_timeout_s": 600,
+    "feedback_mode": "timing-and-ncu",
+    "model": "gpt-4.1-2025-04-14",
+    "endpoint": "https://api.openai.com/v1",
+    "input_usd_per_million": 2,
+    "output_usd_per_million": 8,
+    "warmup_ms": 2610,
+    "slow_sample_ratio": 1.05,
+    "shared_api_guidance": "native-triton-2026-11-22-v2",
+    "analyst_roofline": true,
+    "search_space": "native",
+    "shared_ncu_metrics": {
+      "matmul_tensor": {
+        "sm__cycles_active.avg": 13217887.24,
+        "sm__warps_active.avg.pct_of_peak_sustained_active": 54.21,
+        "launch__occupancy_limit_blocks": 32,
+        "launch__occupancy_limit_registers": 9,
+        "launch__occupancy_limit_shared_mem": 11,
+        "launch__registers_per_thread": 49,
+        "sm__inst_executed.sum": 2972712960,
+        "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+        "dram__bytes_read.sum": 5067776256,
+        "dram__bytes_write.sum": 35240832,
+        "dram__throughput.avg.pct_of_peak_sustained_elapsed": 18.92,
+        "dram__bytes.sum.per_second": 294216714359.25,
+        "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 18.92,
+        "launch__shared_mem_per_block_allocated": 9216,
+        "l1tex__t_sector_hit_rate.pct": 0.41,
+        "l1tex__throughput.avg.pct_of_peak_sustained_active": 95.12,
+        "lts__t_sector_hit_rate.pct": 64.56,
+        "lts__throughput.avg.pct_of_peak_sustained_active": 30.15,
+        "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+        "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+        "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 15.11,
+        "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 9.87,
+        "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 13.65,
+        "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.05,
+        "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+        "sm__throughput.avg.pct_of_peak_sustained_elapsed": 74.97,
+        "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 94.8
+      }
+    },
+    "attempt_budget_usd": 1.0
+  },
+  "interface": "native",
+  "final": true,
+  "library": true,
+  "compare_compile": true,
+  "source": "/scratch/11957/sheep_in_clouds/idea-search-recovery-20261130/study/campaign/case-2/single-chain/chain-0/candidate_006.py",
+  "incumbent_source": "/scratch/11957/sheep_in_clouds/idea-search-recovery-20261130/study/campaign/case-2/single-chain/chain-0/baseline.py"
+}
