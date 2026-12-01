@@ -1,61 +1,31 @@
-# Independent-ideas pilot submitted — 2026-12-01
+# Independent-ideas pilot completed — 2026-12-01
 
-| Job | Purpose | Expected execution | Limit |
-|---|---|---|---|
-| **3629814** | Zero-API GPU controls and symmetric replay of six saved pairs | 10–20 minutes | 45 minutes |
-| **3629815** | Independent proposals versus sequential alternatives | 1–2 hours | Four hours |
+Both jobs succeeded: **3629814** (5m10s, zero-API controls/replay) and
+**3629815** (78m46s, paid pilot). All eight conditions completed.
 
-The pilot depends on successful verification (`afterok:3629814`) and is
-cancelled if that dependency fails. The submission-time queue snapshot has
-verification pending for resources with **no start estimate**, and pilot
-pending its dependency. Runtime estimates exclude queue delay. No ongoing
-polling; the user will return after completion. No outcomes are claimed yet.
+**One confirmed single-agent win, three unresolved pairs, zero confirmed
+multiagent wins.** Single had 38.40% lower matvec latency at seed 301.
+The other three pairs did not meet the registered 1% rule in all four rounds.
 
+Multi generated 23/24 valid candidates versus single's 21/24, but often proposed
+similar tuning directions. Single's decisive finalist used atomic split-K.
+Independence alone did not deliver a confirmed advantage in this pilot.
+
+**24 chains, 48 attempts, 240 calls, $4.148082 spent**, with no unsettled
+reservations. All stage, visibility, model, ledger and shared-evidence audits
+passed. All responses finished normally. **$3.851918 remains authorized.**
+
+The zero-API saved-finalist replay confirmed the previous multi-portfolio
+advantages over multi-chain (5.92% matvec, 14.90% matmul). These are restart
+gains within the old multi pipeline, not wins over the single control.
+
+Executed code: `935dbe34d008414ed5f989f26049128bea284bbd`.
 Code branch: `experiment/independent-ideas`.
-Executed revision: `935dbe34d008414ed5f989f26049128bea284bbd`.
 Results branch: `experiment-results/independent-ideas`.
-Remote output: `$SCRATCH/independent-ideas-20261201/study`.
 
-## Comparison fixed before inference
+[Full report and next steps](INDEPENDENT_IDEAS_REPORT.md) ·
+[Completion receipt](../logs/independent_ideas_completion.json) ·
+[Proposal catalog](../results/independent_ideas_3629815/proposal-catalog.csv) ·
+[Step journal](../logs/independent_ideas_steps.jsonl)
 
-- Two development tasks (matvec 4, matmul 2), two new seed blocks (301, 302).
-- Each arm uses three fresh two-attempt chains. Same six candidate slots,
-  30 calls, token limits, model, prompts, shared hardware evidence and judge.
-- Each attempt: proposal A, proposal B, critic/selection, implementation,
-  review. Only the sequential single-agent control lets proposal B see A.
-  Multiagent proposals are isolated from each other until criticism.
-- Eight conditions: 24 underlying chains, 48 candidate slots, 240 call slots.
-- Invalid JSON becomes explicit error context; no unmetered retry or skipped
-  stage. Raw responses and API finish reasons are retained.
-- All correct proposals enter the same fixed-order fresh finalist validation.
-  New finalist comparisons run both orientations with two timing rounds each.
-- This tests information isolation, not generic superiority of agent counts.
-  Both methods receive criticism and independent restarts. These remain
-  development tasks, with no claim about an untouched test set.
-
-## Budget and checks
-
-The user approved an **$8 pilot ceiling**, adding $4.055948 to the remaining
-$3.944052. Each condition has a $1 ceiling. Previous incremental spending is
-$6.816428; combined authorization is $14.816428. Conservative exposure with
-the full new reservation is **$85.3232176**, within $100, including older
-reservations. This is not provider billing reconciliation.
-
-**230 CPU tests passed; 10 GPU/upstream tests were deselected locally.**
-Integration checks exercised both full three-chain runners with real ledgers,
-prompt evidence audits and stage checks, using mocked model/GPU workers.
-The real 310 previous API records reconcile to $6.816428 locally and on
-Lonestar6. Batch-script syntax passed. Actual GPU verification is job 3629814.
-
-The paid job also checks the exact revision/code hashes/registration and
-unchanged prior ledgers. Existing paid outputs cannot be silently restarted.
-
-[Full design and failure policy](https://github.com/Lingxiao-Yang/multi-agent-kernel/blob/experiment/independent-ideas/docs/INDEPENDENT_IDEAS.md)
-
-[Submission receipt](../logs/independent_ideas_submission.json) ·
-[Step journal](../logs/independent_ideas_steps.jsonl) ·
-[Tests](../logs/independent_ideas_tests.log)
-
-On return, collect `verification.json`, `saved-pairs.json`, `registration.json`,
-`report.json`, all per-condition histories and ledgers, and scheduler logs.
-Report incomplete conditions and costs alongside every direct comparison.
+No additional paid experiments were submitted during this audit.
