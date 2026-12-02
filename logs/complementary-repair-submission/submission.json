@@ -1,0 +1,65 @@
+{
+  "time_utc": "2026-12-02T05:14:02.364009+00:00",
+  "revision": "8d3e3747b27187e07420ee6d7ba6b5ca0152c13d",
+  "work": "/scratch/11957/sheep_in_clouds/complementary-repair-20261201",
+  "pilot_cap_usd": 3.8,
+  "pr_opened": false,
+  "jobs": [
+    {
+      "phase": "diagnose",
+      "job_id": 3631419,
+      "wall_limit": "00:30:00",
+      "dependency_afterok": null,
+      "command": [
+        "sbatch",
+        "--parsable",
+        "-A",
+        "ASC26098",
+        "-J",
+        "comp-diagnose",
+        "-t",
+        "00:30:00",
+        "project/scripts/ls6_complementary_repair.sbatch",
+        "diagnose"
+      ]
+    },
+    {
+      "phase": "verify",
+      "job_id": 3631420,
+      "wall_limit": "01:00:00",
+      "dependency_afterok": null,
+      "command": [
+        "sbatch",
+        "--parsable",
+        "-A",
+        "ASC26098",
+        "-J",
+        "comp-verify",
+        "-t",
+        "01:00:00",
+        "project/scripts/ls6_complementary_repair.sbatch",
+        "verify"
+      ]
+    },
+    {
+      "phase": "pilot",
+      "job_id": 3631421,
+      "wall_limit": "04:00:00",
+      "dependency_afterok": 3631420,
+      "command": [
+        "sbatch",
+        "--parsable",
+        "-A",
+        "ASC26098",
+        "-J",
+        "comp-pilot",
+        "-t",
+        "04:00:00",
+        "--dependency=afterok:3631420",
+        "--kill-on-invalid-dep=yes",
+        "project/scripts/ls6_complementary_repair.sbatch",
+        "pilot"
+      ]
+    }
+  ]
+}
