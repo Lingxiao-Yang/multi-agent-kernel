@@ -1,4 +1,11 @@
-# Broad follow-ups submitted
+# Broad follow-ups completed
+
+All three jobs completed successfully. Matvec recovery: two single wins and one
+multi win; all six conditions complete. Both GPU replay sessions confirmed all
+pooling/GEMM endpoint winners, and all ablations completed. API cost $6.406106,
+zero pending charges. See [completed analysis](BROAD_FOLLOWUPS_REPORT.md).
+
+The submission record below is retained as historical context.
 
 December 2, 2026. Code revision `57615d7ef961883c1693dad9f1960255055a32c8`.
 

@@ -1,0 +1,804 @@
+{
+  "status": "complete",
+  "manifest": {
+    "started_utc": "2026-12-02T22:57:46.718565+00:00",
+    "case": {
+      "public_id": 4,
+      "family": "matvec",
+      "output_shape": [
+        2048,
+        1
+      ],
+      "k": 1048576,
+      "dtype": "bfloat16",
+      "atol": 0.01,
+      "rtol": 0.01,
+      "id": "l1-4",
+      "problem": "import torch\nimport torch.nn as nn\n\nclass Model(nn.Module):\n    \"\"\"\n    Simple model that performs matrix-vector multiplication (C = A * B).\n    \"\"\"\n    def __init__(self):\n        super(Model, self).__init__()\n    \n    def forward(self, A: torch.Tensor, B: torch.Tensor) -> torch.Tensor:\n        \"\"\"\n        Performs matrix-vector multiplication.\n\n        Args:\n            A: Input matrix of shape (M, K).\n            B: Input vector of shape (K, 1).\n\n        Returns:\n            Output vector of shape (M, 1).\n        \"\"\"\n        return torch.matmul(A, B)\n\nM = 256 * 8 # 2048\nK = 131072 * 8 # 1048576\n\ndef get_inputs():\n    A = torch.rand(M, K)\n    B = torch.rand(K, 1)\n    return [A, B]\n\ndef get_init_inputs():\n    return []  # No special initialization inputs needed\n\n\ndef get_benchmark_config():\n    return {'warmup': 2610}\n",
+      "test": "from pathlib import Path\nfrom kernel_study.judge.policy import check_source\n\ncheck_source(Path(__file__).with_name('kernel.py').read_text())\n\nimport torch\nfrom kernel import kernel_function\nfrom kernel_study.tasks import kernelbench\nfrom kernel_study.judge.correctness import check_forward\n\ndef test_kernel():\n    plan = kernelbench.experiment()\n    case = {'public_id': 4, 'family': 'matvec', 'output_shape': [2048, 1], 'k': 1048576, 'dtype': 'bfloat16', 'atol': 0.01, 'rtol': 0.01, 'id': 'l1-4', 'problem': 'import torch\\nimport torch.nn as nn\\n\\nclass Model(nn.Module):\\n    \"\"\"\\n    Simple model that performs matrix-vector multiplication (C = A * B).\\n    \"\"\"\\n    def __init__(self):\\n        super(Model, self).__init__()\\n    \\n    def forward(self, A: torch.Tensor, B: torch.Tensor) -> torch.Tensor:\\n        \"\"\"\\n        Performs matrix-vector multiplication.\\n\\n        Args:\\n            A: Input matrix of shape (M, K).\\n            B: Input vector of shape (K, 1).\\n\\n        Returns:\\n            Output vector of shape (M, 1).\\n        \"\"\"\\n        return torch.matmul(A, B)\\n\\nM = 256 * 8 # 2048\\nK = 131072 * 8 # 1048576\\n\\ndef get_inputs():\\n    A = torch.rand(M, K)\\n    B = torch.rand(K, 1)\\n    return [A, B]\\n\\ndef get_init_inputs():\\n    return []  # No special initialization inputs needed\\n\\n\\ndef get_benchmark_config():\\n    return {\\'warmup\\': 2610}\\n'}\n    with torch.no_grad():\n        model, inputs, buffers = kernelbench.task_inputs(case, plan['validation_seeds'][0])\n        check_forward(kernel_function, buffers, model(*inputs), case)\n    return True\n\nif __name__ == '__main__':\n    test_kernel()\n    print('PASS')\n"
+    },
+    "variant": "multi-independent",
+    "seed": 502100,
+    "provider": "llm",
+    "model": "gpt-4.1-2025-04-14",
+    "protocol": {
+      "schema_version": 2,
+      "status": "development-not-frozen",
+      "proposal": "proposal_final.pdf",
+      "candidate_cap": 4,
+      "call_cap": 20,
+      "token_safety_cap": 790924,
+      "max_output_tokens": 4096,
+      "profile_cap": 21,
+      "temperature": 0.7,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "warmup": 10,
+      "timing_repeats": 9,
+      "inner_repeats": 1,
+      "validation_seeds": [
+        101
+      ],
+      "final_validation_seeds": [
+        10001,
+        10002,
+        10003,
+        10004,
+        10005
+      ],
+      "improvement_threshold": 1.01,
+      "target_speedup": 1.1,
+      "worker_timeout_s": 600,
+      "feedback_mode": "timing-and-ncu",
+      "model": "gpt-4.1-2025-04-14",
+      "endpoint": "https://api.openai.com/v1",
+      "input_usd_per_million": 2,
+      "output_usd_per_million": 8,
+      "warmup_ms": 2610,
+      "slow_sample_ratio": 1.05,
+      "shared_api_guidance": "native-triton-2026-11-22-v2",
+      "analyst_roofline": true,
+      "search_space": "native",
+      "shared_ncu_metrics": {
+        "_matvec_kernel": {
+          "sm__cycles_active.avg": 2081434.1,
+          "sm__warps_active.avg.pct_of_peak_sustained_active": 6.24,
+          "launch__occupancy_limit_blocks": 32,
+          "launch__occupancy_limit_registers": 2,
+          "launch__occupancy_limit_shared_mem": 5,
+          "launch__registers_per_thread": 255,
+          "sm__inst_executed.sum": 320874368,
+          "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+          "dram__bytes_read.sum": 4299191040,
+          "dram__bytes_write.sum": 2426624,
+          "dram__throughput.avg.pct_of_peak_sustained_elapsed": 14.69,
+          "dram__bytes.sum.per_second": 228444328129.17,
+          "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 14.69,
+          "launch__shared_mem_per_block_allocated": 1536,
+          "l1tex__t_sector_hit_rate.pct": 0.0,
+          "l1tex__throughput.avg.pct_of_peak_sustained_active": 34.59,
+          "lts__t_sector_hit_rate.pct": 25.14,
+          "lts__throughput.avg.pct_of_peak_sustained_active": 18.86,
+          "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+          "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+          "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 2.17,
+          "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 22.76,
+          "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 8.11,
+          "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.09,
+          "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+          "sm__throughput.avg.pct_of_peak_sustained_elapsed": 5.17,
+          "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 14.69
+        }
+      },
+      "ncu_capture": "cuda-profiler-api-v1",
+      "precision_policy": "explicit-ieee-dot-v1",
+      "diagnostic_feedback": "compiler-facts-v1",
+      "idea_protocol": "independent-ideas-v1",
+      "chain_attempts": [
+        4,
+        4
+      ],
+      "stage_output_caps": {
+        "idea_a": 768,
+        "idea_b": 768,
+        "critic": 768,
+        "implement": 4096,
+        "review": 512
+      },
+      "direction_menu": [
+        "Split the long reduction across programs and combine partial results",
+        "Change row grouping and reduction organization to improve bandwidth without excessive partial buffers"
+      ],
+      "profile_scope_note": "NCU counters describe only the last launched kernel. They do not establish the bottleneck of the whole operation. Per-kernel CUDA-event timings, when available, are diagnostic instrumentation, not selection timings. Use end-to-end paired timings for retention and arm comparisons. A model review is a hypothesis, not a compiler fact.",
+      "shared_kernel_timings": {
+        "kernels": [
+          {
+            "launch_index": 0,
+            "kernel": "_matvec_kernel",
+            "median_ms": 10.766336441040039,
+            "samples_ms": [
+              10.766336441040039,
+              10.678272247314453,
+              10.805248260498047
+            ],
+            "fraction_of_instrumented_launch_time": 1.0
+          }
+        ],
+        "sum_median_ms": 10.766336441040039,
+        "repeats": 3,
+        "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+      },
+      "attempt_budget_usd": 1.0075079999999998
+    },
+    "protocol_hash": "c5976afe9a6cc374a44931a91f26e5a74ce5f2ea59ca61a43dec24c1dec2b119",
+    "case_hash": "52d9bcf82fe39cdda875fd4d3b9ce6735348956ddc8c10f71dd21cc23a85c8b6",
+    "baseline_hash": "6f4d7a7578e55dd40c5f966cbe8ae9c2317e389fb7a3f15fbfacf7c70ef4a165",
+    "knowledge_hash": "653c524a5ae7d22f3b27f315a8632987a64483ed0320e9792f2b053197135f19",
+    "environment": {
+      "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+      "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+      "torch": "2.12.1+cu126",
+      "triton": "3.7.1",
+      "cuda": "12.6",
+      "gpu": "NVIDIA A100-PCIE-40GB",
+      "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+      "node": "v330-001.ls6.tacc.utexas.edu",
+      "memory_bytes": 42406903808,
+      "capability": [
+        8,
+        0
+      ],
+      "sm_count": 108
+    },
+    "drop_role": null,
+    "drop_category": null,
+    "scheduler_job_id": "3633539",
+    "queue_wait_seconds": null,
+    "code_hashes": {
+      "configs/agent_baseline.json": "efd244ac7844311611c63379cfbcc48f1a643375e549a2d18bb8124e4062115a",
+      "configs/broad_comparison.json": "9ad38405f88aea5ff629c90206fc5d18afcb38566d18532aa3d1102e98a5ff21",
+      "configs/broad_comparison_authorization.json": "ace6aba3990611db7473bae79beb06efb816e703ccffa0ba62dd45f9676de846",
+      "configs/broader_task_screen.json": "95518240f68c4b96c2557dc536637ca075958392edb73f66b6b1b216811babc8",
+      "configs/complementary_repair.json": "842c1fe2af0dc437cc44f9fef3773f834c0749f7d4cd7f03724566ea4c5a5bed",
+      "configs/greedy.json": "7ebba7fff18fe449a82b9de70725885904fcd651ffeeb93df4fb2c5bad78b60a",
+      "configs/idea_task_screen.json": "f143de5784cadd1b45269161541c1bbc0f4be4ddf284cd85fcc60c148b3b703e",
+      "configs/protocol.json": "e0612a531aa6d7cce324c56b4a78e6b97e898b448727d957d97bf4b597866b93",
+      "kernel_study/__init__.py": "7bdb40a3734c78413e9c6bb9da4c721aca54d6e20157de3290196f18a68c861e",
+      "kernel_study/agents/__init__.py": "b33cc3c11bfda9ecdb7c047bd51cd00ad8eeae2c133454e76f3bfb0d488fe5ab",
+      "kernel_study/agents/guidance.py": "d90d5fe5c827e08fde50326234d5b811751dae9f501ccc753510504d853f0530",
+      "kernel_study/agents/ideas.py": "30cd04c0dc484d77a239c4d9cde974f6eb80f14c0a1e5d6db5a40892d5a8fd53",
+      "kernel_study/agents/kernelagent.py": "bcf088024d393452de86f33696c52908a39eebefc1bdf31817c7a2f37d723fc6",
+      "kernel_study/agents/knowledge.py": "be5d0760a6f3a49fc3afa605e6b710806daf67aa00785de6590aac41e66d7be8",
+      "kernel_study/agents/local.py": "62ae3460a7940f71ba2146c099392f68041ec27960e0cb762463334705911856",
+      "kernel_study/agents/structure.py": "f75f0a5823aa5003a24f4433aee85cc9370bb392d71ebacd894bc8395ccde202",
+      "kernel_study/budget.py": "ce150a6571048c55fa2e40e8f432cde765aa7b4757c8d44e75a939604a4156b6",
+      "kernel_study/campaign/__init__.py": "74e75ce325655c931099096ceba2a64417f63d27bff45678a7773eeb38978d34",
+      "kernel_study/campaign/jobs.py": "46ea746a943e2c51bb3467b05b17003570e67bf49d093b67d5945795db29550b",
+      "kernel_study/campaign/portfolio.py": "85052b743b3ca6d629834b9a26257aff14de33313e7dc4aab8e53fbbb838eddd",
+      "kernel_study/campaign/preflight.py": "c4ec531ffdb22f919ad2bf4da4084939e77b050bc77b5e69ea07f8028641228d",
+      "kernel_study/campaign/roles.py": "a0e385c9bc2852ed9f60b35699137a4749ebdf219a0cf19ba1419bf43e5f27e2",
+      "kernel_study/judge/__init__.py": "1dbb4f0ca14855dd182b4d0bd3306595f80201eb105bca7add54d234443ce7ce",
+      "kernel_study/judge/correctness.py": "b8964e75d45a7d30605fc61634c27e965c141e0cc0c0837c0accb74f6e0192cb",
+      "kernel_study/judge/evaluate.py": "c0ce722d5a4ce4515808c11680e022025d0e826e8aab8921b921211de513a248",
+      "kernel_study/judge/kernel_times.py": "1081a9a7d29bd278936d88085e1f9bd0cedd011d08dcf479720795a4b156c666",
+      "kernel_study/judge/policy.py": "3492a33b294ff730d74a024b25d656aa25ae993526446936b8ee6d2a49965c1d",
+      "kernel_study/judge/precision.py": "4bd12509780435dc8b82cba3516542f7b6db0f117b1950958b6c7821f1b20647",
+      "kernel_study/judge/scoped_ncu.py": "b368e9afc788fb4f55fde7ae19f77a7128d7020bc26bfa2b06c4480a0cf63e2c",
+      "kernel_study/judge/select.py": "e7dccc6f5465eca9bc0bc72d30d7402a7b118566eaff1d998f00fb45bb9bc5dc",
+      "kernel_study/judge/symmetric.py": "ec702bee46bffbb4c7af67c106317a46fc1f3bfee8d55f5c961dcbb9ab56a995",
+      "kernel_study/judge/timing.py": "b15f5e4786b8ee576894ec7f080b0803b384feeecaf38cb44fe76e0be561f07a",
+      "kernel_study/providers.py": "d0d280025d8105549a2862b7675ce5d5b1057b247e8993e91cd02e434d476a34",
+      "kernel_study/records.py": "25e4d84f0c788e91f3bdf2026e474909a18afb4527d8a836c6efe40b15948bb4",
+      "kernel_study/tasks/__init__.py": "4d52e322030365003b0548951e6cc6116ec215f426e067f0bde85351b0a77222",
+      "kernel_study/tasks/baselines/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kernel_study/tasks/baselines/depthwise_conv.py": "3a08e0cd44394cb0793e86d03378c5513fde2f1ab15e3f7eda712de8557b6cc6",
+      "kernel_study/tasks/baselines/gelu.py": "ea89595c75bf44ad1668eae6eb765b3bd5d587c141bf03dd7e6baf95bf69a499",
+      "kernel_study/tasks/baselines/gemm_sigmoid_sum.py": "f1a9cc3fe0c6614510381d23904aae14a9e0e777a54ddffdd4917409b3070286",
+      "kernel_study/tasks/baselines/gemm_sum.py": "4d95c643856ba434b9f53f967f7be8967192433c68d3af8dfe4d84a23c33adb8",
+      "kernel_study/tasks/baselines/layernorm.py": "37f7937591f684ab13199d22ff4609861afdb5f7e7c41df23bac39e80ccf079d",
+      "kernel_study/tasks/baselines/matmul.py": "f9e41154bea9556175f0c45dc10d6ae1e7ad1e4ed9e479d95b266ce283e0b857",
+      "kernel_study/tasks/baselines/matvec.py": "6f4d7a7578e55dd40c5f966cbe8ae9c2317e389fb7a3f15fbfacf7c70ef4a165",
+      "kernel_study/tasks/baselines/overlap_pool.py": "04d5a7819723cca2357cfef67ea308507be7367ca8265928113027f713c10bcb",
+      "kernel_study/tasks/baselines/prefix_sum.py": "2448803975846e1d6c949b6599d610f6292e606ad7491c74ff13a18753519708",
+      "kernel_study/tasks/baselines/rmsnorm.py": "a5caed22cf12b17aa2232b834ab72d9149511675299a752d6a4c0664d757f103",
+      "kernel_study/tasks/baselines/softmax.py": "1b1ff1e691cacad6b077e955c89154ab8a014412b5c866cbca590da3626fe55e",
+      "kernel_study/tasks/kernelbench.py": "314e5a21b8a891441d1fd256ee07f15ed892fe1a57d1946eb993cf83f43f3831",
+      "kernel_study/tasks/starts.py": "e6ad4fcde39167bfdacead333adaf3ac0346dbff4a26cdbefb1c11ca5611c661",
+      "knowledge/cards.json": "0607da1c4e64cb2fe24d3b07d5d5c85a719a9e78aadfa88fbf06f96a864f7fa3",
+      "scripts/analyze_broad_comparison.py": "af36cfbdb91ee1c76a63b2eafbd7f40896719c11ffe7682cc8b8737246243e79",
+      "scripts/diagnose_gemm_sum.py": "d2a3e6fb9154efdd85daca8d85c03fee3c7238eaefe2e6fef3f36efb985952ce",
+      "scripts/ls6_broad_comparison.sbatch": "04cb8daade2647a6c61938138fa649d540db68c3ed063ed9439f125bf26793ba",
+      "scripts/ls6_broader_task_screen.sbatch": "2c169d9afd00ffaec98eec9832978c0fcd7970258415a1c063c4938a58ae1961",
+      "scripts/ls6_complementary_repair.sbatch": "960ae7530f24dfc7865711a37c0d83d7db75a9940429facc4ff3dba5dd264470",
+      "scripts/run_broad_comparison.py": "71cd00d3b991f4a81c7649cce6bb84b7bed03fe220ebc10f5185eff11dcda23b",
+      "scripts/run_broader_task_screen.py": "79996ef4ed59860fa795d0e0ee61f4f1ebbf29b48a30595481cabf6a56a94624",
+      "scripts/run_complementary_repair.py": "1935d8652d5dee5d1a454cd8e46eaf6cac3e28e669697b0dda05ca31d05c68c2",
+      "scripts/run_idea_recovery.py": "03d9190e7fa6dac014d2654c6b9bf2ce308929f22e36652840901a6b00997f5d",
+      "scripts/run_idea_study.py": "e42b528b096f5705a85c8e6af562838cea4209bab305405921d6d8f145cbd938",
+      "scripts/run_independent_ideas.py": "c5161667704b3223972e5f667bb49b5261f57544458d775ffbf7b5a07a26a8f5"
+    }
+  },
+  "stop_reason": "candidate_cap",
+  "budget": {
+    "candidate_cap": 4,
+    "call_cap": 20,
+    "token_safety_cap": 790924,
+    "attempts": 4,
+    "calls": 20,
+    "input_tokens": 192633,
+    "output_tokens": 11414,
+    "tokens": 204047,
+    "committed_usd": 0.47657800000000006,
+    "completed_usd": 0.47657800000000006,
+    "implementation_calls": 4
+  },
+  "profile_invocations": 1,
+  "final": {
+    "candidate_id": 0,
+    "result": {
+      "status": "ok",
+      "environment": {
+        "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+        "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+        "torch": "2.12.1+cu126",
+        "triton": "3.7.1",
+        "cuda": "12.6",
+        "gpu": "NVIDIA A100-PCIE-40GB",
+        "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+        "node": "v330-001.ls6.tacc.utexas.edu",
+        "memory_bytes": 42406903808,
+        "capability": [
+          8,
+          0
+        ],
+        "sm_count": 108
+      },
+      "validation": [
+        {
+          "seed": 10001,
+          "edge": "random",
+          "elements": 2048,
+          "max_abs_error": 1024.0,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        },
+        {
+          "seed": 10002,
+          "edge": "random",
+          "elements": 2048,
+          "max_abs_error": 1024.0,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        },
+        {
+          "seed": 10003,
+          "edge": "random",
+          "elements": 2048,
+          "max_abs_error": 1024.0,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        },
+        {
+          "seed": 10004,
+          "edge": "random",
+          "elements": 2048,
+          "max_abs_error": 1024.0,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        },
+        {
+          "seed": 10005,
+          "edge": "random",
+          "elements": 2048,
+          "max_abs_error": 1024.0,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        },
+        {
+          "seed": 10001,
+          "edge": "zeros",
+          "elements": 2048,
+          "max_abs_error": 0.0,
+          "inputs_unchanged": true,
+          "reference": "fp64",
+          "eager_max_abs_error": 0.0
+        },
+        {
+          "seed": 10001,
+          "edge": "constant",
+          "elements": 2048,
+          "max_abs_error": 274.6791298221797,
+          "inputs_unchanged": true,
+          "reference": "fp64",
+          "eager_max_abs_error": 274.6791298221797
+        },
+        {
+          "seed": 10001,
+          "edge": "large",
+          "elements": 2048,
+          "max_abs_error": 12555.24081937503,
+          "inputs_unchanged": true,
+          "reference": "fp64",
+          "eager_max_abs_error": 12555.24081937503
+        },
+        {
+          "seed": 10001,
+          "edge": "negative",
+          "elements": 2048,
+          "max_abs_error": 727.5445100177312,
+          "inputs_unchanged": true,
+          "reference": "fp64",
+          "eager_max_abs_error": 727.5445100177312
+        }
+      ],
+      "validation_seconds": 4.560544151812792,
+      "first_validation_seconds": 0.5206091841682792,
+      "candidate": {
+        "median_ms": 10.698752403259277,
+        "p25_ms": 10.682368278503418,
+        "p75_ms": 10.727423667907715,
+        "min_ms": 10.662912368774414,
+        "samples_ms": [
+          10.662912368774414,
+          10.697728157043457,
+          10.727423667907715,
+          10.714112281799316,
+          10.698752403259277,
+          10.662912368774414,
+          10.682368278503418,
+          10.968064308166504,
+          10.870783805847168
+        ],
+        "warmup_gpu_ms": 2628.609025001526,
+        "warmup_pairs": 122,
+        "warmup_median_ms": 10.766336441040039,
+        "slow_sample_threshold_ms": 11.30465326309204,
+        "slow_sample_indices": []
+      },
+      "incumbent": {
+        "median_ms": 10.771455764770508,
+        "p25_ms": 10.696703910827637,
+        "p75_ms": 10.810367584228516,
+        "min_ms": 10.565631866455078,
+        "samples_ms": [
+          10.645503997802734,
+          10.810367584228516,
+          10.696703910827637,
+          10.771455764770508,
+          10.870783805847168,
+          10.91379165649414,
+          10.730496406555176,
+          10.800127983093262,
+          10.565631866455078
+        ],
+        "warmup_gpu_ms": 2628.609025001526,
+        "warmup_pairs": 122,
+        "warmup_median_ms": 10.729472160339355,
+        "slow_sample_threshold_ms": 11.265945768356323,
+        "slow_sample_indices": []
+      },
+      "paired_speedup": 1.006795499023707,
+      "confirmed": false,
+      "library_candidate": {
+        "median_ms": 10.737664222717285,
+        "p25_ms": 10.680319786071777,
+        "p75_ms": 10.821632385253906,
+        "min_ms": 10.592255592346191,
+        "samples_ms": [
+          10.891263961791992,
+          10.701824188232422,
+          10.737664222717285,
+          10.680319786071777,
+          10.663935661315918,
+          10.592255592346191,
+          10.821632385253906,
+          10.743807792663574,
+          10.82367992401123
+        ],
+        "warmup_gpu_ms": 2612.031496524811,
+        "warmup_pairs": 189,
+        "warmup_median_ms": 10.773504257202148,
+        "slow_sample_threshold_ms": 11.312179470062256,
+        "slow_sample_indices": []
+      },
+      "library": {
+        "median_ms": 3.039232015609741,
+        "p25_ms": 3.0248959064483643,
+        "p75_ms": 3.042304039001465,
+        "min_ms": 3.009536027908325,
+        "samples_ms": [
+          3.042304039001465,
+          3.0248959064483643,
+          3.0361599922180176,
+          3.0402560234069824,
+          3.043328046798706,
+          3.009536027908325,
+          3.0904319286346436,
+          3.0156800746917725,
+          3.039232015609741
+        ],
+        "warmup_gpu_ms": 2612.031496524811,
+        "warmup_pairs": 189,
+        "warmup_median_ms": 3.0167040824890137,
+        "slow_sample_threshold_ms": 3.1675392866134646,
+        "slow_sample_indices": []
+      },
+      "compile_first_seconds": 0.8398346714675426,
+      "compile_candidate": {
+        "median_ms": 10.773504257202148,
+        "p25_ms": 10.73971176147461,
+        "p75_ms": 10.780672073364258,
+        "min_ms": 10.670080184936523,
+        "samples_ms": [
+          10.773504257202148,
+          10.780672073364258,
+          10.670080184936523,
+          10.751999855041504,
+          10.696703910827637,
+          10.969087600708008,
+          10.788864135742188,
+          10.775551795959473,
+          10.73971176147461
+        ],
+        "warmup_gpu_ms": 2616.4889600276947,
+        "warmup_pairs": 177,
+        "warmup_median_ms": 10.729472160339355,
+        "slow_sample_threshold_ms": 11.265945768356323,
+        "slow_sample_indices": []
+      },
+      "compile": {
+        "median_ms": 3.5092480182647705,
+        "p25_ms": 3.468287944793701,
+        "p75_ms": 3.6229119300842285,
+        "min_ms": 3.4252800941467285,
+        "samples_ms": [
+          3.6229119300842285,
+          3.4744319915771484,
+          3.600383996963501,
+          3.5092480182647705,
+          3.468287944793701,
+          3.4252800941467285,
+          3.650559902191162,
+          3.4549760818481445,
+          3.7396481037139893
+        ],
+        "warmup_gpu_ms": 2616.4889600276947,
+        "warmup_pairs": 177,
+        "warmup_median_ms": 3.535871982574463,
+        "slow_sample_threshold_ms": 3.7126655817031864,
+        "slow_sample_indices": [
+          8
+        ]
+      },
+      "worker_seconds": 15.158772986382246,
+      "process_seconds": 19.085329019464552
+    },
+    "source": "baseline.py",
+    "interface": "native"
+  },
+  "history": [
+    {
+      "attempt": 1,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "4633f8ea033024608b7e25cd01dc8d16bf4f480489fa71006c426463bac25a56",
+      "rationale": "Following the selected proposal, we increase BLOCK_M from 128 to 256, so each kernel program processes a 256-row block instead of 128. This reduces the total number of programs launched (2048/256 = 8), potentially improving L2/L1 utilization and reducing kernel launch overhead. All stride, mask, and tl.arange logic is updated to use BLOCK_M=256. BLOCK_K remains 256. We carefully ensure that all mask and indexing logic (tl.arange, m_mask, and k_mask) matches the new tile size and that OOB accesses are masked. We retain accumulation in float32 for numerical stability, convert to bfloat16 on store, and do the entire reduction in a single pass. No intermediate buffers or extra launches are introduced. This directly implements the outlined plan, within the precision and correctness requirements of the task.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 2.2823691302910447,
+        "first_validation_seconds": 1.6125490823760629,
+        "candidate": {
+          "median_ms": 48.85811233520508,
+          "p25_ms": 48.82227325439453,
+          "p75_ms": 48.901119232177734,
+          "min_ms": 48.77107238769531,
+          "warmup_gpu_ms": 2666.716155052185,
+          "warmup_pairs": 44,
+          "warmup_median_ms": 48.87449645996094,
+          "slow_sample_threshold_ms": 51.31822128295899,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 10.750975608825684,
+          "p25_ms": 10.64345645904541,
+          "p75_ms": 10.800127983093262,
+          "min_ms": 10.563584327697754,
+          "warmup_gpu_ms": 2666.716155052185,
+          "warmup_pairs": 44,
+          "warmup_median_ms": 10.858495712280273,
+          "slow_sample_threshold_ms": 11.401420497894287,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 0.22004484199196103,
+        "confirmed": false,
+        "worker_seconds": 5.669540967792273,
+        "process_seconds": 8.225057105533779
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 790924,
+        "attempts": 1,
+        "calls": 4,
+        "input_tokens": 24799,
+        "output_tokens": 2515,
+        "tokens": 27314
+      },
+      "review": {
+        "diagnosis": "Increasing BLOCK_M from 128 to 256 caused a severe performance regression (median_ms rose from 10.68 ms to 48.86 ms, a 4.5x slowdown). The original kernel already used 255 registers per thread (A100 limit is 255), so doubling BLOCK_M forced register spilling and/or dropped occupancy, overwhelming any benefit from reduced launch count or improved L2 utilization. The kernel is not memory bound (original DRAM throughput was only 14.7% of A100 peak), so making each program larger just exacerbated resource contention. The number of programs launched dropped from 16 to 8, which is far below the 108 SMs available, leading to poor GPU utilization. The implementation otherwise matched the plan and maintained correctness and precision, but the resource bottleneck dominated.",
+        "outcome": "rejected",
+        "next_step": "Revert BLOCK_M to 128. Any further increase to BLOCK_M is counterproductive due to register pressure and occupancy loss. To improve performance, consider reducing register usage per thread (e.g., by splitting the reduction or using smaller BLOCK_K), or explore approaches that increase parallelism without exceeding per-thread resource limits. Avoid further increases to per-program work unless register usage is reduced."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 790924,
+        "attempts": 1,
+        "calls": 5,
+        "input_tokens": 34256,
+        "output_tokens": 2779,
+        "tokens": 37035
+      }
+    },
+    {
+      "attempt": 2,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "c6575fdbe476f18f38363140219d9219583a743a3c8b846441dbef9e161ecd2d",
+      "rationale": "The incumbent kernel is severely register-bound (255 registers/thread), processing a full 128-row block over all 1M K elements per program, resulting in only 16 programs (M/BLOCK_M = 2048/128) and very poor occupancy (A100 has 108 SMs). Increasing BLOCK_M to 256 led to even worse occupancy and severe slowdown (as measured). The selected proposal, supported by evidence, is to split the K reduction across multiple programs per row using a two-stage approach: (1) Each program computes a partial sum over a smaller K tile (BLOCK_K=128) for its assigned row, and writes this to a workspace; (2) a second kernel reduces these partials for each row to form the output. This reduces per-thread register usage, increases the number of grid programs to M * num_tiles (where num_tiles = ceil_div(K, BLOCK_K)), and greatly increases occupancy. The workspace (float32 for accuracy) is only as large as needed for the partials, and both kernels mask out-of-bounds indices. All reductions are in float32, final output is bfloat16 as required.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "compile_error",
+        "error_type": "CompilationError",
+        "error": "at 14:16:\n    out_ptr,\n    M,\n    n_tiles,\n    stride_wm,\n    stride_wn,\n    stride_om,\n    stride_on,\n):\n    pid_m = tl.program_id(0)\n    if pid_m >= M:\n        return\n    offs_tile = tl.arange(0, n_tiles)\n                ^\narange's arguments must be of type tl.constexpr",
+        "worker_seconds": 2.598207037895918,
+        "compiler_facts": {
+          "origin": "harness_exception",
+          "error_type": "CompilationError",
+          "diagnostic": "at 14:16:\n    out_ptr,\n    M,\n    n_tiles,\n    stride_wm,\n    stride_wn,\n    stride_om,\n    stride_on,\n):\n    pid_m = tl.program_id(0)\n    if pid_m >= M:\n        return\n    offs_tile = tl.arange(0, n_tiles)\n                ^\narange's arguments must be of type tl.constexpr",
+          "interpretation": "The caret/source excerpt and exception are observations. Review text is a model hypothesis; do not treat it as a verified API restriction."
+        },
+        "process_seconds": 3.6130687035620213
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 790924,
+        "attempts": 2,
+        "calls": 9,
+        "input_tokens": 69251,
+        "output_tokens": 5543,
+        "tokens": 74794
+      },
+      "review": {
+        "diagnosis": "The attempt to implement the two-stage reduction (splitting the long K reduction across multiple programs per row with a workspace) failed at compilation. The error indicates that tl.arange(0, n_tiles) was used, but n_tiles is a runtime variable, while tl.arange requires a compile-time constant (tl.constexpr). The review and compiler message are clear: Triton kernel launch-time grid dimensions can be runtime, but inside the kernel, the extent passed to tl.arange must be tl.constexpr. This means the dynamic n_tiles (number of K tiles) cannot be used as the argument to tl.arange inside the kernel. The rest of the kernel plan (masking, indexing, workspace shape, precision) is untested due to this compilation roadblock.",
+        "outcome": "rejected",
+        "next_step": "Repair the second-stage reduction kernel so that it does not use tl.arange(0, n_tiles) when n_tiles is a runtime variable. Instead, use a compile-time constant BLOCK_TILE for the reduction tile size, and have each program process one row and a BLOCK_TILE chunk of n_tiles at a time, looping over n_tiles in steps of BLOCK_TILE. Within each loop, use tl.arange(0, BLOCK_TILE), always a tl.constexpr. Accumulate partial sums per row across all tiles. This approach maintains correctness, covers all output elements, and works with Triton's constexpr requirements. Carefully mask at boundaries (last tile per row may be partial)."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 790924,
+        "attempts": 2,
+        "calls": 10,
+        "input_tokens": 81374,
+        "output_tokens": 5851,
+        "tokens": 87225
+      }
+    },
+    {
+      "attempt": 3,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "93198a948f20c0d4a3d0c8c984a94d71254b6b4363935a535a364753aee99aca",
+      "rationale": "This submission implements the repaired two-stage split-K reduction for matvec, following the evidence-supported plan and repairing the previous failure: In stage 1, each program computes a partial sum for a single row and a BLOCK_K tile of K, writing a float32 partial to a workspace of shape (M, n_tiles). In stage 2, each program reduces all partials for a single row, looping over the K-tiles in fixed BLOCK_TILE steps. Crucially, the stage 2 kernel loops over n_tiles in increments of BLOCK_TILE (a tl.constexpr), using tl.arange(0, BLOCK_TILE) in each loop, with proper masking for the last chunk if n_tiles is not a multiple of BLOCK_TILE. This avoids dynamic tl.arange, satisfies Triton constexpr requirements, and ensures correctness. All boundaries are masked, and the final sum is stored as bfloat16. The wrapper handles all workspace allocation, stride extraction, and kernel launches. All numerical work is performed in device code. This module is distinct from the incumbent, and matches the selected implementation plan.",
+      "accepted": false,
+      "previous_failure_attempt": 2,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.1821466153487563,
+        "first_validation_seconds": 0.6387932002544403,
+        "candidate": {
+          "median_ms": 12.554240226745605,
+          "p25_ms": 12.553215980529785,
+          "p75_ms": 12.56447982788086,
+          "min_ms": 12.553215980529785,
+          "warmup_gpu_ms": 2632.9456691741943,
+          "warmup_pairs": 111,
+          "warmup_median_ms": 12.553215980529785,
+          "slow_sample_threshold_ms": 13.180876779556275,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 10.764287948608398,
+          "p25_ms": 10.710016250610352,
+          "p75_ms": 10.861568450927734,
+          "min_ms": 10.585087776184082,
+          "warmup_gpu_ms": 2632.9456691741943,
+          "warmup_pairs": 111,
+          "warmup_median_ms": 10.756095886230469,
+          "slow_sample_threshold_ms": 11.293900680541993,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 0.8574224926551999,
+        "confirmed": false,
+        "worker_seconds": 4.164051581174135,
+        "process_seconds": 6.650848090648651
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 790924,
+        "attempts": 3,
+        "calls": 14,
+        "input_tokens": 120981,
+        "output_tokens": 8484,
+        "tokens": 129465
+      },
+      "review": {
+        "diagnosis": "The two-stage split-K reduction kernel compiles and produces correct results, successfully repairing the previous dynamic tl.arange compilation error. Performance, however, is not improved: median latency is 12.55 ms vs. the incumbent's 10.76 ms (paired speedup 0.86x). The split-K approach increases the number of programs (M*n_tiles \u2248 16,384 for partials, 2048 for reduction) and reduces per-thread register pressure, as intended. However, the overhead of two kernel launches, extra global memory traffic for the workspace, and reduced arithmetic intensity per program outweigh the register bottleneck for this problem size. The operation is underutilized (not memory bound; only ~15% of DRAM bandwidth is used by the incumbent), so splitting the reduction does not unlock hidden performance. The original kernel's performance is already near the achievable limit given its occupancy and register usage.",
+        "outcome": "rejected",
+        "next_step": "Retain the incumbent kernel. The two-stage split-K reduction is not beneficial for this matvec shape on A100: the extra memory traffic and launch overheads exceed the small gain from increased occupancy. Further improvement should focus on reducing register usage in the single-pass kernel (e.g., by using BLOCK_K=128 and/or restructuring the inner loop to reduce accumulator live range), but any such change must not increase kernel launch count or memory traffic. Avoid two-stage or split-K approaches for this problem unless a strong register-bound or occupancy bottleneck is proven and the cost of partial buffers is offset by a large gain in parallelism."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 790924,
+        "attempts": 3,
+        "calls": 15,
+        "input_tokens": 134319,
+        "output_tokens": 8818,
+        "tokens": 143137
+      }
+    },
+    {
+      "attempt": 4,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "5d64f11be0446333b7c81fa1f5c7925d46ee8abcbd01ff46fedc08095cd6883d",
+      "rationale": "The incumbent kernel is register-bound, using BLOCK_K=256 and BLOCK_M=128, leading to 255 registers/thread and low occupancy. The selected idea is to reduce BLOCK_K to 128 (BLOCK_M remains 128), which will halve the per-thread accumulator footprint, likely reducing register usage and allowing more concurrent blocks. This reduces arithmetic intensity per program but does not increase DRAM traffic or kernel launches, preserving the efficient single-pass approach. All tl.arange, mask, and tile logic is updated to use the new BLOCK_K=128. All loads/stores remain masked for boundaries. This implementation is distinct from the incumbent and tests the most direct register-saving strategy that does not require workspace or extra kernel launches.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.348090331070125,
+        "first_validation_seconds": 0.7458062414079905,
+        "candidate": {
+          "median_ms": 13.208576202392578,
+          "p25_ms": 13.204480171203613,
+          "p75_ms": 13.216768264770508,
+          "min_ms": 13.199359893798828,
+          "warmup_gpu_ms": 2630.931453704834,
+          "warmup_pairs": 106,
+          "warmup_median_ms": 13.210623741149902,
+          "slow_sample_threshold_ms": 13.871154928207398,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 10.768383979797363,
+          "p25_ms": 10.698752403259277,
+          "p75_ms": 10.795007705688477,
+          "min_ms": 10.575872421264648,
+          "warmup_gpu_ms": 2630.931453704834,
+          "warmup_pairs": 106,
+          "warmup_median_ms": 10.759167671203613,
+          "slow_sample_threshold_ms": 11.297126054763794,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 0.8152569826448666,
+        "confirmed": false,
+        "worker_seconds": 4.3392311073839664,
+        "process_seconds": 6.814338421449065
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 790924,
+        "attempts": 4,
+        "calls": 19,
+        "input_tokens": 178590,
+        "output_tokens": 11111,
+        "tokens": 189701
+      },
+      "review": {
+        "diagnosis": "Reducing BLOCK_K from 256 to 128 in the incumbent kernel did not improve performance. The measured median latency increased from 10.77 ms (incumbent) to 13.21 ms (paired speedup 0.815x). This confirms the falsification clause of the idea: the operation is not strictly register-bound, or the reduction in register usage was insufficient to offset the increased loop overhead and decreased arithmetic intensity per tile. The original register use (255 registers/thread) does limit occupancy, but the kernel's performance is already close to the hardware's underutilized limit as measured by roofline and DRAM throughput (~14.7% of peak). The extra kernel loop iterations and pointer arithmetic from a smaller BLOCK_K further reduced effective throughput. No improvement in occupancy or speed was observed. The single-pass, high-BLOCK_K kernel remains optimal for this matvec shape and hardware.",
+        "outcome": "rejected",
+        "next_step": "Retain the incumbent kernel. Further reduction of BLOCK_K or more complex block-level reduction is not justified by the measurements. Both split-K and collaborative reduction attempts have shown no benefit or worsened performance for this problem. The kernel is not memory bound, and its arithmetic intensity is already above the ridge point. If further improvement is needed, consider exploring hardware features such as tensor cores (if supported for BF16 matvec), but otherwise regard this implementation as near-optimal for the given constraints."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 790924,
+        "attempts": 4,
+        "calls": 20,
+        "input_tokens": 192633,
+        "output_tokens": 11414,
+        "tokens": 204047
+      }
+    }
+  ],
+  "wall_seconds": 205.50122455041856,
+  "resolved_model": "gpt-4.1-2025-04-14",
+  "scientific_evidence": true,
+  "estimated_inference_usd": 0.47657800000000006,
+  "budget_committed_usd": 0.47657800000000006,
+  "selection": [
+    {
+      "attempt": 1,
+      "selected": false,
+      "status": "ok",
+      "latency_ms": 48.905216217041016
+    },
+    {
+      "attempt": 3,
+      "selected": false,
+      "status": "ok",
+      "latency_ms": 12.552191734313965
+    },
+    {
+      "attempt": 4,
+      "selected": false,
+      "status": "ok",
+      "latency_ms": 13.219840049743652
+    }
+  ],
+  "speedup": 1.0
+}
