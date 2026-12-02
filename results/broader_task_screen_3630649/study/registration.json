@@ -1,0 +1,415 @@
+{
+  "spec": {
+    "version": "broader-task-screen-v1",
+    "api_budget_usd": 0,
+    "phase_timeout_s": 1200,
+    "min_reference_headroom": 1.2,
+    "max_self_false_wins_per_20": 1,
+    "selection_rule": "Retain every qualifying task; no selection using agent performance. Freeze a matched-comparison registration before any inference.",
+    "cases": {
+      "l1-89": {
+        "level": 1,
+        "public_id": 89,
+        "family": "prefix_sum",
+        "output_shape": [
+          32768,
+          32768
+        ],
+        "dtype": "float32",
+        "atol": 0.0001,
+        "rtol": 0.0001,
+        "extra_stress_edges": [
+          "alternating_sign"
+        ],
+        "algorithm_directions": [
+          "one program per row with a parallel scan",
+          "hierarchical block scans with a separate carry propagation pass"
+        ]
+      },
+      "l1-82": {
+        "level": 1,
+        "public_id": 82,
+        "family": "depthwise_conv",
+        "output_shape": [
+          16,
+          64,
+          510,
+          510
+        ],
+        "dtype": "float32",
+        "atol": 0.0001,
+        "rtol": 0.0001,
+        "parameter_names": [
+          "conv2d.weight"
+        ],
+        "extra_stress_edges": [
+          "alternating_sign"
+        ],
+        "algorithm_directions": [
+          "direct spatial stencil",
+          "spatial tiling and reuse of overlapping input neighborhoods"
+        ]
+      },
+      "l1-42": {
+        "level": 1,
+        "public_id": 42,
+        "family": "overlap_pool",
+        "output_shape": [
+          32,
+          64,
+          511,
+          511
+        ],
+        "dtype": "float32",
+        "atol": 0,
+        "rtol": 0,
+        "extra_stress_edges": [
+          "alternating_sign"
+        ],
+        "algorithm_directions": [
+          "direct two-dimensional sliding-window reduction",
+          "separable horizontal and vertical max reductions"
+        ]
+      },
+      "l2-14": {
+        "level": 2,
+        "public_id": 14,
+        "family": "gemm_sum",
+        "output_shape": [
+          1024,
+          1
+        ],
+        "dtype": "float32",
+        "atol": 0.0001,
+        "rtol": 0.0001,
+        "parameter_names": [
+          "weight"
+        ],
+        "extra_stress_edges": [
+          "alternating_sign"
+        ],
+        "algorithm_directions": [
+          "GEMM then output reduction or tiled partial reductions",
+          "algebraic reassociation: reduce weights then matrix-vector multiplication, subject to unchanged numerical gates"
+        ]
+      },
+      "l2-56": {
+        "level": 2,
+        "public_id": 56,
+        "family": "gemm_sigmoid_sum",
+        "output_shape": [
+          128,
+          1
+        ],
+        "dtype": "float32",
+        "atol": 0.0001,
+        "rtol": 0.0001,
+        "parameter_names": [
+          "linear.weight",
+          "linear.bias"
+        ],
+        "extra_stress_edges": [
+          "alternating_sign"
+        ],
+        "algorithm_directions": [
+          "GEMM with fused nonlinear epilogue then row reduction",
+          "tile-local output partial sums followed by a separate merge, avoiding a full intermediate matrix"
+        ]
+      }
+    }
+  },
+  "plan": {
+    "upstream": {
+      "KernelAgent": "e0647170da36ef9b059ac0bd3d60103aa4ed378b",
+      "KernelBench": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+      "tritonbench": "32bc178ce503b0fbcf9a1ed3cc033e6d6fe6edc0"
+    },
+    "gpu": "NVIDIA A100 PCIe 40GB",
+    "gpu_specs": {
+      "architecture": "Ampere",
+      "peak_memory_bw_gbps": 1555,
+      "peak_fp32_tflops": 19.5,
+      "peak_fp16_tflops": 312,
+      "peak_bf16_tflops": 312,
+      "sm_count": 108,
+      "max_threads_per_sm": 2048,
+      "l1_cache_kb": 192,
+      "l2_cache_mb": 40,
+      "memory_gb": 40,
+      "memory_type": "HBM2"
+    },
+    "driver": "570.195.03",
+    "torch": "2.12.1+cu126",
+    "triton": "3.7.1",
+    "cuda": "12.6",
+    "agents": [
+      "single",
+      "greedy"
+    ],
+    "development": [
+      4,
+      23,
+      40
+    ],
+    "holdout": [
+      2,
+      26,
+      36
+    ],
+    "development_seeds": [
+      11,
+      22
+    ],
+    "holdout_seeds": [
+      11,
+      22,
+      33
+    ],
+    "preflight_seeds": [
+      7713,
+      8823
+    ],
+    "validation_seeds": [
+      101
+    ],
+    "final_validation_seeds": [
+      10001,
+      10002,
+      10003,
+      10004,
+      10005
+    ],
+    "timing": {
+      "warmup_ms": 2610,
+      "slow_sample_ratio": 1.05,
+      "timing_repeats": 9,
+      "inner_repeats": 1,
+      "improvement_threshold": 1.01
+    },
+    "compile_mode": "max-autotune-no-cudagraphs",
+    "phases": {
+      "matched-smoke": {
+        "case": 4,
+        "seed": 771,
+        "rounds": 1,
+        "candidate_cap": 1,
+        "call_cap": 4
+      },
+      "smoke": {
+        "case": 4,
+        "seed": 771,
+        "rounds": 1,
+        "candidate_cap": 1,
+        "call_cap": 4
+      },
+      "multi-smoke": {
+        "case": 4,
+        "seed": 11,
+        "rounds": 4,
+        "candidate_cap": 4,
+        "call_cap": 16
+      },
+      "scoped-smoke": {
+        "case": 4,
+        "seed": 11,
+        "rounds": 4,
+        "candidate_cap": 4,
+        "call_cap": 16
+      },
+      "calibration": {
+        "case": 4,
+        "seed": 772,
+        "rounds": 8,
+        "candidate_cap": 32,
+        "call_cap": 128,
+        "search_budget_usd": 8
+      },
+      "development": {
+        "rounds": 4,
+        "candidate_cap": 4,
+        "call_cap": 16
+      },
+      "holdout": {
+        "rounds": 4,
+        "candidate_cap": 4,
+        "call_cap": 16
+      }
+    },
+    "row_qualification": {
+      "cases": [
+        23,
+        40
+      ],
+      "seed": 11
+    },
+    "launch_reference_ms": {
+      "2": {
+        "random_best_of_four": 9.064448356628418,
+        "best_launch": 8.704000473022461
+      },
+      "4": {
+        "random_best_of_four": 4.1,
+        "best_launch": 3.17
+      },
+      "23": {
+        "random_best_of_four": 13.657088279724121,
+        "best_launch": 13.507583618164062
+      },
+      "40": {
+        "random_best_of_four": 1.0147839784622192,
+        "best_launch": 1.0045440196990967
+      }
+    },
+    "historical_cost_usd": 27.3911236,
+    "total_budget_usd": 100,
+    "search_budget_usd": 1,
+    "cases": {
+      "4": {
+        "public_id": 4,
+        "family": "matvec",
+        "output_shape": [
+          2048,
+          1
+        ],
+        "k": 1048576,
+        "dtype": "bfloat16",
+        "atol": 0.01,
+        "rtol": 0.01
+      },
+      "23": {
+        "public_id": 23,
+        "family": "softmax",
+        "output_shape": [
+          4096,
+          393216
+        ],
+        "dtype": "float32",
+        "atol": 1e-11,
+        "rtol": 0.0001
+      },
+      "40": {
+        "public_id": 40,
+        "family": "layernorm",
+        "output_shape": [
+          16,
+          64,
+          256,
+          256
+        ],
+        "dtype": "float32",
+        "atol": 0.0001,
+        "rtol": 0.0001
+      },
+      "2": {
+        "public_id": 2,
+        "family": "matmul",
+        "output_shape": [
+          2048,
+          4096
+        ],
+        "k": 8192,
+        "dtype": "float32",
+        "atol": 0.0001,
+        "rtol": 0.0001
+      },
+      "26": {
+        "public_id": 26,
+        "family": "gelu",
+        "output_shape": [
+          4096,
+          393216
+        ],
+        "dtype": "float32",
+        "atol": 0.0001,
+        "rtol": 0.0001
+      },
+      "36": {
+        "public_id": 36,
+        "family": "rmsnorm",
+        "output_shape": [
+          112,
+          64,
+          512,
+          512
+        ],
+        "dtype": "float32",
+        "atol": 0.0001,
+        "rtol": 0.0001
+      }
+    }
+  },
+  "code_hashes": {
+    "configs/agent_baseline.json": "efd244ac7844311611c63379cfbcc48f1a643375e549a2d18bb8124e4062115a",
+    "configs/broader_task_screen.json": "95518240f68c4b96c2557dc536637ca075958392edb73f66b6b1b216811babc8",
+    "configs/greedy.json": "7ebba7fff18fe449a82b9de70725885904fcd651ffeeb93df4fb2c5bad78b60a",
+    "configs/idea_task_screen.json": "f143de5784cadd1b45269161541c1bbc0f4be4ddf284cd85fcc60c148b3b703e",
+    "configs/protocol.json": "e0612a531aa6d7cce324c56b4a78e6b97e898b448727d957d97bf4b597866b93",
+    "kernel_study/__init__.py": "7bdb40a3734c78413e9c6bb9da4c721aca54d6e20157de3290196f18a68c861e",
+    "kernel_study/agents/__init__.py": "b33cc3c11bfda9ecdb7c047bd51cd00ad8eeae2c133454e76f3bfb0d488fe5ab",
+    "kernel_study/agents/guidance.py": "d90d5fe5c827e08fde50326234d5b811751dae9f501ccc753510504d853f0530",
+    "kernel_study/agents/ideas.py": "a65fc0f1886ec32645c810efcf80fb0bdc3015fa5a17a44a66b2ed7d1b81d733",
+    "kernel_study/agents/kernelagent.py": "bcf088024d393452de86f33696c52908a39eebefc1bdf31817c7a2f37d723fc6",
+    "kernel_study/agents/knowledge.py": "be5d0760a6f3a49fc3afa605e6b710806daf67aa00785de6590aac41e66d7be8",
+    "kernel_study/agents/local.py": "2611010e02d8e3e933e62d829be8a8b9b47dac831c3e4f0ee78fe6f6c7b8f703",
+    "kernel_study/agents/structure.py": "f75f0a5823aa5003a24f4433aee85cc9370bb392d71ebacd894bc8395ccde202",
+    "kernel_study/budget.py": "ce150a6571048c55fa2e40e8f432cde765aa7b4757c8d44e75a939604a4156b6",
+    "kernel_study/campaign/__init__.py": "74e75ce325655c931099096ceba2a64417f63d27bff45678a7773eeb38978d34",
+    "kernel_study/campaign/jobs.py": "46ea746a943e2c51bb3467b05b17003570e67bf49d093b67d5945795db29550b",
+    "kernel_study/campaign/portfolio.py": "295a9d4cb5ba2982f2cab240a3a32a08220673caf27e200c719cfb85fd3c24fd",
+    "kernel_study/campaign/preflight.py": "c29662fd685c8a94741bbbfd60dbf03a2467f428c293198f91aaad3d18dbe770",
+    "kernel_study/campaign/roles.py": "8f48b6492548ab4d8791e3f762f7f8eb75f95143af13ab277ca6b6dbc63afb42",
+    "kernel_study/judge/__init__.py": "1dbb4f0ca14855dd182b4d0bd3306595f80201eb105bca7add54d234443ce7ce",
+    "kernel_study/judge/correctness.py": "b8964e75d45a7d30605fc61634c27e965c141e0cc0c0837c0accb74f6e0192cb",
+    "kernel_study/judge/evaluate.py": "fcb3f5ac8d0df55fbe9ec47fdc6800943fabb7288b8a87994c958d3e9d292be3",
+    "kernel_study/judge/policy.py": "3492a33b294ff730d74a024b25d656aa25ae993526446936b8ee6d2a49965c1d",
+    "kernel_study/judge/select.py": "e7dccc6f5465eca9bc0bc72d30d7402a7b118566eaff1d998f00fb45bb9bc5dc",
+    "kernel_study/judge/symmetric.py": "ec702bee46bffbb4c7af67c106317a46fc1f3bfee8d55f5c961dcbb9ab56a995",
+    "kernel_study/judge/timing.py": "b15f5e4786b8ee576894ec7f080b0803b384feeecaf38cb44fe76e0be561f07a",
+    "kernel_study/providers.py": "d0d280025d8105549a2862b7675ce5d5b1057b247e8993e91cd02e434d476a34",
+    "kernel_study/records.py": "a006c699db8bbf120e3fe991ace0b5a5cfdec0117e815d6229dc1d0378723799",
+    "kernel_study/tasks/__init__.py": "4d52e322030365003b0548951e6cc6116ec215f426e067f0bde85351b0a77222",
+    "kernel_study/tasks/baselines/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kernel_study/tasks/baselines/depthwise_conv.py": "3a08e0cd44394cb0793e86d03378c5513fde2f1ab15e3f7eda712de8557b6cc6",
+    "kernel_study/tasks/baselines/gelu.py": "ea89595c75bf44ad1668eae6eb765b3bd5d587c141bf03dd7e6baf95bf69a499",
+    "kernel_study/tasks/baselines/gemm_sigmoid_sum.py": "f1a9cc3fe0c6614510381d23904aae14a9e0e777a54ddffdd4917409b3070286",
+    "kernel_study/tasks/baselines/gemm_sum.py": "4d95c643856ba434b9f53f967f7be8967192433c68d3af8dfe4d84a23c33adb8",
+    "kernel_study/tasks/baselines/layernorm.py": "37f7937591f684ab13199d22ff4609861afdb5f7e7c41df23bac39e80ccf079d",
+    "kernel_study/tasks/baselines/matmul.py": "f9e41154bea9556175f0c45dc10d6ae1e7ad1e4ed9e479d95b266ce283e0b857",
+    "kernel_study/tasks/baselines/matvec.py": "6f4d7a7578e55dd40c5f966cbe8ae9c2317e389fb7a3f15fbfacf7c70ef4a165",
+    "kernel_study/tasks/baselines/overlap_pool.py": "04d5a7819723cca2357cfef67ea308507be7367ca8265928113027f713c10bcb",
+    "kernel_study/tasks/baselines/prefix_sum.py": "2448803975846e1d6c949b6599d610f6292e606ad7491c74ff13a18753519708",
+    "kernel_study/tasks/baselines/rmsnorm.py": "a5caed22cf12b17aa2232b834ab72d9149511675299a752d6a4c0664d757f103",
+    "kernel_study/tasks/baselines/softmax.py": "1b1ff1e691cacad6b077e955c89154ab8a014412b5c866cbca590da3626fe55e",
+    "kernel_study/tasks/kernelbench.py": "314e5a21b8a891441d1fd256ee07f15ed892fe1a57d1946eb993cf83f43f3831",
+    "kernel_study/tasks/starts.py": "e6ad4fcde39167bfdacead333adaf3ac0346dbff4a26cdbefb1c11ca5611c661",
+    "knowledge/cards.json": "0607da1c4e64cb2fe24d3b07d5d5c85a719a9e78aadfa88fbf06f96a864f7fa3",
+    "scripts/ls6_broader_task_screen.sbatch": "2c169d9afd00ffaec98eec9832978c0fcd7970258415a1c063c4938a58ae1961",
+    "scripts/run_broader_task_screen.py": "cb61286dffdd5c7fbb497b1dbf4b098c548bc8c0f233e29b4b4382b033ccd3f8",
+    "scripts/run_idea_recovery.py": "935067ee4cfd08a29a5801c176e972ce52ba7166205a140ad160878dc46e93dd",
+    "scripts/run_idea_study.py": "e42b528b096f5705a85c8e6af562838cea4209bab305405921d6d8f145cbd938",
+    "scripts/run_independent_ideas.py": "c5161667704b3223972e5f667bb49b5261f57544458d775ffbf7b5a07a26a8f5"
+  },
+  "revision": "948576831414d3efbc9f0917305ca2212a3d5d74",
+  "sources": {
+    "l1-89": {
+      "native": "2448803975846e1d6c949b6599d610f6292e606ad7491c74ff13a18753519708",
+      "upstream": "24eea19436dc41aa36ae3364b422d784c4f20175903f894e06beeb9cff15c02d"
+    },
+    "l1-82": {
+      "native": "3a08e0cd44394cb0793e86d03378c5513fde2f1ab15e3f7eda712de8557b6cc6",
+      "upstream": "23578d4c1257ee9c2b86ab8969eb91292aca2b9699ab15b2b72ea7e8d438078f"
+    },
+    "l1-42": {
+      "native": "04d5a7819723cca2357cfef67ea308507be7367ca8265928113027f713c10bcb",
+      "upstream": "615a5a6d6baa0d13774cc17b305dd0588625e13a829bdef16395f5cd101e06bc"
+    },
+    "l2-14": {
+      "native": "4d95c643856ba434b9f53f967f7be8967192433c68d3af8dfe4d84a23c33adb8",
+      "upstream": "8bd6a36d6dafc8916d9b47d413f668fb7a4c25444378717a4c09f495b3891cd2"
+    },
+    "l2-56": {
+      "native": "f1a9cc3fe0c6614510381d23904aae14a9e0e777a54ddffdd4917409b3070286",
+      "upstream": "00070bf8cc6a0d0ff1c4cbb78729620575164e67cb03ef1d646bbab332ae1fa3"
+    }
+  }
+}
