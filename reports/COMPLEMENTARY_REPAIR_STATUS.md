@@ -1,3 +1,15 @@
+# Complementary repair: completed and audited
+
+**Jobs 3631612 and 3631613 completed successfully.** All four conditions finished: 32 candidates, 160 settled API calls, **$3.161564**, with no outstanding reservations. Direct comparisons: **one single win, one unresolved, zero multi wins**. Remaining incremental approval: **$0.690354**.
+
+Both single finalists omit the dot precision setting while multi finalists explicitly use IEEE. All final output checks passed, but precision and algorithm effects are not separated. The next priority is a zero-API matched-precision diagnostic, followed by better shared failure/profiling evidence and a new comparison that measures independent implementations before selecting one.
+
+[Completed report and next-step plan](COMPLEMENTARY_REPAIR_REPORT.md) ? [Reproducible audit](../results/complementary_recovery_3631613/audit-summary.json) ? [Step journal](../logs/complementary_repair_steps.jsonl)
+
+No new jobs or API calls were launched during analysis. No PR opened or updated. The existing code/results branch structure is retained.
+
+## Historical submission notes (superseded by completion above)
+
 # Complementary directions and longer repair: recovery jobs submitted
 
 **Current jobs: verification 3631612 and dependent pilot 3631613. Initial verification failed with $0 API spend; its records are archived. No PR until the paid round is fully analyzed.**
