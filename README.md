@@ -1,5 +1,7 @@
 # Budget-Matched Multi-Agent Kernel Optimization
 
+Final report: [guide and findings](docs/FINAL_REPORT_GUIDE.md). Raw records and the complete evidence index live on the `results` branch. The sections below also document earlier study protocols.
+
 This repository compares two ways to optimize a Triton kernel with the same model, starting program, hardware evidence and search budget. In `single`, one general optimizer analyzes, advises, implements and reviews. In `multi`, four specialist prompts perform those same steps in the same order. Only the implementation response contains source code. KernelAgent's single-worker `greedy` provides an external reference. [Study protocol](docs/PROTOCOL.md) · [Baseline qualification](docs/AGENT_BASELINE_PLAN.md)
 
 The local search and the upstream adapter both submit a full Python module with a `kernel_function` entry point. Its wrapper reads tensor metadata, allocates output and workspace, launches Triton kernels and returns the result. A common judge screens the module, checks the entire output and times each eligible candidate against its incumbent. It replays proposals on fresh inputs before selecting the finalist. A search that retains the start contributes its measured latency to the comparison.
