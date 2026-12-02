@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from kernel_study.records import ROOT, code_hashes, digest, event, read_json, write_json
+from kernel_study.records import ROOT, code_hashes, digest, event, normalize_gpu_name, read_json, write_json
 from kernel_study.tasks import kernelbench, starts
 
 CONFIG = ROOT / 'configs/broader_task_screen.json'
@@ -67,7 +67,8 @@ def assess(case, reports, spec, plan, hashes):
         if report['native_source_hash'] != hashes['native'] or report['problem_hash'] != hashes['upstream']:
             raise ValueError('source drift')
         env = report['environment']
-        if any(env[k] != plan[k] for k in ('gpu', 'driver', 'torch', 'triton', 'cuda')):
+        if (normalize_gpu_name(env['gpu']) != normalize_gpu_name(plan['gpu']) or
+                any(env[k] != plan[k] for k in ('driver', 'torch', 'triton', 'cuda'))):
             raise ValueError('environment drift')
         if report['upstream'] != plan['upstream']:
             raise ValueError('upstream drift')

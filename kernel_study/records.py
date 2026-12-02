@@ -29,6 +29,11 @@ def utcnow():
     return datetime.now(timezone.utc).isoformat()
 
 
+def normalize_gpu_name(name):
+    """Match the spelling normalization used by the registered device gate."""
+    return name.lower().replace('-', ' ')
+
+
 def event(path, kind, **data):
     with Path(path).open("a", encoding="utf-8") as handle:
         handle.write(json.dumps({"time_utc": utcnow(), "event": kind, **data}, allow_nan=False) + "\n")

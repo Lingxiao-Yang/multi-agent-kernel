@@ -39,6 +39,22 @@ def test_screen_uses_headroom_not_agent_results():
     assert not assess(*args)['eligible']
 
 
+def test_gpu_spelling_matches_existing_device_gate():
+    args = fixture()
+    for report in args[1].values():
+        report['environment']['gpu'] = 'NVIDIA A100-PCIE-40GB'
+    assert assess(*args)['eligible']
+
+
+@pytest.mark.parametrize('field,value', [('gpu','NVIDIA H100 PCIe'), ('driver','other'),
+                                        ('torch','other'), ('triton','other'), ('cuda','other')])
+def test_gpu_alias_does_not_relax_environment_pins(field, value):
+    args = fixture()
+    args[1]['hold']['environment'][field] = value
+    with pytest.raises(ValueError, match='environment drift'):
+        assess(*args)
+
+
 @pytest.mark.parametrize('failure', ['missing','source','stress','fp64','noise','nan','gpu','timing'])
 def test_screen_fails_closed(failure):
     case, reports, spec, plan, hashes = fixture()
