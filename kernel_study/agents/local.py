@@ -8,6 +8,8 @@ from pathlib import Path
 from ..budget import Budget, LedgerError, interruption
 from ..judge.evaluate import describe_ncu, run_worker
 from ..judge.select import screen_candidate, select_final
+from ..judge.precision import check_precision
+from ..judge.policy import StaticRejection
 from ..records import ROOT, code_hashes, digest, environment, event, read_json, utcnow, write_json
 from ..tasks import kernelbench
 from ..tasks.starts import start
@@ -156,6 +158,8 @@ def search(case, variant, seed, protocol, provider, output, drop_role=None, drop
     request = {'case':case,'interface':'native','source':str(base_source),'protocol':protocol,'library':True,'profile':True}
     if 'shared_ncu_metrics' in protocol:
         request['shared_ncu_metrics'] = protocol['shared_ncu_metrics']
+    if 'shared_kernel_timings' in protocol:
+        request['shared_kernel_timings'] = protocol['shared_kernel_timings']
     history = []
     last_proposal = None
     profile_count = 1
@@ -239,6 +243,17 @@ def search(case, variant, seed, protocol, provider, output, drop_role=None, drop
                 context['previous_proposal'] = last_proposal
             if protocol.get('profile_scope_note'):
                 context['profile_scope_note'] = protocol['profile_scope_note']
+            if protocol.get('precision_policy'):
+                context['precision_policy']="Every tl.dot must explicitly specify input_precision='ieee'. No allow_tf32 override or scaled dot. Preserve all other output accuracy requirements."
+            if protocol.get('diagnostic_feedback')=='compiler-facts-v1':
+                context['compiler_guidance'] = (
+                    'Read the exact compiler caret/expression before diagnosing. A reviewer claim is not a compiler fact. '
+                    'For a 2D tile acc, tl.sum(acc, axis=1) reduces each row; use tl.where(mask, acc, 0.0) before reducing. '
+                    'Store the vector directly: tl.store(out + rows, row_sums, rows < M). '
+                    'Do not replace vector reductions with acc[i,j] or rows[i] scalar indexing. '
+                    'tl.sum has no mask argument; tl.zeros needs a tuple shape such as (BLOCK,). '
+                    'tl.grouped_reduce and tl.shared_memory are not supported APIs. '
+                    'Last-kernel counters cannot identify a whole-operation bottleneck; consult kernel timing coverage.')
             try:
                 if idea_mode:
                     ideas.plan(call,context,independent=variant=='multi-independent',
@@ -259,6 +274,11 @@ def search(case, variant, seed, protocol, provider, output, drop_role=None, drop
                 candidate['source'] = str(candidate_source)
                 candidate['id'], candidate['parent_id'] = attempt, incumbent['id']
                 result = screen_candidate(text,source_text,incumbent_source=context['incumbent']['source'])
+                if result is None:
+                    try:
+                        check_precision(text,protocol.get('precision_policy'))
+                    except StaticRejection as exc:
+                        result=dict(status='static_rejected',error=str(exc),kind='precision_policy')
                 if result is None:
                     result = run_worker({'case':case,'interface':'native','source':candidate['source'],
                                          'incumbent_source':incumbent['source'],'protocol':protocol}, output, f'candidate_{attempt:03d}')

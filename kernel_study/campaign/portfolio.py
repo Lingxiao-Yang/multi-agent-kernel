@@ -232,6 +232,9 @@ def search_protocol(spec, plan, metrics):
         if spec['ncu_capture']!='cuda-profiler-api-v1':
             raise ValueError('unregistered NCU capture mode')
         protocol['ncu_capture']=spec['ncu_capture']
+    for key in ('precision_policy','diagnostic_feedback'):
+        if spec.get(key):
+            protocol[key]=spec[key]
     return protocol
 
 
