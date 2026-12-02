@@ -94,7 +94,8 @@ def audit(root):
                 rows=rows)
     write_json(root/'audit-summary.json',output)
     manifest={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
-              for p in sorted(root.rglob('*')) if p.is_file() and p.name!='artifact-sha256.json'}
+              for p in sorted(root.rglob('*')) if p.is_file() and p.name!='artifact-sha256.json'
+              and '__pycache__' not in p.parts and p.suffix!='.pyc'}
     write_json(root/'artifact-sha256.json',manifest)
     print(json.dumps(output,indent=2))
 
