@@ -1,5 +1,7 @@
 # Results: Budget-Matched Multi-Agent Kernel Optimization
 
+Final report: [synthesis](reports/FINAL_REPORT_SYNTHESIS.md), [complete evidence index](reports/FINAL_REPORT_INDEX.md), and [latest follow-up analysis](reports/BROAD_FOLLOWUPS_REPORT.md). Code lives on `main`; this branch preserves result artifacts.
+
 This branch contains **experiment outputs only**. The implementation,
 configurations and tests are on [`main`](../../tree/main).
 
