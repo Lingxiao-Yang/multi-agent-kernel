@@ -1,0 +1,570 @@
+{
+  "incumbent": {
+    "rationale": "This implements the moderate retile advised by the review and evidence: set BLOCK_M=64 and BLOCK_K=256, while keeping all other logic (reduction, masking, precision, output coverage) unchanged from the proven incumbent. The grid now launches 32 programs (triton.cdiv(2048, 64)), each handling 64 output rows. This increases program count (occupancy) compared to the incumbent's 16, but is much less aggressive than the failed large-tile variant, minimizing register pressure and likely maintaining good cache/memory utilization. The reduction is still performed along K in 256-column tiles; all accumulation is in float32, and outputs are stored as bfloat16. Masking and strides are correct for boundary safety and generality. This approach is safe, simple, and directly tests the moderate retile hypothesis, with no risk of the previous catastrophic performance regressions seen with much larger tiles.",
+    "source": "/scratch/11957/sheep_in_clouds/broad-followups-20261202/matvec-1/case-l1-4-seed-501/multi-portfolio/chain-0/candidate_004.py",
+    "id": 4,
+    "parent_id": 0,
+    "result": {
+      "status": "ok",
+      "environment": {
+        "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+        "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+        "torch": "2.12.1+cu126",
+        "triton": "3.7.1",
+        "cuda": "12.6",
+        "gpu": "NVIDIA A100-PCIE-40GB",
+        "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+        "node": "v330-001.ls6.tacc.utexas.edu",
+        "memory_bytes": 42406903808,
+        "capability": [
+          8,
+          0
+        ],
+        "sm_count": 108
+      },
+      "validation": [
+        {
+          "seed": 101,
+          "edge": "random",
+          "elements": 2048,
+          "max_abs_error": 1024.0,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        }
+      ],
+      "validation_seconds": 1.3141519399359822,
+      "first_validation_seconds": 0.7368746595457196,
+      "candidate": {
+        "median_ms": 6.732800006866455,
+        "p25_ms": 6.732800006866455,
+        "p75_ms": 6.732800006866455,
+        "min_ms": 6.7297282218933105,
+        "samples_ms": [
+          6.7348480224609375,
+          6.732800006866455,
+          6.733823776245117,
+          6.732800006866455,
+          6.731776237487793,
+          6.732800006866455,
+          6.732800006866455,
+          6.7297282218933105,
+          6.732800006866455
+        ],
+        "warmup_gpu_ms": 2620.206081390381,
+        "warmup_pairs": 147,
+        "warmup_median_ms": 6.73689603805542,
+        "slow_sample_threshold_ms": 7.073740839958191,
+        "slow_sample_indices": []
+      },
+      "incumbent": {
+        "median_ms": 10.686464309692383,
+        "p25_ms": 10.674176216125488,
+        "p75_ms": 10.698752403259277,
+        "min_ms": 10.609663963317871,
+        "samples_ms": [
+          10.609663963317871,
+          10.751999855041504,
+          10.698752403259277,
+          10.674176216125488,
+          10.638336181640625,
+          10.698752403259277,
+          10.686464309692383,
+          10.926079750061035,
+          10.677248001098633
+        ],
+        "warmup_gpu_ms": 2620.206081390381,
+        "warmup_pairs": 147,
+        "warmup_median_ms": 10.909695625305176,
+        "slow_sample_threshold_ms": 11.455180406570435,
+        "slow_sample_indices": []
+      },
+      "paired_speedup": 1.5872243789795892,
+      "confirmed": true,
+      "confirmation": {
+        "candidate": {
+          "median_ms": 6.73689603805542,
+          "p25_ms": 6.7358717918396,
+          "p75_ms": 6.744063854217529,
+          "min_ms": 6.72870397567749,
+          "samples_ms": [
+            6.737919807434082,
+            6.731776237487793,
+            6.793216228485107,
+            6.73689603805542,
+            6.72870397567749,
+            6.73689603805542,
+            6.7358717918396,
+            6.747136116027832,
+            6.744063854217529
+          ],
+          "warmup_gpu_ms": 2626.6388425827026,
+          "warmup_pairs": 150,
+          "warmup_median_ms": 6.740992069244385,
+          "slow_sample_threshold_ms": 7.078041672706604,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 10.772480010986328,
+          "p25_ms": 10.742783546447754,
+          "p75_ms": 10.801152229309082,
+          "min_ms": 10.628095626831055,
+          "samples_ms": [
+            10.772480010986328,
+            11.03872013092041,
+            10.742783546447754,
+            10.699775695800781,
+            10.628095626831055,
+            10.845184326171875,
+            10.801152229309082,
+            10.793984413146973,
+            10.770432472229004
+          ],
+          "warmup_gpu_ms": 2626.6388425827026,
+          "warmup_pairs": 150,
+          "warmup_median_ms": 10.797056198120117,
+          "slow_sample_threshold_ms": 11.336909008026124,
+          "slow_sample_indices": []
+        }
+      },
+      "worker_seconds": 7.008287654258311,
+      "process_seconds": 9.363049225881696,
+      "profile": {
+        "mode": "compiler-resources-and-ncu",
+        "kernels": [
+          {
+            "registers_per_thread": 128,
+            "spills": 0,
+            "shared_bytes": 512,
+            "num_warps": 4
+          }
+        ],
+        "kernel_timings": {
+          "kernels": [
+            {
+              "launch_index": 0,
+              "kernel": "_matvec_kernel",
+              "median_ms": 6.713344097137451,
+              "samples_ms": [
+                6.712319850921631,
+                6.730751991271973,
+                6.713344097137451
+              ],
+              "fraction_of_instrumented_launch_time": 1.0
+            }
+          ],
+          "sum_median_ms": 6.713344097137451,
+          "repeats": 3,
+          "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+        },
+        "ncu": {
+          "metrics": {
+            "_matvec_kernel": {
+              "sm__cycles_active.avg": 2554164.9,
+              "sm__warps_active.avg.pct_of_peak_sustained_active": 6.24,
+              "launch__occupancy_limit_blocks": 32,
+              "launch__occupancy_limit_registers": 4,
+              "launch__occupancy_limit_shared_mem": 10,
+              "launch__registers_per_thread": 128,
+              "sm__inst_executed.sum": 328741056,
+              "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+              "dram__bytes_read.sum": 4297560704,
+              "dram__bytes_write.sum": 2467200,
+              "dram__throughput.avg.pct_of_peak_sustained_elapsed": 24.26,
+              "dram__bytes.sum.per_second": 377219784014.13,
+              "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 24.26,
+              "launch__shared_mem_per_block_allocated": 1536,
+              "l1tex__t_sector_hit_rate.pct": 0.0,
+              "l1tex__throughput.avg.pct_of_peak_sustained_active": 28.94,
+              "lts__t_sector_hit_rate.pct": 25.47,
+              "lts__throughput.avg.pct_of_peak_sustained_active": 29.7,
+              "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+              "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+              "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 3.75,
+              "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 24.94,
+              "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 10.96,
+              "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.14,
+              "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+              "sm__throughput.avg.pct_of_peak_sustained_elapsed": 8.72,
+              "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 24.26
+            }
+          },
+          "roofline": {
+            "compute_sol_pct": 8.72,
+            "memory_sol_pct": 24.26,
+            "efficiency_pct": 24.26,
+            "at_roofline": false,
+            "headroom_pct": 75.74,
+            "bottleneck": "underutilized",
+            "uses_tensor_cores": false,
+            "warnings": []
+          },
+          "kernel_selection": "last"
+        }
+      }
+    }
+  },
+  "history": [
+    {
+      "attempt": 1,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "322ab7b8f33e88d7330e449b230d38687932457e5f5c1f4f7b21ad28a4336744",
+      "rationale": "Implements the selected plan: assigns one output row per program (BLOCK_M=1), maximizing parallelism and ensuring each program writes one contiguous output element. The grid is (M,) = 2048 programs, so every row is independently computed. Each program loops over K in BLOCK_K=2048 tiles: this value balances register usage (each thread needs only a single float32 accumulator, and each iteration loads a [BLOCK_K] slice from A and B). Loads and stores use correct masking in K and M. Output stride and input strides are handled from tensor metadata, supporting non-contiguous inputs. All accumulation is in float32 for accuracy; output is cast to bf16 at store. No partial buffers or host-side reductions are used. This differs from the incumbent (BLOCK_M=128, BLOCK_K=256, grid=(16,)) by maximizing the number of programs and contiguous output writes, per the direction and evidence. Output coverage, masking, and shape rules are preserved.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "compile_error",
+        "error_type": "CompilationError",
+        "error": "at 34:4:\n        offs_k = k0 + tl.arange(0, BLOCK_K)\n        k_mask = offs_k < K\n        # Compute pointers for this row and chunk of K\n        a_ptrs = a_ptr + offs_m * stride_am + offs_k * stride_ak\n        b_ptrs = b_ptr + offs_k * stride_bk\n        # Load A[m, offs_k] and B[offs_k, 0] as [BLOCK_K], mask OOB\n        a = tl.load(a_ptrs, mask=k_mask, other=0).to(tl.float32)\n        b = tl.load(b_ptrs, mask=k_mask, other=0).to(tl.float32)\n        acc += tl.sum(a * b, axis=0)\n    # Store result for row m\n    c_ptrs = c_ptr + offs_m * stride_cm + 0 * stride_cn\n    tl.store(c_ptrs, acc.to(tl.bfloat16), mask=m_mask)\n    ^\nValue argument cannot be block type if pointer argument is not a block",
+        "worker_seconds": 2.368681496940553,
+        "compiler_facts": {
+          "origin": "harness_exception",
+          "error_type": "CompilationError",
+          "diagnostic": "at 34:4:\n        offs_k = k0 + tl.arange(0, BLOCK_K)\n        k_mask = offs_k < K\n        # Compute pointers for this row and chunk of K\n        a_ptrs = a_ptr + offs_m * stride_am + offs_k * stride_ak\n        b_ptrs = b_ptr + offs_k * stride_bk\n        # Load A[m, offs_k] and B[offs_k, 0] as [BLOCK_K], mask OOB\n        a = tl.load(a_ptrs, mask=k_mask, other=0).to(tl.float32)\n        b = tl.load(b_ptrs, mask=k_mask, other=0).to(tl.float32)\n        acc += tl.sum(a * b, axis=0)\n    # Store result for row m\n    c_ptrs = c_ptr + offs_m * stride_cm + 0 * stride_cn\n    tl.store(c_ptrs, acc.to(tl.bfloat16), mask=m_mask)\n    ^\nValue argument cannot be block type if pointer argument is not a block",
+          "interpretation": "The caret/source excerpt and exception are observations. Review text is a model hypothesis; do not treat it as a verified API restriction."
+        },
+        "process_seconds": 3.3065487407147884
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 1000000,
+        "attempts": 1,
+        "calls": 4,
+        "input_tokens": 24750,
+        "output_tokens": 2231,
+        "tokens": 26981
+      },
+      "review": {
+        "diagnosis": "The proposed candidate failed at compile time due to an API misuse in tl.store: the value argument (acc.to(tl.bfloat16)) was a block type (shape (1,)), but the pointer argument (c_ptrs) was a scalar address for a single element. In Triton, tl.store requires the value argument to be a scalar if the pointer is scalar, or a block if the pointer is a block. Since BLOCK_M=1, offs_m is a scalar, making c_ptrs a scalar address. Therefore, acc should be a scalar (float32), not a 1-element block, and must be indexed as acc[0] (or just float) before casting and storing.",
+        "outcome": "The proposal did not run and was not measured for performance or correctness due to this compilation error. No conclusions about the approach's effectiveness can be drawn until the kernel is made valid by correcting this tl.store usage.",
+        "next_step": "Repair the kernel so that acc is a scalar (float32, not a (1,) block), and use tl.store(c_ptrs, acc.to(tl.bfloat16), mask=m_mask) where acc is a scalar. Specifically, initialize acc = 0.0 (float32), accumulate scalar dot products in the loop, and store the scalar result. Double-check all reductions, pointer shapes, and masking to ensure valid Triton API usage with BLOCK_M=1."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 1000000,
+        "attempts": 1,
+        "calls": 5,
+        "input_tokens": 34001,
+        "output_tokens": 2532,
+        "tokens": 36533
+      }
+    },
+    {
+      "attempt": 2,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "9157e35e7f9db7618eb40881bbff963fa0c3bc1f93a8dfbbd07cbc5526000e7a",
+      "rationale": "This repairs the previous proposal by ensuring the accumulator is a float32 scalar (acc = 0.0), not a (1,) block, so tl.store receives a scalar value for a scalar pointer. In each loop over K, BLOCK_K elements are loaded, multiplied elementwise, summed to a scalar, and accumulated. After the reduction, the scalar value is converted to bfloat16 and written to output. Grid is (M,), launching one program per output row. This maximizes row-parallelism and contiguous output writes, as advised. All pointer arithmetic, masks, and type conversions are double-checked to match Triton API rules and avoid the previous compilation error.",
+      "accepted": false,
+      "previous_failure_attempt": 1,
+      "result": {
+        "status": "compile_error",
+        "error_type": "CompilationError",
+        "error": "at 34:21:\n        offs_k = k0 + tl.arange(0, BLOCK_K)\n        k_mask = offs_k < K\n        # Compute pointers for this row and chunk of K\n        a_ptrs = a_ptr + offs_m * stride_am + offs_k * stride_ak\n        b_ptrs = b_ptr + offs_k * stride_bk\n        # Load A[m, offs_k] and B[offs_k, 0] as [BLOCK_K], mask OOB\n        a = tl.load(a_ptrs, mask=k_mask, other=0).to(tl.float32)\n        b = tl.load(b_ptrs, mask=k_mask, other=0).to(tl.float32)\n        acc += tl.sum(a * b)\n    # Store result for row m (scalar)\n    c_ptrs = c_ptr + offs_m * stride_cm + 0 * stride_cn\n    tl.store(c_ptrs, tl.float32_to_bf16(acc), mask=m_mask)\n                     ^\nAttributeError(\"module 'triton.language' has no attribute 'float32_to_bf16'\")",
+        "worker_seconds": 2.4000988975167274,
+        "compiler_facts": {
+          "origin": "harness_exception",
+          "error_type": "CompilationError",
+          "diagnostic": "at 34:21:\n        offs_k = k0 + tl.arange(0, BLOCK_K)\n        k_mask = offs_k < K\n        # Compute pointers for this row and chunk of K\n        a_ptrs = a_ptr + offs_m * stride_am + offs_k * stride_ak\n        b_ptrs = b_ptr + offs_k * stride_bk\n        # Load A[m, offs_k] and B[offs_k, 0] as [BLOCK_K], mask OOB\n        a = tl.load(a_ptrs, mask=k_mask, other=0).to(tl.float32)\n        b = tl.load(b_ptrs, mask=k_mask, other=0).to(tl.float32)\n        acc += tl.sum(a * b)\n    # Store result for row m (scalar)\n    c_ptrs = c_ptr + offs_m * stride_cm + 0 * stride_cn\n    tl.store(c_ptrs, tl.float32_to_bf16(acc), mask=m_mask)\n                     ^\nAttributeError(\"module 'triton.language' has no attribute 'float32_to_bf16'\")",
+          "interpretation": "The caret/source excerpt and exception are observations. Review text is a model hypothesis; do not treat it as a verified API restriction."
+        },
+        "process_seconds": 3.3740232391282916
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 1000000,
+        "attempts": 2,
+        "calls": 9,
+        "input_tokens": 69283,
+        "output_tokens": 4736,
+        "tokens": 74019
+      },
+      "review": {
+        "diagnosis": "The latest proposal failed at compile time due to use of a nonexistent API: tl.float32_to_bf16. The error message is: AttributeError(\"module 'triton.language' has no attribute 'float32_to_bf16'\"). In Triton 3.7.1, conversion from float32 to bfloat16 should be performed using .to(tl.bfloat16) on a scalar or block, not with a nonexistent function. The rest of the kernel structure is correct: accumulator is a float32 scalar, the reduction and pointer arithmetic are correct, and the grid covers all output elements. The only blocking issue is the cast to bfloat16.",
+        "outcome": "The kernel did not compile or run, so no performance or correctness result was obtained. The approach is otherwise sound, but the casting API must be corrected to '.to(tl.bfloat16)'.",
+        "next_step": "Replace tl.float32_to_bf16(acc) with acc.to(tl.bfloat16) in the tl.store call. Ensure acc is a float32 scalar and passed directly to tl.store as a scalar value. This will resolve the compilation error and allow the kernel to run for further evaluation."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 1000000,
+        "attempts": 2,
+        "calls": 10,
+        "input_tokens": 81085,
+        "output_tokens": 4991,
+        "tokens": 86076
+      }
+    },
+    {
+      "attempt": 3,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "73b6b26e71abe488f2bc44ead9e20ba361f7d9c8d7a5e9dd92f0d4320ca7f074",
+      "rationale": "This implements the advised direction: increase tile sizes to improve memory bandwidth and L2 reuse. We set BLOCK_M=256 and BLOCK_K=1024, so each kernel program computes a block of 256 output rows, and reduces over K in 1024-column tiles. This increases the number of concurrent memory accesses, improves B vector reuse across A rows, and allows for more efficient use of global memory bandwidth and cache. All reduction and masking logic is retained from the incumbent, but the tile sizes and thus the grid shape are changed. Output is cast to bfloat16 with .to(tl.bfloat16) before storing. This kernel should increase concurrent memory requests and L2 utilization as hypothesized, without introducing partial buffers or multi-stage reductions. All output rows are covered, and all strides and masking are correct. If register pressure or occupancy issues arise, smaller tile sizes can be tested, but this is the recommended first step.",
+      "accepted": false,
+      "previous_failure_attempt": 2,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 16.544734337367117,
+        "first_validation_seconds": 16.028191591612995,
+        "candidate": {
+          "median_ms": 487.5632629394531,
+          "p25_ms": 487.4710998535156,
+          "p75_ms": 487.79571533203125,
+          "min_ms": 487.3799743652344,
+          "warmup_gpu_ms": 2990.8500576019287,
+          "warmup_pairs": 6,
+          "warmup_median_ms": 487.66259765625,
+          "slow_sample_threshold_ms": 512.0457275390626,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 10.664959907531738,
+          "p25_ms": 10.645503997802734,
+          "p75_ms": 10.726400375366211,
+          "min_ms": 10.583040237426758,
+          "warmup_gpu_ms": 2990.8500576019287,
+          "warmup_pairs": 6,
+          "warmup_median_ms": 10.787839889526367,
+          "slow_sample_threshold_ms": 11.327231884002686,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 0.021874002243799366,
+        "confirmed": false,
+        "worker_seconds": 24.575949207879603,
+        "process_seconds": 26.952861361205578
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 1000000,
+        "attempts": 3,
+        "calls": 14,
+        "input_tokens": 121178,
+        "output_tokens": 7513,
+        "tokens": 128691
+      },
+      "review": {
+        "diagnosis": "The attempted optimization, which increased tile sizes to BLOCK_M=256 and BLOCK_K=1024, resulted in a dramatic performance regression: median latency increased from ~10.7 ms (incumbent) to ~487.6 ms. This is over 45x slower than the incumbent. The proposed hypothesis was that larger tiles would improve memory bandwidth utilization and L2 reuse, but the measured result disproves this: the larger tiles have led to a severe slowdown, likely due to excessive register pressure, reduced occupancy, or inefficient memory access patterns for this problem size. The reduction in grid size (fewer programs for the same M) may also be limiting parallelism and SM utilization, especially given the relatively small M=2048. The incumbent, with BLOCK_M=128 and BLOCK_K=256, achieves much better launch configuration and resource utilization for this shape.",
+        "outcome": "The hypothesis that increasing tile sizes (BLOCK_M=256, BLOCK_K=1024) would improve performance is falsified for this case. The measured result is a drastic slowdown rather than a speedup. The approach does not improve, and severely worsens, bandwidth utilization and overall performance.",
+        "next_step": "Abandon further increases in tile size for this shape. Either revert to the incumbent (BLOCK_M=128, BLOCK_K=256), or attempt smaller tile sizes (e.g., BLOCK_M=64, BLOCK_K=256) to see if further parallelism or improved occupancy is possible without increasing register pressure. Alternatively, revisit the other direction (row-parallel split reduction, BLOCK_M=1) with the correct bfloat16 cast (acc.to(tl.bfloat16)), as previously planned, to see if maximizing grid size recovers or improves performance. Do not retry large tile/block sizes for this (M,K) shape."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 1000000,
+        "attempts": 3,
+        "calls": 15,
+        "input_tokens": 134448,
+        "output_tokens": 7892,
+        "tokens": 142340
+      }
+    },
+    {
+      "attempt": 4,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "c7c6493b00cd1276204c307358da16844082f80bcdae8a404d19410cb855d3b3",
+      "rationale": "This implements the moderate retile advised by the review and evidence: set BLOCK_M=64 and BLOCK_K=256, while keeping all other logic (reduction, masking, precision, output coverage) unchanged from the proven incumbent. The grid now launches 32 programs (triton.cdiv(2048, 64)), each handling 64 output rows. This increases program count (occupancy) compared to the incumbent's 16, but is much less aggressive than the failed large-tile variant, minimizing register pressure and likely maintaining good cache/memory utilization. The reduction is still performed along K in 256-column tiles; all accumulation is in float32, and outputs are stored as bfloat16. Masking and strides are correct for boundary safety and generality. This approach is safe, simple, and directly tests the moderate retile hypothesis, with no risk of the previous catastrophic performance regressions seen with much larger tiles.",
+      "accepted": true,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.3141519399359822,
+        "first_validation_seconds": 0.7368746595457196,
+        "candidate": {
+          "median_ms": 6.732800006866455,
+          "p25_ms": 6.732800006866455,
+          "p75_ms": 6.732800006866455,
+          "min_ms": 6.7297282218933105,
+          "warmup_gpu_ms": 2620.206081390381,
+          "warmup_pairs": 147,
+          "warmup_median_ms": 6.73689603805542,
+          "slow_sample_threshold_ms": 7.073740839958191,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 10.686464309692383,
+          "p25_ms": 10.674176216125488,
+          "p75_ms": 10.698752403259277,
+          "min_ms": 10.609663963317871,
+          "warmup_gpu_ms": 2620.206081390381,
+          "warmup_pairs": 147,
+          "warmup_median_ms": 10.909695625305176,
+          "slow_sample_threshold_ms": 11.455180406570435,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 1.5872243789795892,
+        "confirmed": true,
+        "confirmation": {
+          "candidate": {
+            "median_ms": 6.73689603805542,
+            "p25_ms": 6.7358717918396,
+            "p75_ms": 6.744063854217529,
+            "min_ms": 6.72870397567749,
+            "warmup_gpu_ms": 2626.6388425827026,
+            "warmup_pairs": 150,
+            "warmup_median_ms": 6.740992069244385,
+            "slow_sample_threshold_ms": 7.078041672706604,
+            "slow_sample_indices": []
+          },
+          "incumbent": {
+            "median_ms": 10.772480010986328,
+            "p25_ms": 10.742783546447754,
+            "p75_ms": 10.801152229309082,
+            "min_ms": 10.628095626831055,
+            "warmup_gpu_ms": 2626.6388425827026,
+            "warmup_pairs": 150,
+            "warmup_median_ms": 10.797056198120117,
+            "slow_sample_threshold_ms": 11.336909008026124,
+            "slow_sample_indices": []
+          }
+        },
+        "worker_seconds": 7.008287654258311,
+        "process_seconds": 9.363049225881696,
+        "profile": {
+          "mode": "compiler-resources-and-ncu",
+          "kernels": [
+            {
+              "registers_per_thread": 128,
+              "spills": 0,
+              "shared_bytes": 512,
+              "num_warps": 4
+            }
+          ],
+          "kernel_timings": {
+            "kernels": [
+              {
+                "launch_index": 0,
+                "kernel": "_matvec_kernel",
+                "median_ms": 6.713344097137451,
+                "fraction_of_instrumented_launch_time": 1.0
+              }
+            ],
+            "sum_median_ms": 6.713344097137451,
+            "repeats": 3,
+            "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+          },
+          "ncu": {
+            "metrics": {
+              "_matvec_kernel": {
+                "sm__cycles_active.avg": 2554164.9,
+                "sm__warps_active.avg.pct_of_peak_sustained_active": 6.24,
+                "launch__occupancy_limit_blocks": 32,
+                "launch__occupancy_limit_registers": 4,
+                "launch__occupancy_limit_shared_mem": 10,
+                "launch__registers_per_thread": 128,
+                "sm__inst_executed.sum": 328741056,
+                "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+                "dram__bytes_read.sum": 4297560704,
+                "dram__bytes_write.sum": 2467200,
+                "dram__throughput.avg.pct_of_peak_sustained_elapsed": 24.26,
+                "dram__bytes.sum.per_second": 377219784014.13,
+                "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 24.26,
+                "launch__shared_mem_per_block_allocated": 1536,
+                "l1tex__t_sector_hit_rate.pct": 0.0,
+                "l1tex__throughput.avg.pct_of_peak_sustained_active": 28.94,
+                "lts__t_sector_hit_rate.pct": 25.47,
+                "lts__throughput.avg.pct_of_peak_sustained_active": 29.7,
+                "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+                "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+                "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 3.75,
+                "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 24.94,
+                "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 10.96,
+                "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.14,
+                "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+                "sm__throughput.avg.pct_of_peak_sustained_elapsed": 8.72,
+                "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 24.26
+              }
+            },
+            "roofline": {
+              "compute_sol_pct": 8.72,
+              "memory_sol_pct": 24.26,
+              "efficiency_pct": 24.26,
+              "at_roofline": false,
+              "headroom_pct": 75.74,
+              "bottleneck": "underutilized",
+              "uses_tensor_cores": false,
+              "warnings": []
+            },
+            "kernel_selection": "last"
+          }
+        }
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 1000000,
+        "attempts": 4,
+        "calls": 19,
+        "input_tokens": 179324,
+        "output_tokens": 10400,
+        "tokens": 189724
+      },
+      "review": {
+        "diagnosis": "The moderate retile (BLOCK_M=64, BLOCK_K=256) improved performance substantially over the incumbent. Median kernel latency dropped from ~10.7 ms to ~6.73 ms (a 1.59x speedup), confirmed in a head-to-head comparison. The previous large-tile (BLOCK_M=256, BLOCK_K=1024) attempt was over 45x slower, demonstrating the danger of excessive register pressure and reduced grid size. The moderate retile increases grid size from 16 to 32, reducing register usage per thread from 255 to 128, and improves DRAM throughput (from 228 GB/s to 377 GB/s, or 14.7% to 24.3% of peak). The kernel is still underutilizing the GPU (occupancy and bandwidth well below peak), but this change is a clear, safe improvement: more programs in flight, better memory efficiency, and no accuracy regressions.",
+        "outcome": "SUCCESS. The moderate retile (BLOCK_M=64) is a confirmed win for this workload, outperforming the incumbent and avoiding the catastrophic regressions of too-large tiles. The approach is now a strong new incumbent.",
+        "next_step": "Retain this kernel as the new incumbent. Further improvements would require either more aggressive parallel reductions (e.g., multi-stage), deeper architectural tuning (e.g., increased grid size, pipeline stages, or leveraging tensor cores if compute-bound), or exploring alternate layouts. However, since memory bandwidth is still only 24% of peak, a careful investigation into whether further grid size increases (smaller BLOCK_M) or K-splitting for even greater parallelism could help is warranted. For now, freeze this result and only re-explore if new evidence or requirements arise."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 1000000,
+        "attempts": 4,
+        "calls": 20,
+        "input_tokens": 194786,
+        "output_tokens": 10772,
+        "tokens": 205558
+      }
+    }
+  ],
+  "budget": {
+    "candidate_cap": 4,
+    "call_cap": 20,
+    "token_safety_cap": 1000000,
+    "attempts": 4,
+    "calls": 20,
+    "input_tokens": 194786,
+    "output_tokens": 10772,
+    "tokens": 205558
+  }
+}

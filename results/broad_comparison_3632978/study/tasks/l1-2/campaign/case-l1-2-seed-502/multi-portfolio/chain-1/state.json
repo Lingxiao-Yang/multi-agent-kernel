@@ -1,0 +1,561 @@
+{
+  "incumbent": {
+    "source": "/scratch/11957/sheep_in_clouds/broad-comparison-20261202/study/tasks/l1-2/campaign/case-l1-2-seed-502/multi-portfolio/chain-1/candidate_001.py",
+    "rationale": "This variant implements the 'row stripe' tiling: each program computes BM rows and BN*STRIPE columns, processing a wider output tile to increase L2/L1 reuse of B. The launch grid is reduced in N by a factor of STRIPE (here, STRIPE=4), so each program sweeps more columns per output row with a single contiguous B tile. All tile boundaries are correctly masked. Tile sizes (BM=64, BN=32, BK=32) and STRIPE=4 have been selected to balance data reuse with per-block resource usage (registers and shared memory are still reasonable for A100 and not expected to reduce occupancy below optimal). The logic is otherwise unchanged: IEEE FP32 arithmetic, correct masking, and output coverage. This is a direct implementation of the selected idea and implementation plan and is measurably different from the incumbent, which only covers BN columns per program. The wrapper computes the launch grid from tensor shapes and tile sizes.",
+    "id": 1,
+    "parent_id": 0,
+    "result": {
+      "status": "ok",
+      "environment": {
+        "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+        "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+        "torch": "2.12.1+cu126",
+        "triton": "3.7.1",
+        "cuda": "12.6",
+        "gpu": "NVIDIA A100-PCIE-40GB",
+        "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+        "node": "v330-001.ls6.tacc.utexas.edu",
+        "memory_bytes": 42406903808,
+        "capability": [
+          8,
+          0
+        ],
+        "sm_count": 108
+      },
+      "validation": [
+        {
+          "seed": 101,
+          "edge": "random",
+          "elements": 8388608,
+          "max_abs_error": 0.013427734375,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        }
+      ],
+      "validation_seconds": 1.738234051503241,
+      "first_validation_seconds": 1.2554011764004827,
+      "candidate": {
+        "median_ms": 9.082880020141602,
+        "p25_ms": 9.070591926574707,
+        "p75_ms": 9.184255599975586,
+        "min_ms": 8.994815826416016,
+        "samples_ms": [
+          9.198592185974121,
+          9.194496154785156,
+          9.184255599975586,
+          9.082880020141602,
+          9.073663711547852,
+          9.065471649169922,
+          8.994815826416016,
+          9.184255599975586,
+          9.070591926574707
+        ],
+        "warmup_gpu_ms": 2622.0073013305664,
+        "warmup_pairs": 128,
+        "warmup_median_ms": 9.120767593383789,
+        "slow_sample_threshold_ms": 9.576805973052979,
+        "slow_sample_indices": []
+      },
+      "incumbent": {
+        "median_ms": 10.619903564453125,
+        "p25_ms": 10.534912109375,
+        "p75_ms": 10.727423667907715,
+        "min_ms": 10.481663703918457,
+        "samples_ms": [
+          10.813440322875977,
+          10.819583892822266,
+          10.727423667907715,
+          10.668031692504883,
+          10.604543685913086,
+          10.619903564453125,
+          10.481663703918457,
+          10.534912109375,
+          10.493951797485352
+        ],
+        "warmup_gpu_ms": 2622.0073013305664,
+        "warmup_pairs": 128,
+        "warmup_median_ms": 10.698752403259277,
+        "slow_sample_threshold_ms": 11.233690023422241,
+        "slow_sample_indices": []
+      },
+      "paired_speedup": 1.1692220464107332,
+      "confirmed": true,
+      "confirmation": {
+        "candidate": {
+          "median_ms": 9.143296241760254,
+          "p25_ms": 9.109503746032715,
+          "p75_ms": 9.219072341918945,
+          "min_ms": 9.026559829711914,
+          "samples_ms": [
+            9.308159828186035,
+            9.300992012023926,
+            9.219072341918945,
+            9.201663970947266,
+            9.116671562194824,
+            9.143296241760254,
+            9.033727645874023,
+            9.109503746032715,
+            9.026559829711914
+          ],
+          "warmup_gpu_ms": 2611.228672027588,
+          "warmup_pairs": 131,
+          "warmup_median_ms": 9.30508804321289,
+          "slow_sample_threshold_ms": 9.770342445373535,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 10.687487602233887,
+          "p25_ms": 10.561535835266113,
+          "p75_ms": 10.810367584228516,
+          "min_ms": 10.484736442565918,
+          "samples_ms": [
+            10.93120002746582,
+            10.933247566223145,
+            10.791935920715332,
+            10.810367584228516,
+            10.687487602233887,
+            10.686464309692383,
+            10.484736442565918,
+            10.561535835266113,
+            10.492927551269531
+          ],
+          "warmup_gpu_ms": 2611.228672027588,
+          "warmup_pairs": 131,
+          "warmup_median_ms": 10.935296058654785,
+          "slow_sample_threshold_ms": 11.482060861587525,
+          "slow_sample_indices": []
+        }
+      },
+      "worker_seconds": 7.460341197438538,
+      "process_seconds": 9.774479728192091,
+      "profile": {
+        "mode": "compiler-resources-and-ncu",
+        "kernels": [
+          {
+            "registers_per_thread": 150,
+            "spills": 0,
+            "shared_bytes": 24576,
+            "num_warps": 4
+          }
+        ],
+        "kernel_timings": {
+          "kernels": [
+            {
+              "launch_index": 0,
+              "kernel": "matmul_striped",
+              "median_ms": 8.195072174072266,
+              "samples_ms": [
+                8.195072174072266,
+                8.209407806396484,
+                8.1909761428833
+              ],
+              "fraction_of_instrumented_launch_time": 1.0
+            }
+          ],
+          "sum_median_ms": 8.195072174072266,
+          "repeats": 3,
+          "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+        },
+        "ncu": {
+          "metrics": {
+            "matmul_striped": {
+              "sm__cycles_active.avg": 10747607.69,
+              "sm__warps_active.avg.pct_of_peak_sustained_active": 16.91,
+              "launch__occupancy_limit_blocks": 32,
+              "launch__occupancy_limit_registers": 3,
+              "launch__occupancy_limit_shared_mem": 4,
+              "launch__registers_per_thread": 150,
+              "sm__inst_executed.sum": 2380009472,
+              "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0,
+              "dram__bytes_read.sum": 792635264,
+              "dram__bytes_write.sum": 34324736,
+              "dram__throughput.avg.pct_of_peak_sustained_elapsed": 3.58,
+              "dram__bytes.sum.per_second": 55654142106.77,
+              "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 3.58,
+              "launch__shared_mem_per_block_allocated": 25600,
+              "l1tex__t_sector_hit_rate.pct": 0.05,
+              "l1tex__throughput.avg.pct_of_peak_sustained_active": 43.61,
+              "lts__t_sector_hit_rate.pct": 80.97,
+              "lts__throughput.avg.pct_of_peak_sustained_active": 13.07,
+              "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0,
+              "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+              "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 1.29,
+              "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 7.23,
+              "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 2.28,
+              "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.03,
+              "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+              "sm__throughput.avg.pct_of_peak_sustained_elapsed": 87.25,
+              "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 41.13
+            }
+          },
+          "roofline": {
+            "compute_sol_pct": 87.25,
+            "memory_sol_pct": 41.13,
+            "efficiency_pct": 87.25,
+            "at_roofline": false,
+            "headroom_pct": 12.75,
+            "bottleneck": "compute",
+            "uses_tensor_cores": false,
+            "warnings": []
+          },
+          "kernel_selection": "last"
+        }
+      }
+    }
+  },
+  "history": [
+    {
+      "attempt": 1,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "78da0bdda7a6d73b4168b4ffc4ea028b40ee5dc1c0ca6eb6da8e8273f29cc1a7",
+      "rationale": "This variant implements the 'row stripe' tiling: each program computes BM rows and BN*STRIPE columns, processing a wider output tile to increase L2/L1 reuse of B. The launch grid is reduced in N by a factor of STRIPE (here, STRIPE=4), so each program sweeps more columns per output row with a single contiguous B tile. All tile boundaries are correctly masked. Tile sizes (BM=64, BN=32, BK=32) and STRIPE=4 have been selected to balance data reuse with per-block resource usage (registers and shared memory are still reasonable for A100 and not expected to reduce occupancy below optimal). The logic is otherwise unchanged: IEEE FP32 arithmetic, correct masking, and output coverage. This is a direct implementation of the selected idea and implementation plan and is measurably different from the incumbent, which only covers BN columns per program. The wrapper computes the launch grid from tensor shapes and tile sizes.",
+      "accepted": true,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.738234051503241,
+        "first_validation_seconds": 1.2554011764004827,
+        "candidate": {
+          "median_ms": 9.082880020141602,
+          "p25_ms": 9.070591926574707,
+          "p75_ms": 9.184255599975586,
+          "min_ms": 8.994815826416016,
+          "warmup_gpu_ms": 2622.0073013305664,
+          "warmup_pairs": 128,
+          "warmup_median_ms": 9.120767593383789,
+          "slow_sample_threshold_ms": 9.576805973052979,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 10.619903564453125,
+          "p25_ms": 10.534912109375,
+          "p75_ms": 10.727423667907715,
+          "min_ms": 10.481663703918457,
+          "warmup_gpu_ms": 2622.0073013305664,
+          "warmup_pairs": 128,
+          "warmup_median_ms": 10.698752403259277,
+          "slow_sample_threshold_ms": 11.233690023422241,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 1.1692220464107332,
+        "confirmed": true,
+        "confirmation": {
+          "candidate": {
+            "median_ms": 9.143296241760254,
+            "p25_ms": 9.109503746032715,
+            "p75_ms": 9.219072341918945,
+            "min_ms": 9.026559829711914,
+            "warmup_gpu_ms": 2611.228672027588,
+            "warmup_pairs": 131,
+            "warmup_median_ms": 9.30508804321289,
+            "slow_sample_threshold_ms": 9.770342445373535,
+            "slow_sample_indices": []
+          },
+          "incumbent": {
+            "median_ms": 10.687487602233887,
+            "p25_ms": 10.561535835266113,
+            "p75_ms": 10.810367584228516,
+            "min_ms": 10.484736442565918,
+            "warmup_gpu_ms": 2611.228672027588,
+            "warmup_pairs": 131,
+            "warmup_median_ms": 10.935296058654785,
+            "slow_sample_threshold_ms": 11.482060861587525,
+            "slow_sample_indices": []
+          }
+        },
+        "worker_seconds": 7.460341197438538,
+        "process_seconds": 9.774479728192091,
+        "profile": {
+          "mode": "compiler-resources-and-ncu",
+          "kernels": [
+            {
+              "registers_per_thread": 150,
+              "spills": 0,
+              "shared_bytes": 24576,
+              "num_warps": 4
+            }
+          ],
+          "kernel_timings": {
+            "kernels": [
+              {
+                "launch_index": 0,
+                "kernel": "matmul_striped",
+                "median_ms": 8.195072174072266,
+                "fraction_of_instrumented_launch_time": 1.0
+              }
+            ],
+            "sum_median_ms": 8.195072174072266,
+            "repeats": 3,
+            "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+          },
+          "ncu": {
+            "metrics": {
+              "matmul_striped": {
+                "sm__cycles_active.avg": 10747607.69,
+                "sm__warps_active.avg.pct_of_peak_sustained_active": 16.91,
+                "launch__occupancy_limit_blocks": 32,
+                "launch__occupancy_limit_registers": 3,
+                "launch__occupancy_limit_shared_mem": 4,
+                "launch__registers_per_thread": 150,
+                "sm__inst_executed.sum": 2380009472,
+                "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0,
+                "dram__bytes_read.sum": 792635264,
+                "dram__bytes_write.sum": 34324736,
+                "dram__throughput.avg.pct_of_peak_sustained_elapsed": 3.58,
+                "dram__bytes.sum.per_second": 55654142106.77,
+                "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 3.58,
+                "launch__shared_mem_per_block_allocated": 25600,
+                "l1tex__t_sector_hit_rate.pct": 0.05,
+                "l1tex__throughput.avg.pct_of_peak_sustained_active": 43.61,
+                "lts__t_sector_hit_rate.pct": 80.97,
+                "lts__throughput.avg.pct_of_peak_sustained_active": 13.07,
+                "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0,
+                "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+                "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 1.29,
+                "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 7.23,
+                "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 2.28,
+                "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.03,
+                "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+                "sm__throughput.avg.pct_of_peak_sustained_elapsed": 87.25,
+                "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 41.13
+              }
+            },
+            "roofline": {
+              "compute_sol_pct": 87.25,
+              "memory_sol_pct": 41.13,
+              "efficiency_pct": 87.25,
+              "at_roofline": false,
+              "headroom_pct": 12.75,
+              "bottleneck": "compute",
+              "uses_tensor_cores": false,
+              "warnings": []
+            },
+            "kernel_selection": "last"
+          }
+        }
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 341537,
+        "attempts": 1,
+        "calls": 4,
+        "input_tokens": 18918,
+        "output_tokens": 1706,
+        "tokens": 20624
+      },
+      "review": {
+        "diagnosis": "The proposed 'row stripe' tiling implementation is a clear and confirmed success over the incumbent. By increasing the output tile width per program and reducing the grid's N-dimension (STRIPE=4), the kernel dramatically improves L2 cache reuse of operand B and reduces DRAM bandwidth consumption. This is directly evidenced by NCU metrics: DRAM throughput drops from 294 GB/s (18.9% of peak) in the incumbent to just 55.6 GB/s (3.6% of peak), and the L2 hit rate increases from 64.65% to 80.97%. End-to-end latency confirms the benefit: the new kernel achieves a median time of 9.08 ms (paired speedup of 1.17x over the incumbent's 10.69 ms, confirmed on a fresh run). The kernel remains correct (passes validation) and uses reasonable per-block resources for the A100 hardware. As expected, the kernel transitions from a memory-bound regime (memory roofline solution 94.8%) to a compute-bound regime (now 87.3% compute roofline, only 41.1% memory solution), confirming the initial bottleneck was operand B DRAM traffic.",
+        "outcome": "The new program is strictly superior to the incumbent: it is faster, has higher L2 reuse, and is confirmed correct. The change is therefore retained and promoted as the new incumbent.",
+        "next_step": "With DRAM bandwidth no longer the bottleneck and the kernel now compute-bound, further speedup would require increasing compute throughput (e.g., using tensor cores if allowed, or further tuning for register/shmem use). However, for the current accuracy requirements (IEEE FP32, no TF32), the program is very close to optimal for the target hardware and problem size. No further action is needed unless additional precision or compute optimizations are permitted."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 341537,
+        "attempts": 1,
+        "calls": 5,
+        "input_tokens": 27147,
+        "output_tokens": 2100,
+        "tokens": 29247
+      }
+    },
+    {
+      "attempt": 2,
+      "parent_id": 1,
+      "interface": "native",
+      "source_hash": "a69f6dce8d485a568cb05bf8e2a5995bcef222c0a2879665661388fc2cdd633a",
+      "rationale": "The assigned direction is 'Partition the K reduction and trade extra reduction traffic against occupancy' (split-K). However, measured evidence shows the current kernel is already compute-bound (87% of compute roofline, only 3.6% of DRAM bandwidth used), grid size is much larger than SM count (so all SMs are fully utilized), and resource usage is not limiting occupancy (register and shared memory usage are within optimal bounds, no spills). Implementing split-K would require writing and reading partial results from global memory, increasing DRAM traffic and likely worsening performance. There is no evidence of occupancy or bandwidth bottlenecks that split-K would address. Therefore, the only correct action is to decline implementation, citing these specific obstacles as required by the direction_rule.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "static_rejected",
+        "error": "expected kernel_function and a Triton JIT kernel"
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 341537,
+        "attempts": 2,
+        "calls": 9,
+        "input_tokens": 60138,
+        "output_tokens": 3321,
+        "tokens": 63459
+      },
+      "review": {
+        "diagnosis": "The proposal to implement split-K tiling (partitioning the K reduction across multiple programs) was correctly rejected. All available evidence from the incumbent kernel shows the operation is compute-bound: 87.25% compute roofline utilization, only 3.6% of DRAM bandwidth used, high grid size relative to SM count (1024 programs vs. 108 SMs), and no occupancy bottleneck from registers or shared memory (150 registers/thread, 25.6 KB/block, zero spills). Adding split-K would require writing and reading partial sums from global memory, increasing DRAM traffic and almost certainly degrading performance. There is no measured evidence of a bandwidth or occupancy bottleneck that split-K could address. The rejection is therefore correct and complies with the direction_rule.",
+        "outcome": "No code change is made; the incumbent kernel remains optimal for the current hardware, accuracy requirements, and problem size. The harness result is static_rejected, as expected, since no new kernel was implemented. This is the correct outcome.",
+        "next_step": "No further action is needed regarding split-K. For additional speedup, only consider changes that could increase compute throughput, such as enabling tensor core usage if accuracy policy allows, or further micro-optimizations of register/shared memory usage. If new evidence arises indicating either a bandwidth or occupancy bottleneck, re-evaluate partitioned-K or other tiling strategies. Otherwise, retain the current kernel as optimal."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 341537,
+        "attempts": 2,
+        "calls": 10,
+        "input_tokens": 69817,
+        "output_tokens": 3623,
+        "tokens": 73440
+      }
+    },
+    {
+      "attempt": 3,
+      "parent_id": 1,
+      "interface": "native",
+      "source_hash": "c66dbfbb764607618d6b81386c4a73c8042b88b0b8e6c5febf586cf9805a19be",
+      "rationale": "This implementation increases STRIPE from 4 (incumbent) to 5, as planned. All other tile sizes (BM=64, BN=32, BK=32) remain unchanged. The increased STRIPE widens the per-program output region, further improving L2/L1 reuse of operand B and potentially reducing memory traffic per output. Register and shared memory usage will increase, but based on prior metrics (150 registers/thread, 25.6 KB/block for STRIPE=4), there is headroom on A100 for a moderate STRIPE increase. The launch grid is recalculated so that the N dimension is reduced (grid_n shrinks), but remains much larger than the SM count (A100 SMs=108), maintaining high parallelism. The kernel is otherwise unchanged: all masking and tiling logic remain correct for arbitrary tensor shapes and boundaries. This implements the selected direction for further tuning of operand B reuse in the compute-bound regime.",
+      "accepted": false,
+      "previous_failure_attempt": 2,
+      "result": {
+        "status": "compile_error",
+        "error_type": "CompilationError",
+        "error": "at 7:42:\ndef matmul_striped(A, B, Y, M: tl.constexpr, N: tl.constexpr, K: tl.constexpr,\n                   BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr, STRIPE: tl.constexpr):\n    pid_m = tl.program_id(0)\n    pid_n_stripe = tl.program_id(1)\n    rows = pid_m * BM + tl.arange(0, BM)\n    # Each program computes STRIPE adjacent BN blocks\n    cols = pid_n_stripe * (BN * STRIPE) + tl.arange(0, BN * STRIPE)\n                                          ^\narange's range must be a power of 2",
+        "worker_seconds": 2.4551620418205857,
+        "compiler_facts": {
+          "origin": "harness_exception",
+          "error_type": "CompilationError",
+          "diagnostic": "at 7:42:\ndef matmul_striped(A, B, Y, M: tl.constexpr, N: tl.constexpr, K: tl.constexpr,\n                   BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr, STRIPE: tl.constexpr):\n    pid_m = tl.program_id(0)\n    pid_n_stripe = tl.program_id(1)\n    rows = pid_m * BM + tl.arange(0, BM)\n    # Each program computes STRIPE adjacent BN blocks\n    cols = pid_n_stripe * (BN * STRIPE) + tl.arange(0, BN * STRIPE)\n                                          ^\narange's range must be a power of 2",
+          "interpretation": "The caret/source excerpt and exception are observations. Review text is a model hypothesis; do not treat it as a verified API restriction."
+        },
+        "process_seconds": 3.4277116265147924
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 341537,
+        "attempts": 3,
+        "calls": 14,
+        "input_tokens": 103579,
+        "output_tokens": 5330,
+        "tokens": 108909
+      },
+      "review": {
+        "diagnosis": "The attempt to increase STRIPE from 4 to 5 failed at compile time. The error message from the Triton compiler is clear: 'arange's range must be a power of 2' at the line defining cols = pid_n_stripe * (BN * STRIPE) + tl.arange(0, BN * STRIPE). With BM=64, BN=32, and STRIPE=5, this results in tl.arange(0, 160), and 160 is not a power of two. Triton's tl.arange requires its upper bound to be a compile-time power of 2. The plan did not account for this constraint, which is a hard API limitation. No performance or correctness measurements were produced because compilation failed.",
+        "outcome": "No new kernel was accepted; the incumbent remains unchanged. The proposed change (STRIPE=5) is not directly implementable in Triton due to the power-of-two restriction on tl.arange. The attempted configuration (BM=64, BN=32, STRIPE=5) produces tile extents that violate this rule.",
+        "next_step": "To proceed, restrict STRIPE to values such that (BN * STRIPE) is a power of two (e.g., STRIPE=2, 4, or 8 with BN=32). The current STRIPE=4 setting (BN*STRIPE=128) is already valid. If further tuning is desired, try STRIPE=8 (BN*STRIPE=256), but first check resource usage (registers, shared memory, occupancy) and ensure grid size remains much larger than SM count. If resources or parallelism become limiting, revert to STRIPE=4. Otherwise, retain STRIPE=4 as the optimal safe setting on this hardware."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 341537,
+        "attempts": 3,
+        "calls": 15,
+        "input_tokens": 114379,
+        "output_tokens": 5700,
+        "tokens": 120079
+      }
+    },
+    {
+      "attempt": 4,
+      "parent_id": 1,
+      "interface": "native",
+      "source_hash": "80d3c4f4e917185881e148c2e5f3b98a5336985934dcf4f5b9d327628255aaa6",
+      "rationale": "This implementation follows the advised and confirmed plan: it increases STRIPE from 4 (incumbent) to 8, so that each program computes BM x (BN*STRIPE) = 64 x 256 outputs. This is legal for Triton because BN*STRIPE=256 is a power of two (required by tl.arange). The kernel is otherwise unchanged: it preserves all masking and boundary checks, uses input_precision='ieee' for all tl.dot calls, and maintains the tiling logic for correct coverage. The launch grid is recalculated: grid_m = ceil(M/64), grid_n = ceil(N/256). For M=2048, N=4096, this gives 32 x 16 = 512 programs, which is much larger than the 108 SMs on A100 (ensuring occupancy). Register/shared memory usage will increase (acc is now 64x256), but with the prior STRIPE=4 using 150 registers/thread and 25KB shared memory/block and no spills, there is headroom for this larger tile on A100. Resource or launch failures would falsify the idea, but the program is otherwise correct and implements a directly different kernel from the incumbent.",
+      "accepted": false,
+      "previous_failure_attempt": 3,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 2.625545149669051,
+        "first_validation_seconds": 2.2065399400889874,
+        "candidate": {
+          "median_ms": 8.982527732849121,
+          "p25_ms": 8.932352066040039,
+          "p75_ms": 9.044992446899414,
+          "min_ms": 8.894463539123535,
+          "warmup_gpu_ms": 2621.101053237915,
+          "warmup_pairs": 147,
+          "warmup_median_ms": 8.936448097229004,
+          "slow_sample_threshold_ms": 9.383270502090454,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 8.30361557006836,
+          "p25_ms": 8.284159660339355,
+          "p75_ms": 8.325119972229004,
+          "min_ms": 8.275967597961426,
+          "warmup_gpu_ms": 2621.101053237915,
+          "warmup_pairs": 147,
+          "warmup_median_ms": 8.30463981628418,
+          "slow_sample_threshold_ms": 8.71987180709839,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 0.9244185842813512,
+        "confirmed": false,
+        "worker_seconds": 5.505528223700821,
+        "process_seconds": 8.30929993558675
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 341537,
+        "attempts": 4,
+        "calls": 19,
+        "input_tokens": 155257,
+        "output_tokens": 7646,
+        "tokens": 162903
+      },
+      "review": {
+        "diagnosis": "The STRIPE=8 kernel compiled and ran successfully, producing correct output. The end-to-end median latency is 8.98 ms, slightly slower than the incumbent's 8.30 ms (paired speedup 0.92x, i.e., a 8% regression). This regression is measured and confirmed across all relevant percentiles. No slow samples or correctness issues are present. The kernel launches a grid of 32 (M/64) x 16 (N/256) = 512 programs, still much larger than A100's 108 SMs, so occupancy is not an issue. However, the increased per-block resource usage (registers/shared memory for a 64x256 accumulator) likely reduced achievable occupancy, outweighing the marginal increase in operand B reuse. There is no evidence of launch or resource failure, but the kernel is strictly slower than the STRIPE=4 incumbent.",
+        "outcome": "The new kernel is rejected. STRIPE=8 is safe and correct but slower than STRIPE=4 for this problem size and hardware. The incumbent (STRIPE=4) remains optimal: it achieves better end-to-end latency while retaining high L2 reuse and correct output.",
+        "next_step": "Retain the incumbent configuration: BM=64, BN=32, BK=32, STRIPE=4. No further increase in STRIPE is warranted, as resource usage begins to outweigh cache reuse benefits. For further improvement, only consider micro-optimizations or precision changes if allowed; do not increase STRIPE further unless new constraints or hardware arise."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 341537,
+        "attempts": 4,
+        "calls": 20,
+        "input_tokens": 168258,
+        "output_tokens": 7977,
+        "tokens": 176235
+      }
+    }
+  ],
+  "budget": {
+    "candidate_cap": 4,
+    "call_cap": 20,
+    "token_safety_cap": 341537,
+    "attempts": 4,
+    "calls": 20,
+    "input_tokens": 168258,
+    "output_tokens": 7977,
+    "tokens": 176235
+  }
+}

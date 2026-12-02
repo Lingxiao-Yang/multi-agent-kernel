@@ -1,0 +1,914 @@
+{
+  "incumbent": {
+    "rationale": "This implementation increases BLOCK_K from 256 (in the incumbent) to 512 while keeping BLOCK_M at 16, as recommended by the implementation plan and supported by the evidence. The measured register usage per thread in the incumbent is only 47, leaving substantial headroom for a larger K tile without risking excessive register pressure, spills, or occupancy loss. By increasing BLOCK_K to 512, each kernel program loads larger contiguous slices from A and B, performing twice as many FMAs per outer loop iteration, which can improve memory coalescing and arithmetic intensity per thread, potentially boosting DRAM throughput. All masking, indexing, and reduction logic are unchanged, so output coverage and correctness are preserved. The wrapper logic and grid calculation remain unchanged. No additional memory traffic or partial buffer is introduced, maintaining the single-pass, single-kernel structure. This is the most promising untested direction for further improvement.",
+    "source": "/scratch/11957/sheep_in_clouds/broad-followups-20261202/matvec-1/case-l1-4-seed-503/multi-portfolio/chain-0/candidate_004.py",
+    "id": 4,
+    "parent_id": 3,
+    "result": {
+      "status": "ok",
+      "environment": {
+        "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+        "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+        "torch": "2.12.1+cu126",
+        "triton": "3.7.1",
+        "cuda": "12.6",
+        "gpu": "NVIDIA A100-PCIE-40GB",
+        "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+        "node": "v330-001.ls6.tacc.utexas.edu",
+        "memory_bytes": 42406903808,
+        "capability": [
+          8,
+          0
+        ],
+        "sm_count": 108
+      },
+      "validation": [
+        {
+          "seed": 101,
+          "edge": "random",
+          "elements": 2048,
+          "max_abs_error": 1024.0,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        }
+      ],
+      "validation_seconds": 1.1844840627163649,
+      "first_validation_seconds": 0.6591167319566011,
+      "candidate": {
+        "median_ms": 3.5399680137634277,
+        "p25_ms": 3.5379199981689453,
+        "p75_ms": 3.54201602935791,
+        "min_ms": 3.527679920196533,
+        "samples_ms": [
+          3.536895990371704,
+          3.527679920196533,
+          3.5379199981689453,
+          3.54201602935791,
+          3.5399680137634277,
+          3.6239359378814697,
+          3.5379199981689453,
+          3.545088052749634,
+          3.5399680137634277
+        ],
+        "warmup_gpu_ms": 2616.918018579483,
+        "warmup_pairs": 321,
+        "warmup_median_ms": 3.536895990371704,
+        "slow_sample_threshold_ms": 3.7137407898902897,
+        "slow_sample_indices": []
+      },
+      "incumbent": {
+        "median_ms": 4.424704074859619,
+        "p25_ms": 4.421631813049316,
+        "p75_ms": 4.433919906616211,
+        "min_ms": 4.4113922119140625,
+        "samples_ms": [
+          4.422656059265137,
+          4.421631813049316,
+          4.4113922119140625,
+          4.424704074859619,
+          4.492288112640381,
+          4.435967922210693,
+          4.414463996887207,
+          4.433919906616211,
+          4.4318718910217285
+        ],
+        "warmup_gpu_ms": 2616.918018579483,
+        "warmup_pairs": 321,
+        "warmup_median_ms": 4.428800106048584,
+        "slow_sample_threshold_ms": 4.650240111351013,
+        "slow_sample_indices": []
+      },
+      "paired_speedup": 1.2499276992493518,
+      "confirmed": true,
+      "confirmation": {
+        "candidate": {
+          "median_ms": 3.536895990371704,
+          "p25_ms": 3.5338239669799805,
+          "p75_ms": 3.545088052749634,
+          "min_ms": 3.5297279357910156,
+          "samples_ms": [
+            3.5297279357910156,
+            3.546112060546875,
+            3.5338239669799805,
+            3.536895990371704,
+            3.531775951385498,
+            3.545088052749634,
+            3.536895990371704,
+            3.5532801151275635,
+            3.535871982574463
+          ],
+          "warmup_gpu_ms": 2611.9383039474487,
+          "warmup_pairs": 327,
+          "warmup_median_ms": 3.54201602935791,
+          "slow_sample_threshold_ms": 3.719116830825806,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 4.426752090454102,
+          "p25_ms": 4.421631813049316,
+          "p75_ms": 4.434944152832031,
+          "min_ms": 4.417535781860352,
+          "samples_ms": [
+            4.432896137237549,
+            4.422656059265137,
+            4.420608043670654,
+            4.426752090454102,
+            4.434944152832031,
+            4.417535781860352,
+            4.530176162719727,
+            4.421631813049316,
+            4.435967922210693
+          ],
+          "warmup_gpu_ms": 2611.9383039474487,
+          "warmup_pairs": 327,
+          "warmup_median_ms": 4.4318718910217285,
+          "slow_sample_threshold_ms": 4.6534654855728155,
+          "slow_sample_indices": []
+        }
+      },
+      "worker_seconds": 6.716029558330774,
+      "process_seconds": 9.174587280489504,
+      "profile": {
+        "mode": "compiler-resources-and-ncu",
+        "kernels": [
+          {
+            "registers_per_thread": 71,
+            "spills": 0,
+            "shared_bytes": 1024,
+            "num_warps": 4
+          }
+        ],
+        "kernel_timings": {
+          "kernels": [
+            {
+              "launch_index": 0,
+              "kernel": "_matvec_kernel",
+              "median_ms": 3.5246078968048096,
+              "samples_ms": [
+                3.5246078968048096,
+                3.5246078968048096,
+                3.5194880962371826
+              ],
+              "fraction_of_instrumented_launch_time": 1.0
+            }
+          ],
+          "sum_median_ms": 3.5246078968048096,
+          "repeats": 3,
+          "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+        },
+        "ncu": {
+          "metrics": {
+            "_matvec_kernel": {
+              "sm__cycles_active.avg": 3441625.86,
+              "sm__warps_active.avg.pct_of_peak_sustained_active": 7.56,
+              "launch__occupancy_limit_blocks": 32,
+              "launch__occupancy_limit_registers": 7,
+              "launch__occupancy_limit_shared_mem": 16,
+              "launch__registers_per_thread": 71,
+              "sm__inst_executed.sum": 368091008,
+              "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+              "dram__bytes_read.sum": 4299836416,
+              "dram__bytes_write.sum": 2453504,
+              "dram__throughput.avg.pct_of_peak_sustained_elapsed": 53.71,
+              "dram__bytes.sum.per_second": 835243000118.04,
+              "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 53.71,
+              "launch__shared_mem_per_block_allocated": 2048,
+              "l1tex__t_sector_hit_rate.pct": 0.77,
+              "l1tex__throughput.avg.pct_of_peak_sustained_active": 29.02,
+              "lts__t_sector_hit_rate.pct": 26.88,
+              "lts__throughput.avg.pct_of_peak_sustained_active": 62.46,
+              "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+              "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+              "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 8.37,
+              "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 45.06,
+              "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 3.69,
+              "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.18,
+              "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+              "sm__throughput.avg.pct_of_peak_sustained_elapsed": 21.61,
+              "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 53.71
+            }
+          },
+          "roofline": {
+            "compute_sol_pct": 21.61,
+            "memory_sol_pct": 53.71,
+            "efficiency_pct": 53.71,
+            "at_roofline": false,
+            "headroom_pct": 46.29,
+            "bottleneck": "underutilized",
+            "uses_tensor_cores": false,
+            "warnings": []
+          },
+          "kernel_selection": "last"
+        }
+      }
+    }
+  },
+  "history": [
+    {
+      "attempt": 1,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "d00ee10781b07d827dc9f9f7d9ce679e3e8d87d1a42e2bb998d983b917e6f8d0",
+      "rationale": "This implementation reduces BLOCK_M from 128 (in the incumbent) to 64, doubling the number of Triton programs launched along the row (M) dimension (from 16 to 32 for M=2048). This increases the grid size, allowing more concurrent kernel programs and potentially improving SM occupancy and bandwidth utilization on the A100's 108 SMs. All accumulator and tiling logic is unchanged except for the new BLOCK_M value, and all masking and indexing remain correct. Output coverage is guaranteed, as the grid and all masks are now parameterized by the new BLOCK_M. No partial buffer or intermediate global storage is introduced; the operation is still fully fused in a single kernel. This direction is recommended by the analysis and critic, and addresses the underutilization seen in the incumbent's performance counters.",
+      "accepted": true,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.229364906437695,
+        "first_validation_seconds": 0.7348707728087902,
+        "candidate": {
+          "median_ms": 6.732800006866455,
+          "p25_ms": 6.72870397567749,
+          "p75_ms": 6.7348480224609375,
+          "min_ms": 6.726655960083008,
+          "warmup_gpu_ms": 2614.9775443077087,
+          "warmup_pairs": 145,
+          "warmup_median_ms": 6.730751991271973,
+          "slow_sample_threshold_ms": 7.067289590835571,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 10.750975608825684,
+          "p25_ms": 10.728447914123535,
+          "p75_ms": 10.853376388549805,
+          "min_ms": 10.669055938720703,
+          "warmup_gpu_ms": 2614.9775443077087,
+          "warmup_pairs": 145,
+          "warmup_median_ms": 10.777600288391113,
+          "slow_sample_threshold_ms": 11.31648030281067,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 1.596806023921888,
+        "confirmed": true,
+        "confirmation": {
+          "candidate": {
+            "median_ms": 6.732800006866455,
+            "p25_ms": 6.731776237487793,
+            "p75_ms": 6.733823776245117,
+            "min_ms": 6.7297282218933105,
+            "warmup_gpu_ms": 2626.41356754303,
+            "warmup_pairs": 150,
+            "warmup_median_ms": 6.7348480224609375,
+            "slow_sample_threshold_ms": 7.071590423583984,
+            "slow_sample_indices": []
+          },
+          "incumbent": {
+            "median_ms": 10.745856285095215,
+            "p25_ms": 10.702848434448242,
+            "p75_ms": 10.836992263793945,
+            "min_ms": 10.563584327697754,
+            "warmup_gpu_ms": 2626.41356754303,
+            "warmup_pairs": 150,
+            "warmup_median_ms": 10.770432472229004,
+            "slow_sample_threshold_ms": 11.308954095840454,
+            "slow_sample_indices": []
+          }
+        },
+        "worker_seconds": 6.924936276860535,
+        "process_seconds": 9.281909023411572,
+        "profile": {
+          "mode": "compiler-resources-and-ncu",
+          "kernels": [
+            {
+              "registers_per_thread": 128,
+              "spills": 0,
+              "shared_bytes": 512,
+              "num_warps": 4
+            }
+          ],
+          "kernel_timings": {
+            "kernels": [
+              {
+                "launch_index": 0,
+                "kernel": "_matvec_kernel",
+                "median_ms": 6.715392112731934,
+                "fraction_of_instrumented_launch_time": 1.0
+              }
+            ],
+            "sum_median_ms": 6.715392112731934,
+            "repeats": 3,
+            "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+          },
+          "ncu": {
+            "metrics": {
+              "_matvec_kernel": {
+                "sm__cycles_active.avg": 2551234.14,
+                "sm__warps_active.avg.pct_of_peak_sustained_active": 6.26,
+                "launch__occupancy_limit_blocks": 32,
+                "launch__occupancy_limit_registers": 4,
+                "launch__occupancy_limit_shared_mem": 10,
+                "launch__registers_per_thread": 128,
+                "sm__inst_executed.sum": 328741056,
+                "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+                "dram__bytes_read.sum": 4297217024,
+                "dram__bytes_write.sum": 2479104,
+                "dram__throughput.avg.pct_of_peak_sustained_elapsed": 24.26,
+                "dram__bytes.sum.per_second": 377330498883.72,
+                "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 24.26,
+                "launch__shared_mem_per_block_allocated": 1536,
+                "l1tex__t_sector_hit_rate.pct": 0.0,
+                "l1tex__throughput.avg.pct_of_peak_sustained_active": 28.97,
+                "lts__t_sector_hit_rate.pct": 25.45,
+                "lts__throughput.avg.pct_of_peak_sustained_active": 29.74,
+                "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+                "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+                "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 3.76,
+                "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 24.84,
+                "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 11.01,
+                "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.14,
+                "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+                "sm__throughput.avg.pct_of_peak_sustained_elapsed": 8.74,
+                "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 24.26
+              }
+            },
+            "roofline": {
+              "compute_sol_pct": 8.74,
+              "memory_sol_pct": 24.26,
+              "efficiency_pct": 24.26,
+              "at_roofline": false,
+              "headroom_pct": 75.74,
+              "bottleneck": "underutilized",
+              "uses_tensor_cores": false,
+              "warnings": []
+            },
+            "kernel_selection": "last"
+          }
+        }
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 1000000,
+        "attempts": 1,
+        "calls": 4,
+        "input_tokens": 25483,
+        "output_tokens": 2345,
+        "tokens": 27828
+      },
+      "review": {
+        "diagnosis": "Reducing BLOCK_M from 128 to 64 doubled the number of concurrent programs from 16 to 32 for M=2048. This increased grid granularity and allowed better SM occupancy on the 108-SM A100 GPU. Kernel resource usage (registers per thread) decreased from 255 to 128, removing a register-limited launch occupancy constraint. The kernel's median time fell from 10.7 ms to 6.7 ms, a 1.6x speedup. NCU confirms bandwidth utilization rose from 14.7% to 24.3% of peak, with no increase in global memory traffic, and masking/indexing remain correct. The operation is still memory-bound but less underutilized, with improved efficiency and no loss of accuracy.",
+        "outcome": "Success: The proposed change achieved a large and confirmed speedup (median latency from 10.7 ms to 6.7 ms, paired speedup 1.60x), with higher observed memory bandwidth, no correctness errors, and better alignment with hardware resources.",
+        "next_step": "Optional further tuning could experiment with BLOCK_M=32 or test larger BLOCK_K (if register pressure allows) to approach peak bandwidth. However, the major underutilization has been addressed, and further gains may be incremental. Consider NCU-guided tuning for remaining memory system or load imbalance inefficiencies."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 1000000,
+        "attempts": 1,
+        "calls": 5,
+        "input_tokens": 35934,
+        "output_tokens": 2638,
+        "tokens": 38572
+      }
+    },
+    {
+      "attempt": 2,
+      "parent_id": 1,
+      "interface": "native",
+      "source_hash": "cd277739340a249d01efdd34798cd632da41e2e05b41eace6dcdd31715b9c3f3",
+      "rationale": "This implementation further reduces BLOCK_M from 64 (in the previous candidate) to 32, increasing the grid size for M=2048 to 64 programs (2048/32=64). This allows finer granularity of parallelism, distributing the workload more evenly across the 108 SMs of the A100 and potentially improving memory bandwidth utilization and SM occupancy. All masking and indexing logic, reduction, and accumulator usage remain unchanged from the prior version, ensuring output correctness and full coverage. No partial buffers, multi-stage reductions, or additional global memory traffic are introduced. The kernel still accumulates in FP32 and stores in BF16, maintaining numerical stability. This change addresses the advise and critic's guidance to further increase granularity while monitoring for diminishing returns due to increased launch/masking overhead or reduced arithmetic intensity per program.",
+      "accepted": true,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.2062650434672832,
+        "first_validation_seconds": 0.6548832328990102,
+        "candidate": {
+          "median_ms": 4.701183795928955,
+          "p25_ms": 4.699135780334473,
+          "p75_ms": 4.7032318115234375,
+          "min_ms": 4.6981120109558105,
+          "warmup_gpu_ms": 2616.2032623291016,
+          "warmup_pairs": 224,
+          "warmup_median_ms": 4.704256057739258,
+          "slow_sample_threshold_ms": 4.939468860626221,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 6.727680206298828,
+          "p25_ms": 6.723584175109863,
+          "p75_ms": 6.7297282218933105,
+          "min_ms": 6.7205119132995605,
+          "warmup_gpu_ms": 2616.2032623291016,
+          "warmup_pairs": 224,
+          "warmup_median_ms": 6.7297282218933105,
+          "slow_sample_threshold_ms": 7.066214632987976,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 1.4310608770762678,
+        "confirmed": true,
+        "confirmation": {
+          "candidate": {
+            "median_ms": 4.702208042144775,
+            "p25_ms": 4.702208042144775,
+            "p75_ms": 4.704256057739258,
+            "min_ms": 4.701183795928955,
+            "warmup_gpu_ms": 2620.9556469917297,
+            "warmup_pairs": 229,
+            "warmup_median_ms": 4.704256057739258,
+            "slow_sample_threshold_ms": 4.939468860626221,
+            "slow_sample_indices": []
+          },
+          "incumbent": {
+            "median_ms": 6.7297282218933105,
+            "p25_ms": 6.7297282218933105,
+            "p75_ms": 6.732800006866455,
+            "min_ms": 6.727680206298828,
+            "warmup_gpu_ms": 2620.9556469917297,
+            "warmup_pairs": 229,
+            "warmup_median_ms": 6.727680206298828,
+            "slow_sample_threshold_ms": 7.06406421661377,
+            "slow_sample_indices": []
+          }
+        },
+        "worker_seconds": 6.784550277516246,
+        "process_seconds": 9.144204649142921,
+        "profile": {
+          "mode": "compiler-resources-and-ncu",
+          "kernels": [
+            {
+              "registers_per_thread": 72,
+              "spills": 0,
+              "shared_bytes": 512,
+              "num_warps": 4
+            }
+          ],
+          "kernel_timings": {
+            "kernels": [
+              {
+                "launch_index": 0,
+                "kernel": "_matvec_kernel",
+                "median_ms": 4.684800148010254,
+                "fraction_of_instrumented_launch_time": 1.0
+              }
+            ],
+            "sum_median_ms": 4.684800148010254,
+            "repeats": 3,
+            "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+          },
+          "ncu": {
+            "metrics": {
+              "_matvec_kernel": {
+                "sm__cycles_active.avg": 3242113.35,
+                "sm__warps_active.avg.pct_of_peak_sustained_active": 6.25,
+                "launch__occupancy_limit_blocks": 32,
+                "launch__occupancy_limit_registers": 7,
+                "launch__occupancy_limit_shared_mem": 21,
+                "launch__registers_per_thread": 72,
+                "sm__inst_executed.sum": 346049152,
+                "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+                "dram__bytes_read.sum": 4297198592,
+                "dram__bytes_write.sum": 2434432,
+                "dram__throughput.avg.pct_of_peak_sustained_elapsed": 38.14,
+                "dram__bytes.sum.per_second": 593145770702.83,
+                "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 38.14,
+                "launch__shared_mem_per_block_allocated": 1536,
+                "l1tex__t_sector_hit_rate.pct": 0,
+                "l1tex__throughput.avg.pct_of_peak_sustained_active": 23.85,
+                "lts__t_sector_hit_rate.pct": 26.03,
+                "lts__throughput.avg.pct_of_peak_sustained_active": 45.6,
+                "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+                "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+                "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 5.85,
+                "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 44.66,
+                "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 3.1,
+                "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.22,
+                "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+                "sm__throughput.avg.pct_of_peak_sustained_elapsed": 14.47,
+                "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 38.14
+              }
+            },
+            "roofline": {
+              "compute_sol_pct": 14.47,
+              "memory_sol_pct": 38.14,
+              "efficiency_pct": 38.14,
+              "at_roofline": false,
+              "headroom_pct": 61.86,
+              "bottleneck": "underutilized",
+              "uses_tensor_cores": false,
+              "warnings": []
+            },
+            "kernel_selection": "last"
+          }
+        }
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 1000000,
+        "attempts": 2,
+        "calls": 9,
+        "input_tokens": 80306,
+        "output_tokens": 5142,
+        "tokens": 85448
+      },
+      "review": {
+        "diagnosis": "Reducing BLOCK_M from 64 to 32 doubled the grid size from 32 to 64 programs (2048/32=64), providing finer row-level parallelism. This change resulted in a significant reduction in latency: median time dropped from 6.73 ms (BLOCK_M=64) to 4.70 ms (BLOCK_M=32), a paired speedup of 1.43x. Memory bandwidth utilization increased from 24.3% to 38.1% of peak, moving the kernel closer to the memory roofline. Register usage per thread decreased from 128 to 72, and kernel occupancy is now limited by shared memory and register usage, not grid size. All output coverage, masking, and numerical properties were preserved; no correctness or output errors were observed. The operation remains memory-bound, but efficiency improved substantially.",
+        "outcome": "Success: The finer grid granularity with BLOCK_M=32 yielded a large and confirmed speedup, with higher measured memory bandwidth and correct results. This kernel is now much closer to saturating available memory bandwidth, and SM underutilization has been further reduced.",
+        "next_step": "Optional: Additional tuning could explore even smaller BLOCK_M (e.g., 16), but diminishing returns and potential launch/masking overhead are expected. Alternatively, experiment with increasing BLOCK_K to further raise arithmetic intensity if register usage allows. However, the operation is approaching the memory bandwidth limit, so further improvements are likely to be incremental."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 1000000,
+        "attempts": 2,
+        "calls": 10,
+        "input_tokens": 95629,
+        "output_tokens": 5453,
+        "tokens": 101082
+      }
+    },
+    {
+      "attempt": 3,
+      "parent_id": 2,
+      "interface": "native",
+      "source_hash": "7ccc73009aa5b22d04faf80a3e95661aa9f36046589b34d7ced64d015f52ee2a",
+      "rationale": "This implementation reduces BLOCK_M from 32 to 16 in the Triton kernel, as advised by the critic and plan. This doubles the number of parallel programs along the row dimension (M=2048, BLOCK_M=16 yields 128 programs), further improving grid granularity and SM utilization on the 108-SM A100 GPU. All masking, accumulator precision, indexing, and reduction logic are unchanged from the previous, verified-correct version. This change should preserve full output coverage and numerical accuracy, with no additional global memory traffic or workspace required. This directly follows the most promising untested direction and addresses the diminishing-underutilization regime. The only changes are BLOCK_M=16 (was 32 before), grid size, and relevant comment updates.",
+      "accepted": true,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.1530979508534074,
+        "first_validation_seconds": 0.628816232085228,
+        "candidate": {
+          "median_ms": 4.429823875427246,
+          "p25_ms": 4.422656059265137,
+          "p75_ms": 4.4318718910217285,
+          "min_ms": 4.412415981292725,
+          "warmup_gpu_ms": 2618.1580696105957,
+          "warmup_pairs": 280,
+          "warmup_median_ms": 4.432896137237549,
+          "slow_sample_threshold_ms": 4.654540944099426,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 4.701183795928955,
+          "p25_ms": 4.699135780334473,
+          "p75_ms": 4.7032318115234375,
+          "min_ms": 4.69708776473999,
+          "warmup_gpu_ms": 2618.1580696105957,
+          "warmup_pairs": 280,
+          "warmup_median_ms": 4.69708776473999,
+          "slow_sample_threshold_ms": 4.93194215297699,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 1.0612574964903174,
+        "confirmed": true,
+        "confirmation": {
+          "candidate": {
+            "median_ms": 4.434944152832031,
+            "p25_ms": 4.433919906616211,
+            "p75_ms": 4.442111968994141,
+            "min_ms": 4.424704074859619,
+            "warmup_gpu_ms": 2615.4434452056885,
+            "warmup_pairs": 286,
+            "warmup_median_ms": 4.434944152832031,
+            "slow_sample_threshold_ms": 4.656691360473633,
+            "slow_sample_indices": []
+          },
+          "incumbent": {
+            "median_ms": 4.701183795928955,
+            "p25_ms": 4.700160026550293,
+            "p75_ms": 4.701183795928955,
+            "min_ms": 4.692992210388184,
+            "warmup_gpu_ms": 2615.4434452056885,
+            "warmup_pairs": 286,
+            "warmup_median_ms": 4.699135780334473,
+            "slow_sample_threshold_ms": 4.934092569351196,
+            "slow_sample_indices": []
+          }
+        },
+        "worker_seconds": 6.709284007549286,
+        "process_seconds": 9.115471667610109,
+        "profile": {
+          "mode": "compiler-resources-and-ncu",
+          "kernels": [
+            {
+              "registers_per_thread": 47,
+              "spills": 0,
+              "shared_bytes": 512,
+              "num_warps": 4
+            }
+          ],
+          "kernel_timings": {
+            "kernels": [
+              {
+                "launch_index": 0,
+                "kernel": "_matvec_kernel",
+                "median_ms": 4.4165120124816895,
+                "fraction_of_instrumented_launch_time": 1.0
+              }
+            ],
+            "sum_median_ms": 4.4165120124816895,
+            "repeats": 3,
+            "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+          },
+          "ncu": {
+            "metrics": {
+              "_matvec_kernel": {
+                "sm__cycles_active.avg": 4644037.78,
+                "sm__warps_active.avg.pct_of_peak_sustained_active": 7.51,
+                "launch__occupancy_limit_blocks": 32,
+                "launch__occupancy_limit_registers": 10,
+                "launch__occupancy_limit_shared_mem": 21,
+                "launch__registers_per_thread": 47,
+                "sm__inst_executed.sum": 377515392,
+                "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+                "dram__bytes_read.sum": 4299452032,
+                "dram__bytes_write.sum": 2429824,
+                "dram__throughput.avg.pct_of_peak_sustained_elapsed": 41.14,
+                "dram__bytes.sum.per_second": 639801482976.23,
+                "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 41.14,
+                "launch__shared_mem_per_block_allocated": 1536,
+                "l1tex__t_sector_hit_rate.pct": 0.92,
+                "l1tex__throughput.avg.pct_of_peak_sustained_active": 18.23,
+                "lts__t_sector_hit_rate.pct": 26.79,
+                "lts__throughput.avg.pct_of_peak_sustained_active": 48.9,
+                "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+                "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+                "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 7.41,
+                "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 57.77,
+                "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 1.75,
+                "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.26,
+                "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+                "sm__throughput.avg.pct_of_peak_sustained_elapsed": 17.0,
+                "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 41.14
+              }
+            },
+            "roofline": {
+              "compute_sol_pct": 17.0,
+              "memory_sol_pct": 41.14,
+              "efficiency_pct": 41.14,
+              "at_roofline": false,
+              "headroom_pct": 58.86,
+              "bottleneck": "underutilized",
+              "uses_tensor_cores": false,
+              "warnings": []
+            },
+            "kernel_selection": "last"
+          }
+        }
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 1000000,
+        "attempts": 3,
+        "calls": 14,
+        "input_tokens": 147981,
+        "output_tokens": 7881,
+        "tokens": 155862
+      },
+      "review": {
+        "diagnosis": "Reducing BLOCK_M from 32 to 16 (increasing grid size from 64 to 128 programs) resulted in a further, though smaller, performance improvement. The median latency decreased from 4.70 ms to 4.43 ms (paired speedup ~1.06x). Memory bandwidth utilization increased from 38.1% to 41.1% of peak, and register usage per thread dropped from 72 to 47, so occupancy remains unconstrained. No increase in global memory traffic or correctness issues were observed. The operation is still memory-bound, with a modest gain in utilization, but the rate of improvement is clearly diminishing: the incremental speedup is much smaller than in previous reductions. Launch/masking overhead did not outweigh the gain, but further reductions in BLOCK_M are unlikely to yield substantial benefit.",
+        "outcome": "Success: The kernel with BLOCK_M=16 is the new incumbent, delivering the lowest measured latency and highest bandwidth so far. All output and accuracy requirements are met, and hardware resources are well utilized. However, the marginal gain per further reduction is now small.",
+        "next_step": "Optional: Further reduce BLOCK_M to 8 to confirm the onset of diminishing returns, but expect little improvement. Alternatively, explore increasing BLOCK_K (if register usage allows) to raise arithmetic intensity, or conclude tuning as the kernel is now operating near the memory bandwidth limit."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 1000000,
+        "attempts": 3,
+        "calls": 15,
+        "input_tokens": 165190,
+        "output_tokens": 8175,
+        "tokens": 173365
+      }
+    },
+    {
+      "attempt": 4,
+      "parent_id": 3,
+      "interface": "native",
+      "source_hash": "88f707105a767c5d76506614c42a0ec026b51f42457a7cb8462a37e05cff007a",
+      "rationale": "This implementation increases BLOCK_K from 256 (in the incumbent) to 512 while keeping BLOCK_M at 16, as recommended by the implementation plan and supported by the evidence. The measured register usage per thread in the incumbent is only 47, leaving substantial headroom for a larger K tile without risking excessive register pressure, spills, or occupancy loss. By increasing BLOCK_K to 512, each kernel program loads larger contiguous slices from A and B, performing twice as many FMAs per outer loop iteration, which can improve memory coalescing and arithmetic intensity per thread, potentially boosting DRAM throughput. All masking, indexing, and reduction logic are unchanged, so output coverage and correctness are preserved. The wrapper logic and grid calculation remain unchanged. No additional memory traffic or partial buffer is introduced, maintaining the single-pass, single-kernel structure. This is the most promising untested direction for further improvement.",
+      "accepted": true,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.1844840627163649,
+        "first_validation_seconds": 0.6591167319566011,
+        "candidate": {
+          "median_ms": 3.5399680137634277,
+          "p25_ms": 3.5379199981689453,
+          "p75_ms": 3.54201602935791,
+          "min_ms": 3.527679920196533,
+          "warmup_gpu_ms": 2616.918018579483,
+          "warmup_pairs": 321,
+          "warmup_median_ms": 3.536895990371704,
+          "slow_sample_threshold_ms": 3.7137407898902897,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 4.424704074859619,
+          "p25_ms": 4.421631813049316,
+          "p75_ms": 4.433919906616211,
+          "min_ms": 4.4113922119140625,
+          "warmup_gpu_ms": 2616.918018579483,
+          "warmup_pairs": 321,
+          "warmup_median_ms": 4.428800106048584,
+          "slow_sample_threshold_ms": 4.650240111351013,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 1.2499276992493518,
+        "confirmed": true,
+        "confirmation": {
+          "candidate": {
+            "median_ms": 3.536895990371704,
+            "p25_ms": 3.5338239669799805,
+            "p75_ms": 3.545088052749634,
+            "min_ms": 3.5297279357910156,
+            "warmup_gpu_ms": 2611.9383039474487,
+            "warmup_pairs": 327,
+            "warmup_median_ms": 3.54201602935791,
+            "slow_sample_threshold_ms": 3.719116830825806,
+            "slow_sample_indices": []
+          },
+          "incumbent": {
+            "median_ms": 4.426752090454102,
+            "p25_ms": 4.421631813049316,
+            "p75_ms": 4.434944152832031,
+            "min_ms": 4.417535781860352,
+            "warmup_gpu_ms": 2611.9383039474487,
+            "warmup_pairs": 327,
+            "warmup_median_ms": 4.4318718910217285,
+            "slow_sample_threshold_ms": 4.6534654855728155,
+            "slow_sample_indices": []
+          }
+        },
+        "worker_seconds": 6.716029558330774,
+        "process_seconds": 9.174587280489504,
+        "profile": {
+          "mode": "compiler-resources-and-ncu",
+          "kernels": [
+            {
+              "registers_per_thread": 71,
+              "spills": 0,
+              "shared_bytes": 1024,
+              "num_warps": 4
+            }
+          ],
+          "kernel_timings": {
+            "kernels": [
+              {
+                "launch_index": 0,
+                "kernel": "_matvec_kernel",
+                "median_ms": 3.5246078968048096,
+                "fraction_of_instrumented_launch_time": 1.0
+              }
+            ],
+            "sum_median_ms": 3.5246078968048096,
+            "repeats": 3,
+            "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+          },
+          "ncu": {
+            "metrics": {
+              "_matvec_kernel": {
+                "sm__cycles_active.avg": 3441625.86,
+                "sm__warps_active.avg.pct_of_peak_sustained_active": 7.56,
+                "launch__occupancy_limit_blocks": 32,
+                "launch__occupancy_limit_registers": 7,
+                "launch__occupancy_limit_shared_mem": 16,
+                "launch__registers_per_thread": 71,
+                "sm__inst_executed.sum": 368091008,
+                "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+                "dram__bytes_read.sum": 4299836416,
+                "dram__bytes_write.sum": 2453504,
+                "dram__throughput.avg.pct_of_peak_sustained_elapsed": 53.71,
+                "dram__bytes.sum.per_second": 835243000118.04,
+                "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 53.71,
+                "launch__shared_mem_per_block_allocated": 2048,
+                "l1tex__t_sector_hit_rate.pct": 0.77,
+                "l1tex__throughput.avg.pct_of_peak_sustained_active": 29.02,
+                "lts__t_sector_hit_rate.pct": 26.88,
+                "lts__throughput.avg.pct_of_peak_sustained_active": 62.46,
+                "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+                "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+                "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 8.37,
+                "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 45.06,
+                "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 3.69,
+                "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.18,
+                "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+                "sm__throughput.avg.pct_of_peak_sustained_elapsed": 21.61,
+                "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 53.71
+              }
+            },
+            "roofline": {
+              "compute_sol_pct": 21.61,
+              "memory_sol_pct": 53.71,
+              "efficiency_pct": 53.71,
+              "at_roofline": false,
+              "headroom_pct": 46.29,
+              "bottleneck": "underutilized",
+              "uses_tensor_cores": false,
+              "warnings": []
+            },
+            "kernel_selection": "last"
+          }
+        }
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 1000000,
+        "attempts": 4,
+        "calls": 19,
+        "input_tokens": 225472,
+        "output_tokens": 10699,
+        "tokens": 236171
+      },
+      "review": {
+        "diagnosis": "The proposed change increased BLOCK_K from 256 to 512 (with BLOCK_M fixed at 16), as recommended by the implementation plan. This adjustment targeted higher arithmetic intensity and improved memory access efficiency, leveraging the previously low register usage (47/thread) to support a larger K tile. The measured results show a substantial improvement: median latency dropped from 4.43 ms (incumbent) to 3.54 ms (candidate), a paired speedup of 1.25x. Memory bandwidth utilization rose from 41.1% to 53.7% of peak, the highest observed so far for this case. Register usage increased to 71/thread, which remains well within hardware limits (no spills or occupancy drop reported). All output correctness and boundary masking were preserved, with no increase in global memory traffic or launch overhead. The operation remains memory-bound, but is now much closer to saturating the available bandwidth.",
+        "outcome": "Success: The BLOCK_K=512 kernel is the new incumbent, providing a large, confirmed speedup and best bandwidth utilization to date. No numerical, coverage, or resource errors were observed. This further narrows the gap to the hardware memory roofline.",
+        "next_step": "Optional further tuning could test BLOCK_K=1024, monitoring register usage and occupancy, to see if even higher arithmetic intensity yields additional benefit. However, the current kernel is already utilizing over half of peak memory bandwidth, so further gains may be modest. Alternatively, consider this kernel tuned for this problem size and hardware."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 1000000,
+        "attempts": 4,
+        "calls": 20,
+        "input_tokens": 244800,
+        "output_tokens": 11020,
+        "tokens": 255820
+      }
+    }
+  ],
+  "budget": {
+    "candidate_cap": 4,
+    "call_cap": 20,
+    "token_safety_cap": 1000000,
+    "attempts": 4,
+    "calls": 20,
+    "input_tokens": 244800,
+    "output_tokens": 11020,
+    "tokens": 255820
+  }
+}

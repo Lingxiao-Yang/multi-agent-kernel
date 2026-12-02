@@ -1,0 +1,552 @@
+{
+  "incumbent": {
+    "rationale": "This module contains exactly one @triton.jit kernel at module scope with the fully unrolled 4x4 pooling logic, directly encoding all 16 loads and maxima with explicit masking per load. All index and mask logic for boundaries and output shape remain as in the incumbent. No extra kernels or device functions are present; only kernel_function and the kernel are defined at module scope. kernel_function allocates the output and launches this kernel with all required constexpr arguments (BLOCK=256). This directly repairs the previous module-structure error and implements the selected proposal for unrolling.",
+    "source": "/scratch/11957/sheep_in_clouds/broad-comparison-20261202/study/tasks/l1-42/campaign/case-l1-42-seed-503/multi-portfolio/chain-0/candidate_003.py",
+    "id": 3,
+    "parent_id": 0,
+    "result": {
+      "status": "ok",
+      "environment": {
+        "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+        "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+        "torch": "2.12.1+cu126",
+        "triton": "3.7.1",
+        "cuda": "12.6",
+        "gpu": "NVIDIA A100-PCIE-40GB",
+        "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+        "node": "v330-001.ls6.tacc.utexas.edu",
+        "memory_bytes": 42406903808,
+        "capability": [
+          8,
+          0
+        ],
+        "sm_count": 108
+      },
+      "validation": [
+        {
+          "seed": 101,
+          "edge": "random",
+          "elements": 534775808,
+          "max_abs_error": 0.0,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        }
+      ],
+      "validation_seconds": 1.116388256661594,
+      "first_validation_seconds": 0.7169369300827384,
+      "candidate": {
+        "median_ms": 5.710847854614258,
+        "p25_ms": 5.708799839019775,
+        "p75_ms": 5.7139201164245605,
+        "min_ms": 5.707776069641113,
+        "samples_ms": [
+          5.710847854614258,
+          5.7139201164245605,
+          5.708799839019775,
+          5.7139201164245605,
+          5.707776069641113,
+          5.730303764343262,
+          5.709824085235596,
+          5.7139201164245605,
+          5.708799839019775
+        ],
+        "warmup_gpu_ms": 2613.7722792625427,
+        "warmup_pairs": 222,
+        "warmup_median_ms": 5.708799839019775,
+        "slow_sample_threshold_ms": 5.9942398309707645,
+        "slow_sample_indices": []
+      },
+      "incumbent": {
+        "median_ms": 5.853184223175049,
+        "p25_ms": 5.853184223175049,
+        "p75_ms": 5.854207992553711,
+        "min_ms": 5.8521599769592285,
+        "samples_ms": [
+          5.854207992553711,
+          5.8521599769592285,
+          5.853184223175049,
+          5.8521599769592285,
+          5.860352039337158,
+          5.854207992553711,
+          5.853184223175049,
+          5.853184223175049,
+          5.854207992553711
+        ],
+        "warmup_gpu_ms": 2613.7722792625427,
+        "warmup_pairs": 222,
+        "warmup_median_ms": 5.854207992553711,
+        "slow_sample_threshold_ms": 6.146918392181397,
+        "slow_sample_indices": []
+      },
+      "paired_speedup": 1.0249238593260344,
+      "confirmed": true,
+      "confirmation": {
+        "candidate": {
+          "median_ms": 5.753856182098389,
+          "p25_ms": 5.750783920288086,
+          "p75_ms": 5.774335861206055,
+          "min_ms": 5.7487359046936035,
+          "samples_ms": [
+            5.785600185394287,
+            5.754879951477051,
+            5.750783920288086,
+            5.753856182098389,
+            5.750783920288086,
+            5.753856182098389,
+            5.7487359046936035,
+            5.77945613861084,
+            5.774335861206055
+          ],
+          "warmup_gpu_ms": 2614.702075958252,
+          "warmup_pairs": 224,
+          "warmup_median_ms": 5.751808166503906,
+          "slow_sample_threshold_ms": 6.039398574829102,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 5.888000011444092,
+          "p25_ms": 5.888000011444092,
+          "p75_ms": 5.890048027038574,
+          "min_ms": 5.8787841796875,
+          "samples_ms": [
+            5.888000011444092,
+            5.894144058227539,
+            5.889023780822754,
+            5.888000011444092,
+            5.888000011444092,
+            5.890048027038574,
+            5.888000011444092,
+            5.895167827606201,
+            5.8787841796875
+          ],
+          "warmup_gpu_ms": 2614.702075958252,
+          "warmup_pairs": 224,
+          "warmup_median_ms": 5.938176155090332,
+          "slow_sample_threshold_ms": 6.235084962844849,
+          "slow_sample_indices": []
+        }
+      },
+      "worker_seconds": 6.709228131920099,
+      "process_seconds": 9.269378654658794,
+      "profile": {
+        "mode": "compiler-resources-and-ncu",
+        "kernels": [
+          {
+            "registers_per_thread": 31,
+            "spills": 0,
+            "shared_bytes": 0,
+            "num_warps": 4
+          }
+        ],
+        "kernel_timings": {
+          "kernels": [
+            {
+              "launch_index": 0,
+              "kernel": "pool_unrolled",
+              "median_ms": 4.819968223571777,
+              "samples_ms": [
+                4.819968223571777,
+                4.818943977355957,
+                5.201920032501221
+              ],
+              "fraction_of_instrumented_launch_time": 1.0
+            }
+          ],
+          "sum_median_ms": 4.819968223571777,
+          "repeats": 3,
+          "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+        },
+        "ncu": {
+          "metrics": {
+            "pool_unrolled": {
+              "sm__cycles_active.avg": 6298723.3,
+              "sm__warps_active.avg.pct_of_peak_sustained_active": 88.1,
+              "launch__occupancy_limit_blocks": 32,
+              "launch__occupancy_limit_registers": 16,
+              "launch__occupancy_limit_shared_mem": 32,
+              "launch__registers_per_thread": 31,
+              "sm__inst_executed.sum": 1704597888,
+              "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0,
+              "dram__bytes_read.sum": 2147724032,
+              "dram__bytes_write.sum": 2129238400,
+              "dram__throughput.avg.pct_of_peak_sustained_elapsed": 33.4,
+              "dram__bytes.sum.per_second": 519488638925.38,
+              "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 33.4,
+              "launch__shared_mem_per_block_allocated": 1024,
+              "l1tex__t_sector_hit_rate.pct": 86.16,
+              "l1tex__throughput.avg.pct_of_peak_sustained_active": 90.23,
+              "lts__t_sector_hit_rate.pct": 77.01,
+              "lts__throughput.avg.pct_of_peak_sustained_active": 56.82,
+              "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0,
+              "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 45.64,
+              "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 1.57,
+              "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 22.2,
+              "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 0,
+              "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.18,
+              "smsp__sass_average_branch_targets_threads_uniform.pct": 0,
+              "sm__throughput.avg.pct_of_peak_sustained_elapsed": 64.55,
+              "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 90.31
+            }
+          },
+          "roofline": {
+            "compute_sol_pct": 64.55,
+            "memory_sol_pct": 90.31,
+            "efficiency_pct": 90.31,
+            "at_roofline": false,
+            "headroom_pct": 9.689999999999998,
+            "bottleneck": "memory",
+            "uses_tensor_cores": false,
+            "warnings": []
+          },
+          "kernel_selection": "last"
+        }
+      }
+    }
+  },
+  "history": [
+    {
+      "attempt": 1,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "bd764c1360ffafda00ffe88e91892aa21b50cd269f2179a6470f2e38cf2cb262",
+      "rationale": "The incumbent kernel launches one program per 256 output elements (B=256). The kernel is memory-bound, with high utilization of compute and memory resources and no register spills. Increasing the tile size (B) from 256 to 512 reduces kernel launch grid size, improves memory coalescing, and may reduce indexing and control overhead, better utilizing the memory system. This should not exceed hardware register or shared memory limits (32 registers/thread, 0 spills previously). All masking for boundaries is preserved, and the indexing is unchanged except for the increased tile size. This implementation directly follows the best advice and case evidence for this problem.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.0287801949307323,
+        "first_validation_seconds": 0.5401457445695996,
+        "candidate": {
+          "median_ms": 9.168895721435547,
+          "p25_ms": 9.11257553100586,
+          "p75_ms": 9.30406379699707,
+          "min_ms": 9.085951805114746,
+          "warmup_gpu_ms": 2618.877947330475,
+          "warmup_pairs": 177,
+          "warmup_median_ms": 9.186304092407227,
+          "slow_sample_threshold_ms": 9.645619297027588,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 5.408768177032471,
+          "p25_ms": 5.371903896331787,
+          "p75_ms": 5.435391902923584,
+          "min_ms": 5.337088108062744,
+          "warmup_gpu_ms": 2618.877947330475,
+          "warmup_pairs": 177,
+          "warmup_median_ms": 5.426176071166992,
+          "slow_sample_threshold_ms": 5.697484874725342,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 0.5899039907703996,
+        "confirmed": false,
+        "worker_seconds": 3.89900029450655,
+        "process_seconds": 6.317999358288944
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 1,
+        "calls": 4,
+        "input_tokens": 20310,
+        "output_tokens": 1489,
+        "tokens": 21799
+      },
+      "review": {
+        "diagnosis": "The proposed candidate increased the per-program tile size from 256 to 512, aiming to improve memory throughput and reduce indexing overhead on a memory-bound kernel. However, the measured result shows a significant performance regression: the median runtime increased from ~6ms (incumbent) to ~9.2ms. This indicates that increasing B to 512 actually reduced efficiency. Possible causes include lower occupancy due to register or resource pressure, less effective memory scheduling at this grid size, or increased cache conflict/miss rates. The kernel remained memory-bound, so reducing the number of programs did not improve (and likely worsened) memory system utilization.",
+        "outcome": "The attempted optimization increased runtime by ~53% compared to the original B=256 kernel. The attempted change is not beneficial and should be reverted. The incumbent (B=256) remains superior for this workload and hardware.",
+        "next_step": "Revert to the original tile size of B=256. Further optimizations should consider other directions, such as kernel fusion, loop unrolling, or exploring hardware prefetch, but increasing tile size beyond 256 is not effective for this case. If further performance improvement is desired, revisit the memory access pattern or experiment with small architectural tweaks that do not increase per-program resource usage."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 1,
+        "calls": 5,
+        "input_tokens": 27582,
+        "output_tokens": 1757,
+        "tokens": 29339
+      }
+    },
+    {
+      "attempt": 2,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "01178015f5c7d26f48e84ad53d7a224ed8374c8af1e8ab014f507b3b06eee16a",
+      "rationale": "Following the selected idea, this implementation fully unrolls the 4x4 pooling window by explicitly writing out all 16 load and max operations, replacing the nested for-loops. All masking and boundary checks are preserved for each load using the same logic as before. The rest of the kernel, including indexing, masking, tile/block size, and grid launch, remains unchanged and correct for the shape and padding requirements of the task. The kernel function remains independent, allocating output and launching the kernel with correct parameters. This unrolling may reduce loop overhead and help the compiler generate more efficient code for this fixed, small window size. No other aspects of the kernel or wrapper are changed, ensuring output and boundary behavior remain identical.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "static_rejected",
+        "error": "line 27: expected kernel_function or a Triton JIT kernel"
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 2,
+        "calls": 9,
+        "input_tokens": 53651,
+        "output_tokens": 5100,
+        "tokens": 58751
+      },
+      "review": {
+        "diagnosis": "The proposed candidate was statically rejected with the error: 'line 27: expected kernel_function or a Triton JIT kernel'. This means the supplied module did not define a valid Triton JIT kernel or the expected wrapper function kernel_function at the module level. This is a structural/module API error, not an algorithmic or performance issue. The unrolling approach itself was not evaluated. This likely resulted from defining both pool and pool_unrolled as kernel functions, but failing to make one of them the @triton.jit kernel named pool_unrolled at the top level, or failing to ensure that kernel_function and the required Triton kernel are visible and correctly registered in the module. No performance or correctness information is available for this attempt because compilation did not succeed.",
+        "outcome": "The attempt failed due to a static module structure error, not a runtime or semantic issue. The unrolled kernel was not executed or measured, so no evidence about its performance or correctness is available.",
+        "next_step": "Repair the module so that it defines exactly one @triton.jit kernel with the intended unrolled logic (e.g., pool_unrolled), and ensure that kernel_function correctly launches this kernel. Only one Triton JIT kernel should be exported, and kernel_function must be defined at module scope to serve as the entry point. Do not include multiple kernel candidates in a single module. After this repair, resubmit the unrolled implementation for measurement."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 2,
+        "calls": 10,
+        "input_tokens": 63722,
+        "output_tokens": 5404,
+        "tokens": 69126
+      }
+    },
+    {
+      "attempt": 3,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "2fb76febac6c2579191789f5d22a08b665cc203ab9c7d3c9126eb0da00c7605e",
+      "rationale": "This module contains exactly one @triton.jit kernel at module scope with the fully unrolled 4x4 pooling logic, directly encoding all 16 loads and maxima with explicit masking per load. All index and mask logic for boundaries and output shape remain as in the incumbent. No extra kernels or device functions are present; only kernel_function and the kernel are defined at module scope. kernel_function allocates the output and launches this kernel with all required constexpr arguments (BLOCK=256). This directly repairs the previous module-structure error and implements the selected proposal for unrolling.",
+      "accepted": true,
+      "previous_failure_attempt": 2,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.116388256661594,
+        "first_validation_seconds": 0.7169369300827384,
+        "candidate": {
+          "median_ms": 5.710847854614258,
+          "p25_ms": 5.708799839019775,
+          "p75_ms": 5.7139201164245605,
+          "min_ms": 5.707776069641113,
+          "warmup_gpu_ms": 2613.7722792625427,
+          "warmup_pairs": 222,
+          "warmup_median_ms": 5.708799839019775,
+          "slow_sample_threshold_ms": 5.9942398309707645,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 5.853184223175049,
+          "p25_ms": 5.853184223175049,
+          "p75_ms": 5.854207992553711,
+          "min_ms": 5.8521599769592285,
+          "warmup_gpu_ms": 2613.7722792625427,
+          "warmup_pairs": 222,
+          "warmup_median_ms": 5.854207992553711,
+          "slow_sample_threshold_ms": 6.146918392181397,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 1.0249238593260344,
+        "confirmed": true,
+        "confirmation": {
+          "candidate": {
+            "median_ms": 5.753856182098389,
+            "p25_ms": 5.750783920288086,
+            "p75_ms": 5.774335861206055,
+            "min_ms": 5.7487359046936035,
+            "warmup_gpu_ms": 2614.702075958252,
+            "warmup_pairs": 224,
+            "warmup_median_ms": 5.751808166503906,
+            "slow_sample_threshold_ms": 6.039398574829102,
+            "slow_sample_indices": []
+          },
+          "incumbent": {
+            "median_ms": 5.888000011444092,
+            "p25_ms": 5.888000011444092,
+            "p75_ms": 5.890048027038574,
+            "min_ms": 5.8787841796875,
+            "warmup_gpu_ms": 2614.702075958252,
+            "warmup_pairs": 224,
+            "warmup_median_ms": 5.938176155090332,
+            "slow_sample_threshold_ms": 6.235084962844849,
+            "slow_sample_indices": []
+          }
+        },
+        "worker_seconds": 6.709228131920099,
+        "process_seconds": 9.269378654658794,
+        "profile": {
+          "mode": "compiler-resources-and-ncu",
+          "kernels": [
+            {
+              "registers_per_thread": 31,
+              "spills": 0,
+              "shared_bytes": 0,
+              "num_warps": 4
+            }
+          ],
+          "kernel_timings": {
+            "kernels": [
+              {
+                "launch_index": 0,
+                "kernel": "pool_unrolled",
+                "median_ms": 4.819968223571777,
+                "fraction_of_instrumented_launch_time": 1.0
+              }
+            ],
+            "sum_median_ms": 4.819968223571777,
+            "repeats": 3,
+            "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+          },
+          "ncu": {
+            "metrics": {
+              "pool_unrolled": {
+                "sm__cycles_active.avg": 6298723.3,
+                "sm__warps_active.avg.pct_of_peak_sustained_active": 88.1,
+                "launch__occupancy_limit_blocks": 32,
+                "launch__occupancy_limit_registers": 16,
+                "launch__occupancy_limit_shared_mem": 32,
+                "launch__registers_per_thread": 31,
+                "sm__inst_executed.sum": 1704597888,
+                "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0,
+                "dram__bytes_read.sum": 2147724032,
+                "dram__bytes_write.sum": 2129238400,
+                "dram__throughput.avg.pct_of_peak_sustained_elapsed": 33.4,
+                "dram__bytes.sum.per_second": 519488638925.38,
+                "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 33.4,
+                "launch__shared_mem_per_block_allocated": 1024,
+                "l1tex__t_sector_hit_rate.pct": 86.16,
+                "l1tex__throughput.avg.pct_of_peak_sustained_active": 90.23,
+                "lts__t_sector_hit_rate.pct": 77.01,
+                "lts__throughput.avg.pct_of_peak_sustained_active": 56.82,
+                "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0,
+                "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 45.64,
+                "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 1.57,
+                "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 22.2,
+                "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 0,
+                "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.18,
+                "smsp__sass_average_branch_targets_threads_uniform.pct": 0,
+                "sm__throughput.avg.pct_of_peak_sustained_elapsed": 64.55,
+                "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 90.31
+              }
+            },
+            "roofline": {
+              "compute_sol_pct": 64.55,
+              "memory_sol_pct": 90.31,
+              "efficiency_pct": 90.31,
+              "at_roofline": false,
+              "headroom_pct": 9.689999999999998,
+              "bottleneck": "memory",
+              "uses_tensor_cores": false,
+              "warnings": []
+            },
+            "kernel_selection": "last"
+          }
+        }
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 3,
+        "calls": 14,
+        "input_tokens": 100229,
+        "output_tokens": 8421,
+        "tokens": 108650
+      },
+      "review": {
+        "diagnosis": "The previous attempt repaired the module structure error by defining exactly one @triton.jit kernel (pool_unrolled) at module scope with fully unrolled 4x4 pooling logic and explicit masking per load, and kernel_function correctly launches this kernel. The new measured result shows a performance improvement: the candidate's median runtime (5.71 ms, confirmation 5.75 ms) is slightly better than the incumbent (5.85 ms, confirmation 5.89 ms), giving a paired speedup of about 2.5%. The correctness is confirmed. Profiling shows memory throughput and utilization improved (memory solution percent rose from 85.6% to 90.3%), register usage dropped slightly (32 to 31 per thread), and no register spills or shared memory increases occurred. The kernel remains memory-bound, but loop overhead is effectively eliminated without harming resource usage. The unrolling yields a small but clear win.",
+        "outcome": "This candidate is accepted. The fully unrolled 4x4 pooling kernel with explicit masking is now the new incumbent, as it is correct and outperforms the previous implementation by a measurable margin. No further repairs are needed.",
+        "next_step": "Retain this unrolled kernel as the new baseline. Further major optimization will likely require reducing memory traffic or fusing operations, as the kernel is already close to the memory bandwidth ceiling. If further improvement is required, investigate possible memory layout or access pattern optimizations, but no immediate next step is necessary."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 3,
+        "calls": 15,
+        "input_tokens": 114043,
+        "output_tokens": 8735,
+        "tokens": 122778
+      }
+    },
+    {
+      "attempt": 4,
+      "parent_id": 3,
+      "interface": "native",
+      "source_hash": "a71bfd966ed2ae32c73bd204d1275e886b026a1b0c24cb4703b77a57575bf431",
+      "rationale": "This kernel implements the selected idea: each Triton program computes a 2D tile of output (tile_height x tile_width), with each thread covering one output element in (row, col) order. This improves memory coalescing and spatial locality, as consecutive threads access neighboring memory locations in both input and output. The kernel uses a BLOCK_H=16 x BLOCK_W=16 tile (total 256 threads per block, matching the previous best), and maps the 1D program_id to (plane, tile_row, tile_col), covering all output elements including boundary tiles via masking. The host wrapper computes the required grid size to cover all output rows and columns, allocates the output, and launches the kernel. All loads and stores are masked to prevent out-of-bounds access. The pooling window is fully unrolled for maximum efficiency, as in the incumbent. This approach directly addresses the memory subsystem locality hypothesis, while preserving all output semantics and precision.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "static_rejected",
+        "error": "line 12: module may contain only imports, immutable constants and functions"
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 4,
+        "calls": 19,
+        "input_tokens": 165636,
+        "output_tokens": 10765,
+        "tokens": 176401
+      },
+      "review": {
+        "diagnosis": "The candidate was statically rejected with the error: 'line 12: module may contain only imports, immutable constants and functions'. This indicates the proposal included a construct not permitted at module scope in Triton: most likely, the use of runtime Python constructs or non-constexpr expressions (such as a for-loop over range(4) at module scope, or other variable assignments, or shape computation outside a function). Triton kernels require that all numerical and shape operations, including any tiling logic, be contained within functions/kernels, with all compile-time constants (e.g., BLOCK_H, BLOCK_W) defined as immutable constants at module scope. All grid/launch shape logic belongs inside functions. Furthermore, only imports, constants, and function definitions are allowed; any executable code (such as grid size computation or tensor allocation) must be placed inside a function, not at module scope.",
+        "outcome": "This attempt was statically rejected and not executed or measured. No performance or correctness evidence has been collected for the spatially local 2D tiling candidate. The failure is solely due to invalid module structure or use of illegal statements at module scope.",
+        "next_step": "Repair the candidate by ensuring that only imports, immutable constants (e.g., BLOCK_H, BLOCK_W), and function definitions appear at module scope. Move any grid size or shape computation logic into the kernel_function wrapper. Ensure all Triton kernels use only tl.constexpr for compile-time constants and that all loops inside kernels are over compile-time ranges. Resubmit the corrected 2D tiling kernel for measurement."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 4,
+        "calls": 20,
+        "input_tokens": 180860,
+        "output_tokens": 11095,
+        "tokens": 191955
+      }
+    }
+  ],
+  "budget": {
+    "candidate_cap": 4,
+    "call_cap": 20,
+    "token_safety_cap": 500000,
+    "attempts": 4,
+    "calls": 20,
+    "input_tokens": 180860,
+    "output_tokens": 11095,
+    "tokens": 191955
+  }
+}

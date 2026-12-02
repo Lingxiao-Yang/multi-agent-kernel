@@ -1,0 +1,649 @@
+{
+  "status": "complete",
+  "manifest": {
+    "started_utc": "2026-12-02T08:09:40.693404+00:00",
+    "case": {
+      "level": 2,
+      "public_id": 56,
+      "family": "gemm_sigmoid_sum",
+      "output_shape": [
+        128,
+        1
+      ],
+      "dtype": "float32",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "parameter_names": [
+        "linear.weight",
+        "linear.bias"
+      ],
+      "extra_stress_edges": [
+        "alternating_sign"
+      ],
+      "algorithm_directions": [
+        "GEMM with fused nonlinear epilogue then row reduction",
+        "tile-local output partial sums followed by a separate merge, avoiding a full intermediate matrix"
+      ],
+      "id": "level2_56",
+      "problem": "import torch\nimport torch.nn as nn\n\nclass Model(nn.Module):\n    \"\"\"\n    Simple model that performs a matrix multiplication, applies sigmoid, and sums the result.\n    \"\"\"\n    def __init__(self, input_size, hidden_size):\n        super(Model, self).__init__()\n        self.linear = nn.Linear(input_size, hidden_size)\n\n    def forward(self, x):\n        \"\"\"\n        Args:\n            x: Input tensor of shape (batch_size, input_size).\n\n        Returns:\n            Output tensor of shape (batch_size, 1).\n        \"\"\"\n        x = self.linear(x)\n        x = torch.sigmoid(x)\n        x = torch.sum(x, dim=1, keepdim=True)\n        return x\n\nbatch_size = 128\ninput_size = 32768\nhidden_size = 32768\n\ndef get_inputs():\n    return [torch.rand(batch_size, input_size)]\n\ndef get_init_inputs():\n    return [input_size, hidden_size]\n\n\ndef get_benchmark_config():\n    return {'warmup': 2610}\n",
+      "test": "from pathlib import Path\nfrom kernel_study.judge.policy import check_source\n\ncheck_source(Path(__file__).with_name('kernel.py').read_text())\n\nimport torch\nfrom kernel import kernel_function\nfrom kernel_study.tasks import kernelbench\nfrom kernel_study.judge.correctness import check_forward\n\ndef test_kernel():\n    plan = kernelbench.experiment()\n    case = {'level': 2, 'public_id': 56, 'family': 'gemm_sigmoid_sum', 'output_shape': [128, 1], 'dtype': 'float32', 'atol': 0.0001, 'rtol': 0.0001, 'parameter_names': ['linear.weight', 'linear.bias'], 'extra_stress_edges': ['alternating_sign'], 'algorithm_directions': ['GEMM with fused nonlinear epilogue then row reduction', 'tile-local output partial sums followed by a separate merge, avoiding a full intermediate matrix'], 'id': 'level2_56', 'problem': 'import torch\\nimport torch.nn as nn\\n\\nclass Model(nn.Module):\\n    \"\"\"\\n    Simple model that performs a matrix multiplication, applies sigmoid, and sums the result.\\n    \"\"\"\\n    def __init__(self, input_size, hidden_size):\\n        super(Model, self).__init__()\\n        self.linear = nn.Linear(input_size, hidden_size)\\n\\n    def forward(self, x):\\n        \"\"\"\\n        Args:\\n            x: Input tensor of shape (batch_size, input_size).\\n\\n        Returns:\\n            Output tensor of shape (batch_size, 1).\\n        \"\"\"\\n        x = self.linear(x)\\n        x = torch.sigmoid(x)\\n        x = torch.sum(x, dim=1, keepdim=True)\\n        return x\\n\\nbatch_size = 128\\ninput_size = 32768\\nhidden_size = 32768\\n\\ndef get_inputs():\\n    return [torch.rand(batch_size, input_size)]\\n\\ndef get_init_inputs():\\n    return [input_size, hidden_size]\\n\\n\\ndef get_benchmark_config():\\n    return {\\'warmup\\': 2610}\\n'}\n    with torch.no_grad():\n        model, inputs, buffers = kernelbench.task_inputs(case, plan['validation_seeds'][0])\n        check_forward(kernel_function, buffers, model(*inputs), case)\n    return True\n\nif __name__ == '__main__':\n    test_kernel()\n    print('PASS')\n"
+    },
+    "variant": "single-sequential",
+    "seed": 402100,
+    "provider": "llm",
+    "model": "gpt-4.1-2025-04-14",
+    "protocol": {
+      "schema_version": 2,
+      "status": "development-not-frozen",
+      "proposal": "proposal_final.pdf",
+      "candidate_cap": 4,
+      "call_cap": 20,
+      "token_safety_cap": 330231,
+      "max_output_tokens": 4096,
+      "profile_cap": 21,
+      "temperature": 0.7,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "warmup": 10,
+      "timing_repeats": 9,
+      "inner_repeats": 1,
+      "validation_seeds": [
+        101
+      ],
+      "final_validation_seeds": [
+        10001,
+        10002,
+        10003,
+        10004,
+        10005
+      ],
+      "improvement_threshold": 1.01,
+      "target_speedup": 1.1,
+      "worker_timeout_s": 600,
+      "feedback_mode": "timing-and-ncu",
+      "model": "gpt-4.1-2025-04-14",
+      "endpoint": "https://api.openai.com/v1",
+      "input_usd_per_million": 2,
+      "output_usd_per_million": 8,
+      "warmup_ms": 2610,
+      "slow_sample_ratio": 1.05,
+      "shared_api_guidance": "native-triton-2026-11-22-v2",
+      "analyst_roofline": true,
+      "search_space": "native",
+      "shared_ncu_metrics": {
+        "reduce_rows": {
+          "sm__cycles_active.avg": 10117.65,
+          "sm__warps_active.avg.pct_of_peak_sustained_active": 18.22,
+          "launch__occupancy_limit_blocks": 32,
+          "launch__occupancy_limit_registers": 8,
+          "launch__occupancy_limit_shared_mem": 28,
+          "launch__registers_per_thread": 32,
+          "sm__inst_executed.sum": 236160,
+          "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+          "dram__bytes_read.sum": 16784384,
+          "dram__bytes_write.sum": 3261952,
+          "dram__throughput.avg.pct_of_peak_sustained_elapsed": 58.26,
+          "dram__bytes.sum.per_second": 902662824207.49,
+          "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 58.26,
+          "launch__shared_mem_per_block_allocated": 1152,
+          "l1tex__t_sector_hit_rate.pct": 0.0,
+          "l1tex__throughput.avg.pct_of_peak_sustained_active": 23.99,
+          "lts__t_sector_hit_rate.pct": 3.01,
+          "lts__throughput.avg.pct_of_peak_sustained_active": 78.11,
+          "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+          "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+          "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 1.9,
+          "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 80.05,
+          "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 1.76,
+          "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.12,
+          "smsp__sass_average_branch_targets_threads_uniform.pct": 0,
+          "sm__throughput.avg.pct_of_peak_sustained_elapsed": 4.74,
+          "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 58.26
+        }
+      },
+      "ncu_capture": "cuda-profiler-api-v1",
+      "idea_protocol": "independent-ideas-v1",
+      "chain_attempts": [
+        4,
+        4
+      ],
+      "stage_output_caps": {
+        "idea_a": 768,
+        "idea_b": 768,
+        "critic": 768,
+        "implement": 4096,
+        "review": 512
+      },
+      "direction_menu": [
+        "Optimize the GEMM and its bias/sigmoid epilogue as the main algorithmic unit: consider precision-preserving matrix multiplication scheduling, persistent/reused tiles and epilogue fusion. Keep the output reduction correct; justify any precision mode against the strict full-output tests.",
+        "Change the parallel decomposition and intermediate representation: consider tile-local output partial sums followed by a merge, or split-K with a correct merge BEFORE sigmoid. Avoid materializing unnecessary full intermediate tensors; preserve nonlinear operation order and every output."
+      ],
+      "profile_scope_note": "NCU evidence covers only the last launched kernel, not the full multi-kernel operation. Do not extrapolate its roofline or counters to GEMM. End-to-end paired timings govern comparisons; compiler resource records describe each captured JIT kernel.",
+      "attempt_budget_usd": 0.552532
+    },
+    "protocol_hash": "0bd24775b51da3ef91b9ce54a65220f8f54afe91d3b56ce0e6c3354f8f4c4ff6",
+    "case_hash": "a296a5b9cb35115a1c4a2843e2c8da7647c7b8925ec0a6b8959647da86abf7bb",
+    "baseline_hash": "f1a9cc3fe0c6614510381d23904aae14a9e0e777a54ddffdd4917409b3070286",
+    "knowledge_hash": "653c524a5ae7d22f3b27f315a8632987a64483ed0320e9792f2b053197135f19",
+    "environment": {
+      "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+      "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+      "torch": "2.12.1+cu126",
+      "triton": "3.7.1",
+      "cuda": "12.6",
+      "gpu": "NVIDIA A100-PCIE-40GB",
+      "uuid": "d3dd6a45-da8c-51f9-a9ac-2fe834fe5523",
+      "node": "v330-016.ls6.tacc.utexas.edu",
+      "memory_bytes": 42406903808,
+      "capability": [
+        8,
+        0
+      ],
+      "sm_count": 108
+    },
+    "drop_role": null,
+    "drop_category": null,
+    "scheduler_job_id": "3631613",
+    "queue_wait_seconds": null,
+    "code_hashes": {
+      "configs/agent_baseline.json": "efd244ac7844311611c63379cfbcc48f1a643375e549a2d18bb8124e4062115a",
+      "configs/broader_task_screen.json": "95518240f68c4b96c2557dc536637ca075958392edb73f66b6b1b216811babc8",
+      "configs/complementary_repair.json": "842c1fe2af0dc437cc44f9fef3773f834c0749f7d4cd7f03724566ea4c5a5bed",
+      "configs/greedy.json": "7ebba7fff18fe449a82b9de70725885904fcd651ffeeb93df4fb2c5bad78b60a",
+      "configs/idea_task_screen.json": "f143de5784cadd1b45269161541c1bbc0f4be4ddf284cd85fcc60c148b3b703e",
+      "configs/protocol.json": "e0612a531aa6d7cce324c56b4a78e6b97e898b448727d957d97bf4b597866b93",
+      "kernel_study/__init__.py": "7bdb40a3734c78413e9c6bb9da4c721aca54d6e20157de3290196f18a68c861e",
+      "kernel_study/agents/__init__.py": "b33cc3c11bfda9ecdb7c047bd51cd00ad8eeae2c133454e76f3bfb0d488fe5ab",
+      "kernel_study/agents/guidance.py": "d90d5fe5c827e08fde50326234d5b811751dae9f501ccc753510504d853f0530",
+      "kernel_study/agents/ideas.py": "30cd04c0dc484d77a239c4d9cde974f6eb80f14c0a1e5d6db5a40892d5a8fd53",
+      "kernel_study/agents/kernelagent.py": "bcf088024d393452de86f33696c52908a39eebefc1bdf31817c7a2f37d723fc6",
+      "kernel_study/agents/knowledge.py": "be5d0760a6f3a49fc3afa605e6b710806daf67aa00785de6590aac41e66d7be8",
+      "kernel_study/agents/local.py": "dc696e0c8f1ee594f0f86a9d05b2a6aee7ad478e4a47455ff5e3a4e3d18326e1",
+      "kernel_study/agents/structure.py": "f75f0a5823aa5003a24f4433aee85cc9370bb392d71ebacd894bc8395ccde202",
+      "kernel_study/budget.py": "ce150a6571048c55fa2e40e8f432cde765aa7b4757c8d44e75a939604a4156b6",
+      "kernel_study/campaign/__init__.py": "74e75ce325655c931099096ceba2a64417f63d27bff45678a7773eeb38978d34",
+      "kernel_study/campaign/jobs.py": "46ea746a943e2c51bb3467b05b17003570e67bf49d093b67d5945795db29550b",
+      "kernel_study/campaign/portfolio.py": "4dc01b4e327c024a7e5b744e8beb9dd770c804342e80dbfdba5528346f43375b",
+      "kernel_study/campaign/preflight.py": "c4ec531ffdb22f919ad2bf4da4084939e77b050bc77b5e69ea07f8028641228d",
+      "kernel_study/campaign/roles.py": "a0e385c9bc2852ed9f60b35699137a4749ebdf219a0cf19ba1419bf43e5f27e2",
+      "kernel_study/judge/__init__.py": "1dbb4f0ca14855dd182b4d0bd3306595f80201eb105bca7add54d234443ce7ce",
+      "kernel_study/judge/correctness.py": "b8964e75d45a7d30605fc61634c27e965c141e0cc0c0837c0accb74f6e0192cb",
+      "kernel_study/judge/evaluate.py": "728e765d30b1ffa48e1f06ea4d8cd24dd6162b1ee04e968845037d9a921440fd",
+      "kernel_study/judge/policy.py": "3492a33b294ff730d74a024b25d656aa25ae993526446936b8ee6d2a49965c1d",
+      "kernel_study/judge/scoped_ncu.py": "b368e9afc788fb4f55fde7ae19f77a7128d7020bc26bfa2b06c4480a0cf63e2c",
+      "kernel_study/judge/select.py": "e7dccc6f5465eca9bc0bc72d30d7402a7b118566eaff1d998f00fb45bb9bc5dc",
+      "kernel_study/judge/symmetric.py": "ec702bee46bffbb4c7af67c106317a46fc1f3bfee8d55f5c961dcbb9ab56a995",
+      "kernel_study/judge/timing.py": "b15f5e4786b8ee576894ec7f080b0803b384feeecaf38cb44fe76e0be561f07a",
+      "kernel_study/providers.py": "d0d280025d8105549a2862b7675ce5d5b1057b247e8993e91cd02e434d476a34",
+      "kernel_study/records.py": "57029b796bbad3a168308883375d649526ac9c19c2d6156c34ac19ebd6bf365c",
+      "kernel_study/tasks/__init__.py": "4d52e322030365003b0548951e6cc6116ec215f426e067f0bde85351b0a77222",
+      "kernel_study/tasks/baselines/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kernel_study/tasks/baselines/depthwise_conv.py": "3a08e0cd44394cb0793e86d03378c5513fde2f1ab15e3f7eda712de8557b6cc6",
+      "kernel_study/tasks/baselines/gelu.py": "ea89595c75bf44ad1668eae6eb765b3bd5d587c141bf03dd7e6baf95bf69a499",
+      "kernel_study/tasks/baselines/gemm_sigmoid_sum.py": "f1a9cc3fe0c6614510381d23904aae14a9e0e777a54ddffdd4917409b3070286",
+      "kernel_study/tasks/baselines/gemm_sum.py": "4d95c643856ba434b9f53f967f7be8967192433c68d3af8dfe4d84a23c33adb8",
+      "kernel_study/tasks/baselines/layernorm.py": "37f7937591f684ab13199d22ff4609861afdb5f7e7c41df23bac39e80ccf079d",
+      "kernel_study/tasks/baselines/matmul.py": "f9e41154bea9556175f0c45dc10d6ae1e7ad1e4ed9e479d95b266ce283e0b857",
+      "kernel_study/tasks/baselines/matvec.py": "6f4d7a7578e55dd40c5f966cbe8ae9c2317e389fb7a3f15fbfacf7c70ef4a165",
+      "kernel_study/tasks/baselines/overlap_pool.py": "04d5a7819723cca2357cfef67ea308507be7367ca8265928113027f713c10bcb",
+      "kernel_study/tasks/baselines/prefix_sum.py": "2448803975846e1d6c949b6599d610f6292e606ad7491c74ff13a18753519708",
+      "kernel_study/tasks/baselines/rmsnorm.py": "a5caed22cf12b17aa2232b834ab72d9149511675299a752d6a4c0664d757f103",
+      "kernel_study/tasks/baselines/softmax.py": "1b1ff1e691cacad6b077e955c89154ab8a014412b5c866cbca590da3626fe55e",
+      "kernel_study/tasks/kernelbench.py": "314e5a21b8a891441d1fd256ee07f15ed892fe1a57d1946eb993cf83f43f3831",
+      "kernel_study/tasks/starts.py": "e6ad4fcde39167bfdacead333adaf3ac0346dbff4a26cdbefb1c11ca5611c661",
+      "knowledge/cards.json": "0607da1c4e64cb2fe24d3b07d5d5c85a719a9e78aadfa88fbf06f96a864f7fa3",
+      "scripts/diagnose_gemm_sum.py": "d2a3e6fb9154efdd85daca8d85c03fee3c7238eaefe2e6fef3f36efb985952ce",
+      "scripts/ls6_broader_task_screen.sbatch": "2c169d9afd00ffaec98eec9832978c0fcd7970258415a1c063c4938a58ae1961",
+      "scripts/ls6_complementary_repair.sbatch": "960ae7530f24dfc7865711a37c0d83d7db75a9940429facc4ff3dba5dd264470",
+      "scripts/run_broader_task_screen.py": "79996ef4ed59860fa795d0e0ee61f4f1ebbf29b48a30595481cabf6a56a94624",
+      "scripts/run_complementary_repair.py": "1935d8652d5dee5d1a454cd8e46eaf6cac3e28e669697b0dda05ca31d05c68c2",
+      "scripts/run_idea_recovery.py": "03d9190e7fa6dac014d2654c6b9bf2ce308929f22e36652840901a6b00997f5d",
+      "scripts/run_idea_study.py": "e42b528b096f5705a85c8e6af562838cea4209bab305405921d6d8f145cbd938",
+      "scripts/run_independent_ideas.py": "c5161667704b3223972e5f667bb49b5261f57544458d775ffbf7b5a07a26a8f5"
+    }
+  },
+  "stop_reason": "candidate_cap",
+  "budget": {
+    "candidate_cap": 4,
+    "call_cap": 20,
+    "token_safety_cap": 330231,
+    "attempts": 4,
+    "calls": 20,
+    "input_tokens": 146493,
+    "output_tokens": 8729,
+    "tokens": 155222,
+    "committed_usd": 0.36281800000000003,
+    "completed_usd": 0.36281800000000003,
+    "implementation_calls": 4
+  },
+  "profile_invocations": 1,
+  "final": {
+    "candidate_id": 0,
+    "result": {
+      "status": "ok",
+      "environment": {
+        "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+        "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+        "torch": "2.12.1+cu126",
+        "triton": "3.7.1",
+        "cuda": "12.6",
+        "gpu": "NVIDIA A100-PCIE-40GB",
+        "uuid": "d3dd6a45-da8c-51f9-a9ac-2fe834fe5523",
+        "node": "v330-016.ls6.tacc.utexas.edu",
+        "memory_bytes": 42406903808,
+        "capability": [
+          8,
+          0
+        ],
+        "sm_count": 108
+      },
+      "validation": [
+        {
+          "seed": 10001,
+          "edge": "random",
+          "elements": 128,
+          "max_abs_error": 0.001953125,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        },
+        {
+          "seed": 10002,
+          "edge": "random",
+          "elements": 128,
+          "max_abs_error": 0.00390625,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        },
+        {
+          "seed": 10003,
+          "edge": "random",
+          "elements": 128,
+          "max_abs_error": 0.001953125,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        },
+        {
+          "seed": 10004,
+          "edge": "random",
+          "elements": 128,
+          "max_abs_error": 0.001953125,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        },
+        {
+          "seed": 10005,
+          "edge": "random",
+          "elements": 128,
+          "max_abs_error": 0.001953125,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        },
+        {
+          "seed": 10001,
+          "edge": "zeros",
+          "elements": 128,
+          "max_abs_error": 0.000555918479221873,
+          "inputs_unchanged": true,
+          "reference": "fp64",
+          "eager_max_abs_error": 0.000555918479221873
+        },
+        {
+          "seed": 10001,
+          "edge": "constant",
+          "elements": 128,
+          "max_abs_error": 0.0011794193778769113,
+          "inputs_unchanged": true,
+          "reference": "fp64",
+          "eager_max_abs_error": 0.0011794193778769113
+        },
+        {
+          "seed": 10001,
+          "edge": "large",
+          "elements": 128,
+          "max_abs_error": 0.00243454159135581,
+          "inputs_unchanged": true,
+          "reference": "fp64",
+          "eager_max_abs_error": 0.002000608368689427
+        },
+        {
+          "seed": 10001,
+          "edge": "negative",
+          "elements": 128,
+          "max_abs_error": 0.0013338774006115273,
+          "inputs_unchanged": true,
+          "reference": "fp64",
+          "eager_max_abs_error": 0.0013768142234766856
+        },
+        {
+          "seed": 10001,
+          "edge": "alternating_sign",
+          "elements": 128,
+          "max_abs_error": 0.0019331431940372568,
+          "inputs_unchanged": true,
+          "reference": "fp64",
+          "eager_max_abs_error": 0.002060085258563049
+        }
+      ],
+      "validation_seconds": 2.3093138933181763,
+      "first_validation_seconds": 0.5949203055351973,
+      "candidate": {
+        "median_ms": 61.3836784362793,
+        "p25_ms": 61.37651062011719,
+        "p75_ms": 61.38880157470703,
+        "min_ms": 61.36627197265625,
+        "samples_ms": [
+          61.390846252441406,
+          61.36627197265625,
+          61.38265609741211,
+          61.36627197265625,
+          61.37651062011719,
+          61.3836784362793,
+          61.40415954589844,
+          61.38880157470703,
+          61.38675308227539
+        ],
+        "warmup_gpu_ms": 2702.1629333496094,
+        "warmup_pairs": 22,
+        "warmup_median_ms": 61.37753677368164,
+        "slow_sample_threshold_ms": 64.44641361236573,
+        "slow_sample_indices": []
+      },
+      "incumbent": {
+        "median_ms": 61.37958526611328,
+        "p25_ms": 61.37446212768555,
+        "p75_ms": 61.38675308227539,
+        "min_ms": 61.36627197265625,
+        "samples_ms": [
+          61.36627197265625,
+          61.36832046508789,
+          61.44102478027344,
+          61.37446212768555,
+          61.3836784362793,
+          61.37958526611328,
+          61.38675308227539,
+          61.37753677368164,
+          61.38675308227539
+        ],
+        "warmup_gpu_ms": 2702.1629333496094,
+        "warmup_pairs": 22,
+        "warmup_median_ms": 61.37753677368164,
+        "slow_sample_threshold_ms": 64.44641361236573,
+        "slow_sample_indices": []
+      },
+      "paired_speedup": 0.9999333182652085,
+      "confirmed": false,
+      "library_candidate": {
+        "median_ms": 62.697471618652344,
+        "p25_ms": 62.65139389038086,
+        "p75_ms": 64.36863708496094,
+        "min_ms": 62.05235290527344,
+        "samples_ms": [
+          62.697471618652344,
+          64.81407928466797,
+          62.65139389038086,
+          64.36863708496094,
+          62.06361770629883,
+          64.81100463867188,
+          62.66572952270508,
+          64.26112365722656,
+          62.05235290527344
+        ],
+        "warmup_gpu_ms": 2648.21964263916,
+        "warmup_pairs": 33,
+        "warmup_median_ms": 62.679039001464844,
+        "slow_sample_threshold_ms": 65.81299095153808,
+        "slow_sample_indices": []
+      },
+      "library": {
+        "median_ms": 18.097152709960938,
+        "p25_ms": 18.01625633239746,
+        "p75_ms": 18.115583419799805,
+        "min_ms": 17.957887649536133,
+        "samples_ms": [
+          18.01625633239746,
+          18.360319137573242,
+          18.061311721801758,
+          18.152448654174805,
+          18.01420783996582,
+          18.115583419799805,
+          18.097152709960938,
+          18.106367111206055,
+          17.957887649536133
+        ],
+        "warmup_gpu_ms": 2648.21964263916,
+        "warmup_pairs": 33,
+        "warmup_median_ms": 17.983488082885742,
+        "slow_sample_threshold_ms": 18.88266248703003,
+        "slow_sample_indices": []
+      },
+      "compile_first_seconds": 0.8367898724973202,
+      "compile_candidate": {
+        "median_ms": 63.57503890991211,
+        "p25_ms": 62.6431999206543,
+        "p75_ms": 64.39936065673828,
+        "min_ms": 62.057472229003906,
+        "samples_ms": [
+          62.666751861572266,
+          64.90521240234375,
+          62.057472229003906,
+          64.33382415771484,
+          62.0687370300293,
+          64.39936065673828,
+          62.6431999206543,
+          64.8120346069336,
+          63.57503890991211
+        ],
+        "warmup_gpu_ms": 2688.49356842041,
+        "warmup_pairs": 33,
+        "warmup_median_ms": 62.685184478759766,
+        "slow_sample_threshold_ms": 65.81944370269775,
+        "slow_sample_indices": []
+      },
+      "compile": {
+        "median_ms": 18.138111114501953,
+        "p25_ms": 18.085887908935547,
+        "p75_ms": 18.172927856445312,
+        "min_ms": 18.03878402709961,
+        "samples_ms": [
+          18.172927856445312,
+          18.491392135620117,
+          18.151424407958984,
+          18.138111114501953,
+          18.03878402709961,
+          18.07257652282715,
+          18.085887908935547,
+          18.185216903686523,
+          18.134016036987305
+        ],
+        "warmup_gpu_ms": 2688.49356842041,
+        "warmup_pairs": 33,
+        "warmup_median_ms": 18.111488342285156,
+        "slow_sample_threshold_ms": 19.017062759399415,
+        "slow_sample_indices": []
+      },
+      "worker_seconds": 15.358519028872252,
+      "process_seconds": 18.451337250880897
+    },
+    "source": "baseline.py",
+    "interface": "native"
+  },
+  "history": [
+    {
+      "attempt": 1,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "b8c9cdb2a7aecb1674127c44ea8c48d16f97282d8cd343d9e39f5fa52df84ab8",
+      "rationale": "This implementation fuses the row reduction directly into the GEMM epilogue. Each program (block) computes a tile of the output, applies bias and sigmoid immediately, and accumulates the sum of the sigmoid outputs across the tile's N dimension for each row as it computes them. Only the final (batch_size, 1) output is materialized, eliminating the need for an intermediate matrix and the second reduction kernel. Accumulation is done in float32 and proper masking is applied for edge rows/columns. The kernel is launched with a grid over the M (batch) dimension; each program handles a tile of rows. This is a direct implementation of the selected plan and addresses the memory and launch overhead in the incumbent.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "compile_error",
+        "error_type": "CompilationError",
+        "error": "at 35:19:\n            x_ptrs = X + rows[:, None] * K + kk[None, :]\n            w_ptrs = W + cols[None, :] * K + kk[:, None]\n            x_tile = tl.load(x_ptrs, mask_m[:, None] & mask_k[None, :], other=0.0)\n            w_tile = tl.load(w_ptrs, mask_n[None, :] & mask_k[:, None], other=0.0)\n            # x_tile: [BM, BK], w_tile: [BK, BN] => acc: [BM, BN]\n            acc += tl.dot(x_tile, w_tile)\n        # Add bias, apply sigmoid\n        bias_tile = tl.load(Bias + cols, mask_n, other=0.0)\n        out = acc + bias_tile[None, :]\n        out = 1.0 / (1.0 + tl.exp(-out))\n        # Accumulate sum over N for each row\n        acc_sum += tl.sum(out, axis=1, mask=mask_n[None, :])\n                   ^\nTypeError(\"got an unexpected keyword argument 'mask'\")",
+        "worker_seconds": 2.3455355362966657,
+        "process_seconds": 3.5873676678165793
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 330231,
+        "attempts": 1,
+        "calls": 4,
+        "input_tokens": 19748,
+        "output_tokens": 1851,
+        "tokens": 21599
+      },
+      "review": {
+        "diagnosis": "The measured result is a Triton compilation error: TypeError(\"got an unexpected keyword argument 'mask'\") at the use of tl.sum(..., mask=...). The Triton API for tl.sum does not support a mask argument; masking must be handled differently. The remainder of the code correctly attempts to fuse the row reduction into the GEMM epilogue, with appropriate blocking and masking for loads/stores, so the logic is sound except for this API misuse. No further performance or correctness issues are apparent until this is repaired.",
+        "outcome": "The attempt failed at compile time due to an unsupported mask argument for tl.sum. No runtime or output was produced; thus, no performance or correctness can be evaluated.",
+        "next_step": "Refactor the accumulation of the per-row sum to manually mask the output tile before summing. Specifically, zero out or ignore the out-of-bounds columns in 'out' before applying tl.sum over axis=1, so the sum only includes valid columns per row. Remove the mask argument from tl.sum. Ensure that for each row in the tile, only elements where mask_n is true are included in the sum. After this repair, the fused kernel should compile and run as intended."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 330231,
+        "attempts": 1,
+        "calls": 5,
+        "input_tokens": 26947,
+        "output_tokens": 2109,
+        "tokens": 29056
+      }
+    },
+    {
+      "attempt": 2,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "f641f2ef5f4d140589d7c9a06008e2172bad29af7436b6cc9b34ee5cd3e186e0",
+      "rationale": "This implementation directly repairs the previous error by removing the unsupported 'mask' argument from tl.sum and instead manually masking out-of-bounds columns via elementwise multiplication before summing. Specifically, after computing the sigmoid output tile 'out' of shape (BM, BN), we multiply it by mask_n[None, :] (which is shape (1, BN)), so that all out-of-bounds columns are zeroed for each row. Then tl.sum(out, axis=1) correctly accumulates only valid columns for each row. The rest of the kernel structure remains unchanged, with proper boundary masking for loads and stores. The grid covers all rows, and accumulation is in float32 for accuracy. Only the output tensor (batch_size, 1) is materialized, with the kernel fusing the full GEMM, bias, sigmoid, and row reduction. This exactly implements the selected repair plan and aligns with the evidence and Triton API.",
+      "accepted": false,
+      "previous_failure_attempt": 1,
+      "result": {
+        "status": "compile_error",
+        "error_type": "CompilationError",
+        "error": "at 35:34:\n            acc += tl.dot(x_tile, w_tile)\n        bias_tile = tl.load(Bias + cols, mask_n, other=0.0)  # (BN,)\n        out = acc + bias_tile[None, :]  # (BM, BN)\n        out = 1.0 / (1.0 + tl.exp(-out))\n        # Manually mask out-of-bounds columns before summing\n        out = out * mask_n[None, :]\n        acc_sum += tl.sum(out, axis=1)\n    # Store result: only if in bounds\n    for i in range(BM):\n        row_idx = row_off + i\n        if row_idx < M:\n            tl.store(Y + row_idx, acc_sum[i])\n                                  ^\nDid you forget to add @triton.jit ? (`_semantic` argument must be provided outside of JIT functions.)",
+        "worker_seconds": 2.246096362359822,
+        "process_seconds": 3.1357387602329254
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 330231,
+        "attempts": 2,
+        "calls": 9,
+        "input_tokens": 54141,
+        "output_tokens": 3855,
+        "tokens": 57996
+      },
+      "review": {
+        "diagnosis": "The latest attempt fails to compile due to a Triton error: 'Did you forget to add @triton.jit ? (`_semantic` argument must be provided outside of JIT functions.)'. This suggests that the code includes a construct (likely in the result-storing loop or tl.store usage) that Triton's JIT expects to be part of the JIT-compiled function, but which may have been confused by a Python-level for loop or conditional. All device-side numerical and control-flow operations must be in Triton, and the for-loop over BM to store results must be written in a JIT-compatible manner (i.e., not as a Python for loop). The rest of the kernel follows the correct masking and reduction plan, but this implementation error prevents compilation and execution.",
+        "outcome": "The attempt failed at compile time due to improper use of a Python-level for loop (or similar non-JIT-compatible construct) within a Triton kernel. No runtime or result output is available for performance or correctness evaluation.",
+        "next_step": "Refactor the result storing section to use Triton-native vectorized assignment and masking. Replace the explicit Python for loop over BM with a vectorized tl.store using a mask: tl.store(Y + rows, acc_sum, mask_m). This ensures the entire storing operation is JIT-compatible and only writes valid output rows. Ensure all operations within the kernel are expressible with Triton intrinsics and static shapes, and that no Python-level control flow is present inside the @triton.jit kernel."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 330231,
+        "attempts": 2,
+        "calls": 10,
+        "input_tokens": 63081,
+        "output_tokens": 4177,
+        "tokens": 67258
+      }
+    },
+    {
+      "attempt": 3,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "3c9c9c45eddb72091ff0eb907f7c1e532063cb7731ffb6b6f35caabe8970cd29",
+      "rationale": "This implementation directly repairs the previous error by removing all Python-level for-loops and replacing the result storing section with a vectorized Triton tl.store using a proper mask. The per-row accumulation (acc_sum) is stored in one vectorized operation: tl.store(Y + rows, acc_sum, mask_m). All shapes (BM, BN, BK) are static (tl.constexpr). Masking ensures no out-of-bounds memory access. Accumulation is done in float32, preserving numerical accuracy. The kernel is launched with a grid over the M (batch size) dimension, so every row is covered, and only the final (batch_size, 1) output is materialized. The code follows all evidence-driven requirements and Triton API idioms.",
+      "accepted": false,
+      "previous_failure_attempt": 2,
+      "result": {
+        "status": "error",
+        "error_type": "TypeError",
+        "error": "object of type 'int' has no len()",
+        "worker_seconds": 2.4026176519691944,
+        "process_seconds": 3.3388813380151987
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 330231,
+        "attempts": 3,
+        "calls": 14,
+        "input_tokens": 93838,
+        "output_tokens": 5873,
+        "tokens": 99711
+      },
+      "review": {
+        "response_error": "Unterminated string starting at: line 4 column 16 (char 1831)",
+        "stage": "review"
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 330231,
+        "attempts": 3,
+        "calls": 15,
+        "input_tokens": 103437,
+        "output_tokens": 6385,
+        "tokens": 109822
+      }
+    },
+    {
+      "attempt": 4,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "8abc3c958112f02e2dbe3fce240a6a3054dfda6f2f47ff3203d45b03d23115f8",
+      "rationale": "This revision implements the persistent X tile reuse: for each BM-row tile, we load its (BM, BK) block of X once per K iteration, keep it in registers, and then sweep over all BN-column tiles, reusing the same X tile for all BN blocks in that K range. This reduces the number of global memory loads for X by a factor of (N / BN). The nested structure is: for each row tile (BM), for each K tile (BK), load X[BM, BK] once; for all possible column tiles (BN), load W[BN, BK], perform dot, accumulate, apply bias and sigmoid, and sum over BN columns. The per-row sum is accumulated for each BM row. All shapes and masks are constexpr; all loads and stores are masked at boundaries. The kernel launches one program per BM block, covering all rows. This approach implements the evidence-based memory traffic reduction while fixing all previous API and masking issues.",
+      "accepted": false,
+      "previous_failure_attempt": 3,
+      "result": {
+        "status": "error",
+        "error_type": "TypeError",
+        "error": "object of type 'int' has no len()",
+        "worker_seconds": 2.3619641605764627,
+        "process_seconds": 3.718576243147254
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 330231,
+        "attempts": 4,
+        "calls": 19,
+        "input_tokens": 136225,
+        "output_tokens": 8291,
+        "tokens": 144516
+      },
+      "review": {
+        "diagnosis": "The attempt failed with a TypeError: 'object of type 'int' has no len()'. This strongly suggests a Triton kernel API contract violation, typically caused by passing Python ints where Triton expects (BM,)- or (BM,BN)-shaped vectors/tensors, or by using a plain Python integer in a context that expects a sequence or tensor. In the context of the proposed kernel, this likely arises in the use or construction of the mask for loads/stores (mask_m, mask_n, mask_k) or in the handling of rows/cols/kk. Another common cause is attempting to use tl.arange or a mask with a scalar integer extent or with improper shape. All shapes for tl.zeros, tl.arange, etc., must be compile-time constant tuples, and all masking operations must use Triton tensors. This error is unrelated to the tile-reuse optimization itself: it is a syntactic/API error when assembling masks or indexing vectors in Triton.",
+        "outcome": "No compilation or execution occurred, so no performance or correctness results are available. The kernel does not launch due to a Triton API usage error. The persistent X tile reuse optimization is not yet tested.",
+        "next_step": "Audit all uses of tl.arange, tl.zeros, and mask construction to ensure every shape argument is a tuple of compile-time constants (e.g., (BM,), (BM, BN)), not just an int. When constructing masks, ensure they are Triton tensors of the correct shape. For example, mask_m should be shape (BM,), mask_n should be shape (BN,), and you must use broadcasting or explicit expansion to combine them (e.g., mask_m[:, None] & mask_k[None, :]). Check that all indexing (rows, cols, kk) are Triton tensors (from tl.arange) and not Python ints. Specifically, in the kernel, ensure that all shapes and masks passed to tl.load, tl.store, and arithmetic ops are valid Triton tensors of the correct shape. After this audit and repair, rerun the kernel to test the persistent X tile reuse hypothesis."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 330231,
+        "attempts": 4,
+        "calls": 20,
+        "input_tokens": 146493,
+        "output_tokens": 8729,
+        "tokens": 155222
+      }
+    }
+  ],
+  "wall_seconds": 128.5636858874932,
+  "resolved_model": "gpt-4.1-2025-04-14",
+  "scientific_evidence": true,
+  "estimated_inference_usd": 0.36281800000000003,
+  "budget_committed_usd": 0.36281800000000003,
+  "selection": [],
+  "speedup": 1.0
+}

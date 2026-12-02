@@ -1,0 +1,1000 @@
+{
+  "status": "complete",
+  "manifest": {
+    "case": {
+      "level": 2,
+      "public_id": 56,
+      "family": "gemm_sigmoid_sum",
+      "output_shape": [
+        128,
+        1
+      ],
+      "dtype": "float32",
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "parameter_names": [
+        "linear.weight",
+        "linear.bias"
+      ],
+      "extra_stress_edges": [
+        "alternating_sign"
+      ],
+      "algorithm_directions": [
+        "GEMM with fused nonlinear epilogue then row reduction",
+        "tile-local output partial sums followed by a separate merge, avoiding a full intermediate matrix"
+      ],
+      "id": "level2_56",
+      "problem": "import torch\nimport torch.nn as nn\n\nclass Model(nn.Module):\n    \"\"\"\n    Simple model that performs a matrix multiplication, applies sigmoid, and sums the result.\n    \"\"\"\n    def __init__(self, input_size, hidden_size):\n        super(Model, self).__init__()\n        self.linear = nn.Linear(input_size, hidden_size)\n\n    def forward(self, x):\n        \"\"\"\n        Args:\n            x: Input tensor of shape (batch_size, input_size).\n\n        Returns:\n            Output tensor of shape (batch_size, 1).\n        \"\"\"\n        x = self.linear(x)\n        x = torch.sigmoid(x)\n        x = torch.sum(x, dim=1, keepdim=True)\n        return x\n\nbatch_size = 128\ninput_size = 32768\nhidden_size = 32768\n\ndef get_inputs():\n    return [torch.rand(batch_size, input_size)]\n\ndef get_init_inputs():\n    return [input_size, hidden_size]\n\n\ndef get_benchmark_config():\n    return {'warmup': 2610}\n",
+      "test": "from pathlib import Path\nfrom kernel_study.judge.policy import check_source\n\ncheck_source(Path(__file__).with_name('kernel.py').read_text())\n\nimport torch\nfrom kernel import kernel_function\nfrom kernel_study.tasks import kernelbench\nfrom kernel_study.judge.correctness import check_forward\n\ndef test_kernel():\n    plan = kernelbench.experiment()\n    case = {'level': 2, 'public_id': 56, 'family': 'gemm_sigmoid_sum', 'output_shape': [128, 1], 'dtype': 'float32', 'atol': 0.0001, 'rtol': 0.0001, 'parameter_names': ['linear.weight', 'linear.bias'], 'extra_stress_edges': ['alternating_sign'], 'algorithm_directions': ['GEMM with fused nonlinear epilogue then row reduction', 'tile-local output partial sums followed by a separate merge, avoiding a full intermediate matrix'], 'id': 'level2_56', 'problem': 'import torch\\nimport torch.nn as nn\\n\\nclass Model(nn.Module):\\n    \"\"\"\\n    Simple model that performs a matrix multiplication, applies sigmoid, and sums the result.\\n    \"\"\"\\n    def __init__(self, input_size, hidden_size):\\n        super(Model, self).__init__()\\n        self.linear = nn.Linear(input_size, hidden_size)\\n\\n    def forward(self, x):\\n        \"\"\"\\n        Args:\\n            x: Input tensor of shape (batch_size, input_size).\\n\\n        Returns:\\n            Output tensor of shape (batch_size, 1).\\n        \"\"\"\\n        x = self.linear(x)\\n        x = torch.sigmoid(x)\\n        x = torch.sum(x, dim=1, keepdim=True)\\n        return x\\n\\nbatch_size = 128\\ninput_size = 32768\\nhidden_size = 32768\\n\\ndef get_inputs():\\n    return [torch.rand(batch_size, input_size)]\\n\\ndef get_init_inputs():\\n    return [input_size, hidden_size]\\n\\n\\ndef get_benchmark_config():\\n    return {\\'warmup\\': 2610}\\n'}\n    with torch.no_grad():\n        model, inputs, buffers = kernelbench.task_inputs(case, plan['validation_seeds'][0])\n        check_forward(kernel_function, buffers, model(*inputs), case)\n    return True\n\nif __name__ == '__main__':\n    test_kernel()\n    print('PASS')\n"
+    },
+    "condition": "multi-portfolio",
+    "seed": 401,
+    "protocol": {
+      "schema_version": 2,
+      "status": "development-not-frozen",
+      "proposal": "proposal_final.pdf",
+      "candidate_cap": 8,
+      "call_cap": 40,
+      "token_safety_cap": 500000,
+      "max_output_tokens": 4096,
+      "profile_cap": 21,
+      "temperature": 0.7,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "warmup": 10,
+      "timing_repeats": 9,
+      "inner_repeats": 1,
+      "validation_seeds": [
+        101
+      ],
+      "final_validation_seeds": [
+        10001,
+        10002,
+        10003,
+        10004,
+        10005
+      ],
+      "improvement_threshold": 1.01,
+      "target_speedup": 1.1,
+      "worker_timeout_s": 600,
+      "feedback_mode": "timing-and-ncu",
+      "model": "gpt-4.1-2025-04-14",
+      "endpoint": "https://api.openai.com/v1",
+      "input_usd_per_million": 2,
+      "output_usd_per_million": 8,
+      "warmup_ms": 2610,
+      "slow_sample_ratio": 1.05,
+      "shared_api_guidance": "native-triton-2026-11-22-v2",
+      "analyst_roofline": true,
+      "search_space": "native",
+      "shared_ncu_metrics": {
+        "reduce_rows": {
+          "sm__cycles_active.avg": 10117.65,
+          "sm__warps_active.avg.pct_of_peak_sustained_active": 18.22,
+          "launch__occupancy_limit_blocks": 32,
+          "launch__occupancy_limit_registers": 8,
+          "launch__occupancy_limit_shared_mem": 28,
+          "launch__registers_per_thread": 32,
+          "sm__inst_executed.sum": 236160,
+          "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+          "dram__bytes_read.sum": 16784384,
+          "dram__bytes_write.sum": 3261952,
+          "dram__throughput.avg.pct_of_peak_sustained_elapsed": 58.26,
+          "dram__bytes.sum.per_second": 902662824207.49,
+          "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 58.26,
+          "launch__shared_mem_per_block_allocated": 1152,
+          "l1tex__t_sector_hit_rate.pct": 0.0,
+          "l1tex__throughput.avg.pct_of_peak_sustained_active": 23.99,
+          "lts__t_sector_hit_rate.pct": 3.01,
+          "lts__throughput.avg.pct_of_peak_sustained_active": 78.11,
+          "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+          "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+          "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 1.9,
+          "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 80.05,
+          "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 1.76,
+          "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.12,
+          "smsp__sass_average_branch_targets_threads_uniform.pct": 0,
+          "sm__throughput.avg.pct_of_peak_sustained_elapsed": 4.74,
+          "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 58.26
+        }
+      },
+      "ncu_capture": "cuda-profiler-api-v1",
+      "idea_protocol": "independent-ideas-v1",
+      "chain_attempts": [
+        4,
+        4
+      ],
+      "stage_output_caps": {
+        "idea_a": 768,
+        "idea_b": 768,
+        "critic": 768,
+        "implement": 4096,
+        "review": 512
+      },
+      "direction_menu": [
+        "Optimize the GEMM and its bias/sigmoid epilogue as the main algorithmic unit: consider precision-preserving matrix multiplication scheduling, persistent/reused tiles and epilogue fusion. Keep the output reduction correct; justify any precision mode against the strict full-output tests.",
+        "Change the parallel decomposition and intermediate representation: consider tile-local output partial sums followed by a merge, or split-K with a correct merge BEFORE sigmoid. Avoid materializing unnecessary full intermediate tensors; preserve nonlinear operation order and every output."
+      ],
+      "profile_scope_note": "NCU evidence covers only the last launched kernel, not the full multi-kernel operation. Do not extrapolate its roofline or counters to GEMM. End-to-end paired timings govern comparisons; compiler resource records describe each captured JIT kernel."
+    },
+    "code_hashes": {
+      "configs/agent_baseline.json": "efd244ac7844311611c63379cfbcc48f1a643375e549a2d18bb8124e4062115a",
+      "configs/broader_task_screen.json": "95518240f68c4b96c2557dc536637ca075958392edb73f66b6b1b216811babc8",
+      "configs/complementary_repair.json": "842c1fe2af0dc437cc44f9fef3773f834c0749f7d4cd7f03724566ea4c5a5bed",
+      "configs/greedy.json": "7ebba7fff18fe449a82b9de70725885904fcd651ffeeb93df4fb2c5bad78b60a",
+      "configs/idea_task_screen.json": "f143de5784cadd1b45269161541c1bbc0f4be4ddf284cd85fcc60c148b3b703e",
+      "configs/protocol.json": "e0612a531aa6d7cce324c56b4a78e6b97e898b448727d957d97bf4b597866b93",
+      "kernel_study/__init__.py": "7bdb40a3734c78413e9c6bb9da4c721aca54d6e20157de3290196f18a68c861e",
+      "kernel_study/agents/__init__.py": "b33cc3c11bfda9ecdb7c047bd51cd00ad8eeae2c133454e76f3bfb0d488fe5ab",
+      "kernel_study/agents/guidance.py": "d90d5fe5c827e08fde50326234d5b811751dae9f501ccc753510504d853f0530",
+      "kernel_study/agents/ideas.py": "30cd04c0dc484d77a239c4d9cde974f6eb80f14c0a1e5d6db5a40892d5a8fd53",
+      "kernel_study/agents/kernelagent.py": "bcf088024d393452de86f33696c52908a39eebefc1bdf31817c7a2f37d723fc6",
+      "kernel_study/agents/knowledge.py": "be5d0760a6f3a49fc3afa605e6b710806daf67aa00785de6590aac41e66d7be8",
+      "kernel_study/agents/local.py": "dc696e0c8f1ee594f0f86a9d05b2a6aee7ad478e4a47455ff5e3a4e3d18326e1",
+      "kernel_study/agents/structure.py": "f75f0a5823aa5003a24f4433aee85cc9370bb392d71ebacd894bc8395ccde202",
+      "kernel_study/budget.py": "ce150a6571048c55fa2e40e8f432cde765aa7b4757c8d44e75a939604a4156b6",
+      "kernel_study/campaign/__init__.py": "74e75ce325655c931099096ceba2a64417f63d27bff45678a7773eeb38978d34",
+      "kernel_study/campaign/jobs.py": "46ea746a943e2c51bb3467b05b17003570e67bf49d093b67d5945795db29550b",
+      "kernel_study/campaign/portfolio.py": "4dc01b4e327c024a7e5b744e8beb9dd770c804342e80dbfdba5528346f43375b",
+      "kernel_study/campaign/preflight.py": "c4ec531ffdb22f919ad2bf4da4084939e77b050bc77b5e69ea07f8028641228d",
+      "kernel_study/campaign/roles.py": "a0e385c9bc2852ed9f60b35699137a4749ebdf219a0cf19ba1419bf43e5f27e2",
+      "kernel_study/judge/__init__.py": "1dbb4f0ca14855dd182b4d0bd3306595f80201eb105bca7add54d234443ce7ce",
+      "kernel_study/judge/correctness.py": "b8964e75d45a7d30605fc61634c27e965c141e0cc0c0837c0accb74f6e0192cb",
+      "kernel_study/judge/evaluate.py": "728e765d30b1ffa48e1f06ea4d8cd24dd6162b1ee04e968845037d9a921440fd",
+      "kernel_study/judge/policy.py": "3492a33b294ff730d74a024b25d656aa25ae993526446936b8ee6d2a49965c1d",
+      "kernel_study/judge/scoped_ncu.py": "b368e9afc788fb4f55fde7ae19f77a7128d7020bc26bfa2b06c4480a0cf63e2c",
+      "kernel_study/judge/select.py": "e7dccc6f5465eca9bc0bc72d30d7402a7b118566eaff1d998f00fb45bb9bc5dc",
+      "kernel_study/judge/symmetric.py": "ec702bee46bffbb4c7af67c106317a46fc1f3bfee8d55f5c961dcbb9ab56a995",
+      "kernel_study/judge/timing.py": "b15f5e4786b8ee576894ec7f080b0803b384feeecaf38cb44fe76e0be561f07a",
+      "kernel_study/providers.py": "d0d280025d8105549a2862b7675ce5d5b1057b247e8993e91cd02e434d476a34",
+      "kernel_study/records.py": "57029b796bbad3a168308883375d649526ac9c19c2d6156c34ac19ebd6bf365c",
+      "kernel_study/tasks/__init__.py": "4d52e322030365003b0548951e6cc6116ec215f426e067f0bde85351b0a77222",
+      "kernel_study/tasks/baselines/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kernel_study/tasks/baselines/depthwise_conv.py": "3a08e0cd44394cb0793e86d03378c5513fde2f1ab15e3f7eda712de8557b6cc6",
+      "kernel_study/tasks/baselines/gelu.py": "ea89595c75bf44ad1668eae6eb765b3bd5d587c141bf03dd7e6baf95bf69a499",
+      "kernel_study/tasks/baselines/gemm_sigmoid_sum.py": "f1a9cc3fe0c6614510381d23904aae14a9e0e777a54ddffdd4917409b3070286",
+      "kernel_study/tasks/baselines/gemm_sum.py": "4d95c643856ba434b9f53f967f7be8967192433c68d3af8dfe4d84a23c33adb8",
+      "kernel_study/tasks/baselines/layernorm.py": "37f7937591f684ab13199d22ff4609861afdb5f7e7c41df23bac39e80ccf079d",
+      "kernel_study/tasks/baselines/matmul.py": "f9e41154bea9556175f0c45dc10d6ae1e7ad1e4ed9e479d95b266ce283e0b857",
+      "kernel_study/tasks/baselines/matvec.py": "6f4d7a7578e55dd40c5f966cbe8ae9c2317e389fb7a3f15fbfacf7c70ef4a165",
+      "kernel_study/tasks/baselines/overlap_pool.py": "04d5a7819723cca2357cfef67ea308507be7367ca8265928113027f713c10bcb",
+      "kernel_study/tasks/baselines/prefix_sum.py": "2448803975846e1d6c949b6599d610f6292e606ad7491c74ff13a18753519708",
+      "kernel_study/tasks/baselines/rmsnorm.py": "a5caed22cf12b17aa2232b834ab72d9149511675299a752d6a4c0664d757f103",
+      "kernel_study/tasks/baselines/softmax.py": "1b1ff1e691cacad6b077e955c89154ab8a014412b5c866cbca590da3626fe55e",
+      "kernel_study/tasks/kernelbench.py": "314e5a21b8a891441d1fd256ee07f15ed892fe1a57d1946eb993cf83f43f3831",
+      "kernel_study/tasks/starts.py": "e6ad4fcde39167bfdacead333adaf3ac0346dbff4a26cdbefb1c11ca5611c661",
+      "knowledge/cards.json": "0607da1c4e64cb2fe24d3b07d5d5c85a719a9e78aadfa88fbf06f96a864f7fa3",
+      "scripts/diagnose_gemm_sum.py": "d2a3e6fb9154efdd85daca8d85c03fee3c7238eaefe2e6fef3f36efb985952ce",
+      "scripts/ls6_broader_task_screen.sbatch": "2c169d9afd00ffaec98eec9832978c0fcd7970258415a1c063c4938a58ae1961",
+      "scripts/ls6_complementary_repair.sbatch": "960ae7530f24dfc7865711a37c0d83d7db75a9940429facc4ff3dba5dd264470",
+      "scripts/run_broader_task_screen.py": "79996ef4ed59860fa795d0e0ee61f4f1ebbf29b48a30595481cabf6a56a94624",
+      "scripts/run_complementary_repair.py": "1935d8652d5dee5d1a454cd8e46eaf6cac3e28e669697b0dda05ca31d05c68c2",
+      "scripts/run_idea_recovery.py": "03d9190e7fa6dac014d2654c6b9bf2ce308929f22e36652840901a6b00997f5d",
+      "scripts/run_idea_study.py": "e42b528b096f5705a85c8e6af562838cea4209bab305405921d6d8f145cbd938",
+      "scripts/run_independent_ideas.py": "c5161667704b3223972e5f667bb49b5261f57544458d775ffbf7b5a07a26a8f5"
+    },
+    "registration_hash": "11349221870a1db7aa02887da3255af9e0e777cd9436c0878a9f5027cb91ab09"
+  },
+  "final": {
+    "candidate_id": 0,
+    "result": {
+      "status": "ok",
+      "environment": {
+        "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+        "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+        "torch": "2.12.1+cu126",
+        "triton": "3.7.1",
+        "cuda": "12.6",
+        "gpu": "NVIDIA A100-PCIE-40GB",
+        "uuid": "d3dd6a45-da8c-51f9-a9ac-2fe834fe5523",
+        "node": "v330-016.ls6.tacc.utexas.edu",
+        "memory_bytes": 42406903808,
+        "capability": [
+          8,
+          0
+        ],
+        "sm_count": 108
+      },
+      "validation": [
+        {
+          "seed": 10001,
+          "edge": "random",
+          "elements": 128,
+          "max_abs_error": 0.001953125,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        },
+        {
+          "seed": 10002,
+          "edge": "random",
+          "elements": 128,
+          "max_abs_error": 0.00390625,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        },
+        {
+          "seed": 10003,
+          "edge": "random",
+          "elements": 128,
+          "max_abs_error": 0.001953125,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        },
+        {
+          "seed": 10004,
+          "edge": "random",
+          "elements": 128,
+          "max_abs_error": 0.001953125,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        },
+        {
+          "seed": 10005,
+          "edge": "random",
+          "elements": 128,
+          "max_abs_error": 0.001953125,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        },
+        {
+          "seed": 10001,
+          "edge": "zeros",
+          "elements": 128,
+          "max_abs_error": 0.000555918479221873,
+          "inputs_unchanged": true,
+          "reference": "fp64",
+          "eager_max_abs_error": 0.000555918479221873
+        },
+        {
+          "seed": 10001,
+          "edge": "constant",
+          "elements": 128,
+          "max_abs_error": 0.0011794193778769113,
+          "inputs_unchanged": true,
+          "reference": "fp64",
+          "eager_max_abs_error": 0.0011794193778769113
+        },
+        {
+          "seed": 10001,
+          "edge": "large",
+          "elements": 128,
+          "max_abs_error": 0.00243454159135581,
+          "inputs_unchanged": true,
+          "reference": "fp64",
+          "eager_max_abs_error": 0.002000608368689427
+        },
+        {
+          "seed": 10001,
+          "edge": "negative",
+          "elements": 128,
+          "max_abs_error": 0.0013338774006115273,
+          "inputs_unchanged": true,
+          "reference": "fp64",
+          "eager_max_abs_error": 0.0013768142234766856
+        },
+        {
+          "seed": 10001,
+          "edge": "alternating_sign",
+          "elements": 128,
+          "max_abs_error": 0.0019331431940372568,
+          "inputs_unchanged": true,
+          "reference": "fp64",
+          "eager_max_abs_error": 0.002060085258563049
+        }
+      ],
+      "validation_seconds": 2.1829545376822352,
+      "first_validation_seconds": 0.5926842652261257,
+      "candidate": {
+        "median_ms": 61.38163375854492,
+        "p25_ms": 61.37753677368164,
+        "p75_ms": 61.38470458984375,
+        "min_ms": 61.36832046508789,
+        "samples_ms": [
+          61.36832046508789,
+          61.38163375854492,
+          61.37753677368164,
+          61.390846252441406,
+          61.38470458984375,
+          61.3836784362793,
+          61.37241744995117,
+          61.39187240600586,
+          61.37958526611328
+        ],
+        "warmup_gpu_ms": 2700.91263961792,
+        "warmup_pairs": 22,
+        "warmup_median_ms": 61.3836784362793,
+        "slow_sample_threshold_ms": 64.45286235809327,
+        "slow_sample_indices": []
+      },
+      "incumbent": {
+        "median_ms": 61.37446212768555,
+        "p25_ms": 61.37036895751953,
+        "p75_ms": 61.37651062011719,
+        "min_ms": 61.35910415649414,
+        "samples_ms": [
+          61.35910415649414,
+          61.36524963378906,
+          61.37446212768555,
+          61.45945739746094,
+          61.37651062011719,
+          61.37548828125,
+          61.37036895751953,
+          61.3836784362793,
+          61.37036895751953
+        ],
+        "warmup_gpu_ms": 2700.91263961792,
+        "warmup_pairs": 22,
+        "warmup_median_ms": 61.37855911254883,
+        "slow_sample_threshold_ms": 64.44748706817627,
+        "slow_sample_indices": []
+      },
+      "paired_speedup": 0.9998831632457424,
+      "confirmed": false,
+      "library_candidate": {
+        "median_ms": 62.681087493896484,
+        "p25_ms": 62.265342712402344,
+        "p75_ms": 64.85298919677734,
+        "min_ms": 62.127105712890625,
+        "samples_ms": [
+          62.681087493896484,
+          65.1325454711914,
+          62.265342712402344,
+          64.33894348144531,
+          62.127105712890625,
+          64.85298919677734,
+          62.65651321411133,
+          64.97894287109375,
+          62.25715255737305
+        ],
+        "warmup_gpu_ms": 2659.014654159546,
+        "warmup_pairs": 33,
+        "warmup_median_ms": 62.690303802490234,
+        "slow_sample_threshold_ms": 65.82481899261475,
+        "slow_sample_indices": []
+      },
+      "library": {
+        "median_ms": 18.03059196472168,
+        "p25_ms": 18.001920700073242,
+        "p75_ms": 18.127872467041016,
+        "min_ms": 17.97939109802246,
+        "samples_ms": [
+          18.000896453857422,
+          18.305023193359375,
+          18.03059196472168,
+          18.02751922607422,
+          17.97939109802246,
+          18.127872467041016,
+          18.05619239807129,
+          18.181119918823242,
+          18.001920700073242
+        ],
+        "warmup_gpu_ms": 2659.014654159546,
+        "warmup_pairs": 33,
+        "warmup_median_ms": 18.03775978088379,
+        "slow_sample_threshold_ms": 18.93964776992798,
+        "slow_sample_indices": []
+      },
+      "compile_first_seconds": 0.8373865960165858,
+      "compile_candidate": {
+        "median_ms": 63.26579284667969,
+        "p25_ms": 62.39129638671875,
+        "p75_ms": 64.6328353881836,
+        "min_ms": 62.132225036621094,
+        "samples_ms": [
+          63.26579284667969,
+          64.47411346435547,
+          62.37081527709961,
+          64.6328353881836,
+          62.132225036621094,
+          65.1827163696289,
+          62.39129638671875,
+          64.70758056640625,
+          62.847999572753906
+        ],
+        "warmup_gpu_ms": 2659.3423290252686,
+        "warmup_pairs": 33,
+        "warmup_median_ms": 62.701568603515625,
+        "slow_sample_threshold_ms": 65.8366470336914,
+        "slow_sample_indices": []
+      },
+      "compile": {
+        "median_ms": 18.167808532714844,
+        "p25_ms": 18.093055725097656,
+        "p75_ms": 18.302976608276367,
+        "min_ms": 17.975296020507812,
+        "samples_ms": [
+          18.165760040283203,
+          18.536447525024414,
+          18.167808532714844,
+          18.302976608276367,
+          17.975296020507812,
+          18.27225685119629,
+          18.04800033569336,
+          18.556928634643555,
+          18.093055725097656
+        ],
+        "warmup_gpu_ms": 2659.3423290252686,
+        "warmup_pairs": 33,
+        "warmup_median_ms": 18.070528030395508,
+        "slow_sample_threshold_ms": 18.974054431915285,
+        "slow_sample_indices": []
+      },
+      "worker_seconds": 15.211737246252596,
+      "process_seconds": 18.26714708097279
+    },
+    "source": "baseline.py",
+    "interface": "native"
+  },
+  "selection": [
+    {
+      "attempt": 1,
+      "selected": false,
+      "status": "ok",
+      "latency_ms": 197.93101501464844
+    },
+    {
+      "attempt": 5,
+      "selected": false,
+      "status": "ok",
+      "latency_ms": 15712.4609375
+    },
+    {
+      "attempt": 7,
+      "selected": false,
+      "status": "ok",
+      "latency_ms": 135.50079345703125
+    },
+    {
+      "attempt": 8,
+      "selected": false,
+      "status": "ok",
+      "latency_ms": 67.95366668701172
+    }
+  ],
+  "history": [
+    {
+      "attempt": 1,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "7abcaed94f96878d9b4b33787ae11d14a665fcef3290ac48664c0b7660a60d94",
+      "rationale": "This implementation directly fuses the entire computation into a single Triton GEMM kernel: each program instance computes a full output row (dot product over K for each N, applies bias, sigmoid, and reduces across N to a scalar sum), then writes just one float32 value per row. This eliminates the large (128, 32768) intermediate and the need for a second kernel. Masking ensures correct boundary handling. Accumulation is performed in float32 for accuracy. The launch grid is (M,), with each block handling one row. This matches the case's batch=128, hidden=32768. The approach minimizes DRAM traffic and should improve both efficiency and code simplicity.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "d3dd6a45-da8c-51f9-a9ac-2fe834fe5523",
+          "node": "v330-016.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.3740480849519372,
+        "first_validation_seconds": 0.9209122862666845,
+        "candidate": {
+          "median_ms": 197.93714904785156,
+          "p25_ms": 197.9166717529297,
+          "p75_ms": 197.9525146484375,
+          "min_ms": 197.89926147460938,
+          "warmup_gpu_ms": 2852.2199058532715,
+          "warmup_pairs": 11,
+          "warmup_median_ms": 197.92691040039062,
+          "slow_sample_threshold_ms": 207.82325592041016,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 61.38470458984375,
+          "p25_ms": 61.36627197265625,
+          "p75_ms": 61.39494323730469,
+          "min_ms": 61.36217498779297,
+          "warmup_gpu_ms": 2852.2199058532715,
+          "warmup_pairs": 11,
+          "warmup_median_ms": 61.36729431152344,
+          "slow_sample_threshold_ms": 64.43565902709962,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 0.3101222023512318,
+        "confirmed": false,
+        "worker_seconds": 6.8734120586887,
+        "process_seconds": 10.990600097924471
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 1,
+        "calls": 4,
+        "input_tokens": 19387,
+        "output_tokens": 1580,
+        "tokens": 20967
+      },
+      "review": {
+        "diagnosis": "The fused kernel implementation, which performs the GEMM, bias add, sigmoid, and row reduction in a single pass, is functionally correct but underperforms the incumbent by a wide margin. The measured median latency for the fused kernel is 197.94ms, which is over 3x slower than the incumbent's 61.38ms. The incumbent uses two kernels: one for GEMM with fused bias/sigmoid epilogue, followed by a row reduction kernel. Despite eliminating the large intermediate (128, 32768) and minimizing DRAM writes, the fused design is not performant. The likely causes are: (1) severely reduced parallelism due to a launch grid of only 128 program instances (one per row), which is far fewer than the 108 SMs on the A100, severely underutilizing the GPU; (2) poor memory access patterns and low arithmetic intensity per thread/block, as each thread must sequentially process massive K and N dimensions; (3) the incumbent's tiling and 2D grid allow for much more parallelism and better memory coalescing, leading to higher throughput.",
+        "outcome": "Rejected. This fused single-row kernel is much slower than the two-kernel tiled approach, likely due to underutilization of GPU resources and poor memory locality. There is no correctness issue, but the performance regression is severe (>3x slower).",
+        "next_step": "Do not pursue further fusion into a single-row kernel for these shapes. Instead, revisit the incumbent's tiling and grid strategy. Consider approaches that retain a 2D grid to ensure high GPU occupancy, possibly fusing the row reduction into the epilogue of each tile, but parallelizing across both rows and columns. Alternatively, optimize the reduction kernel or its scheduling, but do not reduce parallelism to a single thread per row. Re-examine occupancy, shared memory, and register usage in any new design."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 1,
+        "calls": 5,
+        "input_tokens": 26511,
+        "output_tokens": 1986,
+        "tokens": 28497
+      },
+      "chain": "chain-0",
+      "chain_attempt": 1
+    },
+    {
+      "attempt": 2,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "d0b7f88925da68b827abf696fe7fc0571752d441fb55821db6ddf27027af13fe",
+      "rationale": "This implementation addresses the main bottleneck in the incumbent: the reduction kernel (reduce_rows) is memory-bound and underutilized, as evidenced by its low SM occupancy (just 128 program instances for 128 rows). To increase parallelism and throughput, we redesign the reduction kernel so that each row is reduced cooperatively by a block of threads (e.g., 128 per row). Each thread accumulates a strided subset of the row, writes its partial sum to shared memory, then a block-level reduction computes the final row sum. This is a standard pattern for accelerating large reductions in Triton and CUDA, increasing both occupancy and memory throughput. The wrapper is updated to launch the new kernel. The rest of the pipeline (GEMM with fused bias/sigmoid epilogue) is retained as in the incumbent, since profiling shows it is not the bottleneck. The implementation uses float32 accumulators throughout, as required for precision. All boundaries are masked, and the output shape and API remain unchanged. This kernel increases launch parallelism from 128 to 128 * (threads_per_row), better utilizing the many SMs on the A100 GPU.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "static_rejected",
+        "error": "line 73: unknown wrapper name reduce_row_warped"
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 2,
+        "calls": 9,
+        "input_tokens": 52971,
+        "output_tokens": 4208,
+        "tokens": 57179
+      },
+      "review": {
+        "diagnosis": "The attempt to implement a more parallel reduction kernel failed due to a Triton API error: 'unknown wrapper name reduce_row_warped'. This indicates the kernel function referenced in the kernel launch does not exist or is not defined with the correct signature or name in the code. No performance or correctness measurement was obtained because the code did not compile or run. The root problem is a static API or naming error, not an issue with the parallelization strategy or resource allocation.",
+        "outcome": "Rejected due to static error. No runtime or performance evaluation was possible. The proposed optimization could not be evaluated.",
+        "next_step": "Repair the wrapper/kernel naming and ensure the kernel being launched ('reduce_row_warped') is correctly defined, with the correct function name and signature. Double-check Triton kernel definition and launch syntax. Once the API/naming error is fixed, reattempt the measurement to evaluate the actual performance and correctness of the optimized reduction kernel."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 2,
+        "calls": 10,
+        "input_tokens": 62084,
+        "output_tokens": 4410,
+        "tokens": 66494
+      },
+      "chain": "chain-0",
+      "chain_attempt": 2
+    },
+    {
+      "attempt": 3,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "6a8479cbded2d82cc3a42d1b4059583c932b39f277e2fa2790a41dde45ada838",
+      "rationale": "This module directly repairs the previous static failure. The row reduction kernel is now correctly named reduce_row_blockwise, and all function and launch signatures are consistent and Triton-compliant. Each row is reduced cooperatively by BLOCK=128 threads: each thread accumulates a strided subset of a row, and the final sum is computed efficiently using tl.grouped_reduce, which is the correct primitive for blockwise reductions in Triton. All key arguments (BLOCK, N) are marked tl.constexpr for compile-time specialization. The launch grid is (m, BLOCK), maximizing occupancy for A100's 108 SMs (128 * 128 = 16,384 program instances). All loads are masked via the for-loop range, and float32 accumulators are used throughout for precision. The GEMM kernel remains as in the incumbent, since profiling shows the bottleneck is in the reduction phase. This implementation strictly follows the most promising untested direction per evidence, addressing both the static error and the memory/occupancy bottleneck.",
+      "accepted": false,
+      "previous_failure_attempt": 2,
+      "result": {
+        "status": "compile_error",
+        "error_type": "CompilationError",
+        "error": "at 13:12:\n    # Each (row, thread) reduces a chunk of the row cooperatively\n    row = tl.program_id(0)\n    tid = tl.program_id(1)\n    # Each thread handles a strided subset of the row\n    partial_sum = tl.zeros((), dtype=tl.float32)\n    for col in range(tid, N, BLOCK):\n        partial_sum += tl.load(T + row * N + col)\n    # Blockwise reduction in shared memory\n    # Step 1: write to shared memory (no explicit shared memory in Triton, use local registers and tl.grouped_reduce)\n    # All threads in (row, BLOCK) group cooperate\n    # Use tl.grouped_reduce with 'sum' across the BLOCK threads\n    total = tl.grouped_reduce(partial_sum, tl.sum, group_size=BLOCK)\n            ^\nAttributeError(\"module 'triton.language' has no attribute 'grouped_reduce'\")",
+        "worker_seconds": 2.551856705918908,
+        "process_seconds": 3.5390235017985106
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 3,
+        "calls": 14,
+        "input_tokens": 93878,
+        "output_tokens": 6378,
+        "tokens": 100256
+      },
+      "review": {
+        "diagnosis": "The current attempt failed with a compilation error: AttributeError(\"module 'triton.language' has no attribute 'grouped_reduce'\"). This occurred because the code used a nonexistent Triton primitive (tl.grouped_reduce). Triton 3.7.1 does not provide this function; instead, blockwise reductions must be written explicitly using local memory patterns (e.g., with tl.shared_memory or by accumulating partials in registers followed by an in-block tree reduction across threads). The attempt did correctly increase occupancy by launching (m, BLOCK) = (128, 128) = 16,384 program instances, but the kernel cannot compile or run due to the API misuse. No performance or correctness measurement was obtained.",
+        "outcome": "Rejected due to compilation error (unsupported primitive). The parallel reduction strategy is justified, but the implementation must use only supported Triton primitives for blockwise reduction (e.g., explicit tree reduction using per-thread registers and tl.store/tl.load if shared memory is needed).",
+        "next_step": "Rewrite the reduction kernel to use an explicit blockwise reduction pattern: each thread accumulates a strided subset of the row into a local register, then all threads in the block cooperate using a classic reduction (e.g., loop over powers of two, using tl.broadcast or explicit indexing) to sum the partials. Do not use unsupported primitives like tl.grouped_reduce. Ensure all arguments controlling thread/block count are marked tl.constexpr, and verify masking on all loads/stores. Retain the (m, BLOCK) launch grid to maximize occupancy."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 3,
+        "calls": 15,
+        "input_tokens": 104322,
+        "output_tokens": 6707,
+        "tokens": 111029
+      },
+      "chain": "chain-0",
+      "chain_attempt": 3
+    },
+    {
+      "attempt": 4,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "2cf5e5dc70f8295313206bb8f1f0b89b4d0a6773fd61333c0aab436c57382789",
+      "rationale": "This implementation directly repairs the previous failure, which was due to the use of the non-existent tl.grouped_reduce primitive. Now, the reduction kernel performs a classic intra-block tree reduction using only supported Triton primitives. Each thread in a (row, BLOCK) group accumulates a strided subset of the row into a register. The reduction is then performed using explicit shared memory (tl.shared_memory) and a power-of-two halving loop, with proper masking for out-of-bounds accesses. Only thread 0 writes the final sum. BLOCK and N are marked tl.constexpr, and all loads/stores are masked for safety. The kernel is launched with (m, BLOCK), as required for high occupancy. The rest of the pipeline (GEMM with fused bias/sigmoid epilogue) remains unchanged, since profiling shows that the reduction phase is the bottleneck. This approach maximizes parallelism for the row reduction step and is strictly in line with the evidence and implementation plan.",
+      "accepted": false,
+      "previous_failure_attempt": 3,
+      "result": {
+        "status": "compile_error",
+        "error_type": "CompilationError",
+        "error": "at 9:11:\ndef reduce_row_tree(T, Y, N: tl.constexpr, BLOCK: tl.constexpr):\n    row = tl.program_id(0)\n    tid = tl.program_id(1)\n    # Each thread accumulates its partial sum (strided over the row)\n    partial_sum = tl.zeros((), dtype=tl.float32)\n    for col in range(tid, N, BLOCK):\n        partial_sum += tl.load(T + row * N + col, mask=col < N, other=0)\n    # Allocate shared memory for reduction\n    smem = tl.shared_memory(tl.float32, BLOCK)\n           ^\nAttributeError(\"module 'triton.language' has no attribute 'shared_memory'\")",
+        "worker_seconds": 2.257832469418645,
+        "process_seconds": 3.1454787952825427
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 4,
+        "calls": 19,
+        "input_tokens": 138898,
+        "output_tokens": 8665,
+        "tokens": 147563
+      },
+      "review": {
+        "diagnosis": "The attempt failed with a compilation error: AttributeError(\"module 'triton.language' has no attribute 'shared_memory'\"). This is because there is no supported API for explicit shared memory allocation in Triton 3.7.1 ('tl.shared_memory' does not exist). The correct approach is to perform the intra-block tree reduction using a per-block local array in registers, not device shared memory. Each thread should write its partial sum to a local array (e.g., 'partials = tl.zeros((BLOCK,), dtype=tl.float32)'), then use tl.store/tl.load to that array (which is local to each block, implemented via registers), with classic tree reduction steps and implicit block barriers. Do not use unsupported APIs. The launch grid and classic reduction pattern remain correct.",
+        "outcome": "Rejected due to compilation error from use of non-existent 'tl.shared_memory'. No performance or correctness measurement was obtained. The parallelization and reduction pattern are correct, but implementation must use only supported Triton primitives and patterns.",
+        "next_step": "Rewrite the reduction kernel to use a local array in per-block thread registers for partial sums (e.g., 'partials = tl.zeros((BLOCK,), dtype=tl.float32)'). Each thread writes its partial sum to its slot in the array, then executes the classic log2(BLOCK) reduction with explicit indexing and barriers. Only thread 0 writes the result. Ensure all arguments (BLOCK, N) are constexpr, and all loads/stores are masked. Do not use 'tl.shared_memory' or any unsupported primitive. Launch with (m, BLOCK) grid as before."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 4,
+        "calls": 20,
+        "input_tokens": 149959,
+        "output_tokens": 9002,
+        "tokens": 158961
+      },
+      "chain": "chain-0",
+      "chain_attempt": 4
+    },
+    {
+      "attempt": 5,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "b2d38b16f48fb8d0e895c261a31a2175c091f4adc969421ef953644a76387cdf",
+      "rationale": "This implementation fuses the GEMM, bias addition, sigmoid, and row reduction into a single Triton kernel, as advised. \n\n- Each program instance (block) processes BM rows. For each output hidden unit (column), it computes the dot-product between the input row and the corresponding weight row, using a BK-tiled reduction over K. \n- After summing the dot-product, bias is added, sigmoid applied, and then the result is accumulated into the row sum accumulator. \n- After all hidden units (N) are processed, the accumulator for each row contains the sum over the hidden dimension *after* sigmoid, which is the required output (shape [M, 1]). \n- To minimize memory traffic, no intermediate (M, N) matrix is materialized; only the output vector is written.\n- Masking ensures no out-of-bounds reads/writes at the tensor boundaries. All reduction and accumulation are done in float32 for precision.\n- Tile/block sizes (BM=8, BK=32) are chosen to fit within register/shared memory limits on A100. For M=128 rows, this launches 16 programs, maximizing SM coverage for a memory-bound workload.\n\nThis approach directly implements the plan, reduces global memory movement, and preserves output correctness and precision.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "d3dd6a45-da8c-51f9-a9ac-2fe834fe5523",
+          "node": "v330-016.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 16.880159189924598,
+        "first_validation_seconds": 16.3721158541739,
+        "candidate": {
+          "median_ms": 15712.462890625,
+          "p25_ms": 15710.224609375,
+          "p75_ms": 15717.1484375,
+          "min_ms": 15709.83984375,
+          "warmup_gpu_ms": 15774.095970153809,
+          "warmup_pairs": 1,
+          "warmup_median_ms": 15712.451171875,
+          "slow_sample_threshold_ms": 16498.07373046875,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 61.634559631347656,
+          "p25_ms": 61.418495178222656,
+          "p75_ms": 61.674495697021484,
+          "min_ms": 61.37651062011719,
+          "warmup_gpu_ms": 15774.095970153809,
+          "warmup_pairs": 1,
+          "warmup_median_ms": 61.644798278808594,
+          "slow_sample_threshold_ms": 64.72703819274902,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 0.003922654268804831,
+        "confirmed": false,
+        "worker_seconds": 190.47882553376257,
+        "process_seconds": 192.6337510701269
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 341039,
+        "attempts": 1,
+        "calls": 4,
+        "input_tokens": 19422,
+        "output_tokens": 1922,
+        "tokens": 21344
+      },
+      "review": {
+        "diagnosis": "The proposed single-kernel fused GEMM/bias/sigmoid/sum implementation is drastically slower than the incumbent: median_ms increased from ~61ms to ~15712ms, representing a ~250x slowdown. This is likely due to the kernel's serial iteration over the entire N (hidden_size=32768) dimension per row, with only M/BM=16 program instances launched, massively underutilizing the A100's 108 SMs. The kernel grid is too small, leading to poor parallelism and SM occupancy, and the reduction over N is performed in the innermost loop in device code, serializing work that should be parallelized.",
+        "outcome": "Rejected. The fused kernel fails to leverage available parallelism, resulting in catastrophic performance loss. Output correctness is not explicitly reported as failing, but the timing alone renders the approach unviable. The incumbent, which performs the GEMM and reduction in two kernels with a much larger launch grid, is orders of magnitude faster.",
+        "next_step": "Redesign the fusion approach: Instead of serializing the reduction over N within each kernel instance, parallelize across both M (rows) and N (columns) as in the incumbent, then fuse the sigmoid and reduction across N as a post-GEMM row reduction kernel. Try to fuse bias and sigmoid into the GEMM epilogue to save memory traffic, but do not collapse all N into the inner loop of a single program instance. Consider a two-stage approach: (1) GEMM with fused bias+sigmoid epilogue producing a (M, N) temp, (2) row-wise reduction, as in the incumbent, but with further fusion or tiling improvements to reduce memory bandwidth. Ensure launch grid covers enough SMs for high occupancy."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 341039,
+        "attempts": 1,
+        "calls": 5,
+        "input_tokens": 27016,
+        "output_tokens": 2294,
+        "tokens": 29310
+      },
+      "chain": "chain-1",
+      "chain_attempt": 1
+    },
+    {
+      "attempt": 6,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "7f11a2a0b3ba158984b4f8a8ecf8ab583b31488267aeb975b36adce10fc42d7f",
+      "rationale": "This implementation realizes split-K GEMM to increase parallelism and, potentially, reduce peak memory by not materializing the full (M,N) matrix. The approach divides the K (input_size) dimension into split_k chunks (here, split_k=8 is chosen to balance workspace and parallelism). First, a split-K GEMM kernel computes partial dot-products for each (row, col, split_k) triple and writes to a workspace of shape (M, N, split_k). Next, a merge kernel sums the split_k partials for each (M, N) element, adds bias, applies sigmoid, and (without writing out the full (M,N)), performs the row sum reduction in device code, writing only the final (M,1) output. The order preserves mathematical correctness: partials are summed before sigmoid. All dimensions, masks, and constexprs are carefully managed for Triton. The grid covers enough programs (M*N*split_k) for full GPU occupancy, addressing the previous attempt's underutilization. No host-side numeric work is done; all work is in Triton kernels.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "compile_error",
+        "error_type": "CompilationError",
+        "error": "at 34:15:\n        offs_k = k_off + tl.arange(0, BK)\n        mask_k = offs_k < k_end\n        x = tl.load(X + offs_m[:, None] * K + offs_k[None, :], (offs_m[:, None] < M) & mask_k[None, :], other=0.0)\n        w = tl.load(W + offs_n[None, :] * K + offs_k[:, None], (offs_n[None, :] < N) & mask_k[:, None], other=0.0)\n        acc += tl.dot(x, w, input_precision='ieee')\n    # Write partial result\n    mask_m = offs_m[:, None] < M\n    mask_n = offs_n[None, :] < N\n    mask = mask_m & mask_n\n    for i in range(BM):\n        for j in range(BN):\n            if mask[i, j]:\n               ^\nunsupported tensor index: int32[]",
+        "worker_seconds": 2.3054737178608775,
+        "process_seconds": 3.290795306675136
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 341039,
+        "attempts": 2,
+        "calls": 9,
+        "input_tokens": 55498,
+        "output_tokens": 4750,
+        "tokens": 60248
+      },
+      "review": {
+        "diagnosis": "The latest attempt failed at Triton compilation due to an 'unsupported tensor index: int32[]' error at the point where the code tried to use nested for-loops (over i and j) to index into the output tensor in the split-K GEMM kernel. In Triton, only scalar indices (Python ints or single-value tensors) can be used as indices for tl.store and tl.load, whereas here, i and j are likely 0D tensors (int32[]), which is not supported. The rest of the logic\u2014splitting K among programs, accumulating partial sums, and merging partials with correct nonlinear order\u2014is sound, but this index error prevents the kernel from compiling and running. No runtime or correctness data is available for this attempt.",
+        "outcome": "Rejected due to Triton compilation error. No performance or correctness data was produced. The core split-K parallelization is sound, but failed due to an incorrect use of tensor indices in tl.store.",
+        "next_step": "Repair the split-K GEMM kernel by ensuring that only Python integer indices are used in the nested for-loops for tl.store. Specifically, replace 'for i in range(BM): for j in range(BN): if mask[i, j]: tl.store(...)' with vectorized store logic, or use tl.store with mask and direct tensor indexing (i.e., tl.store(OUT + ... , acc, mask=mask)). This will likely require computing the flattened output offset for the (BM, BN) tile and applying the mask as in standard Triton GEMM kernels. Review all places where tensor indices appear in tl.store or tl.load and ensure compliance with Triton's API. After this fix, re-test for functional correctness and performance."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 341039,
+        "attempts": 2,
+        "calls": 10,
+        "input_tokens": 65581,
+        "output_tokens": 5112,
+        "tokens": 70693
+      },
+      "chain": "chain-1",
+      "chain_attempt": 2
+    },
+    {
+      "attempt": 7,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "62f354a9a125b5b30110376265e29fb2173f4813c9c9b214ff8f054c502aa832",
+      "rationale": "This implementation directly repairs the prior split-K GEMM attempt by replacing the unsupported nested for-loop over tensor indices in tl.store with a vectorized store using only valid Triton index arithmetic. Specifically, after computing the (BM, BN) tile of partial GEMM results, we use a single tl.store with a flattened offset: (offs_m[:, None] * N + offs_n[None, :]) * SPLIT_K_ + pid_sk, and a mask for valid (m,n). This is fully supported in Triton and avoids the previous compilation error. The merge/epilogue kernel is unchanged: it accumulates the split-K partials for each (M, N) element, applies bias and sigmoid, sums rowwise on the fly, and writes only (M,1) outputs. All memory, mask, and grid shape logic is checked to ensure full output coverage and no OOB access. This approach maximizes parallelism (by splitting K and tiling M/N) and preserves correctness. Workspace memory is large but manageable for these shapes on A100.",
+      "accepted": false,
+      "previous_failure_attempt": 2,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "d3dd6a45-da8c-51f9-a9ac-2fe834fe5523",
+          "node": "v330-016.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.3363494398072362,
+        "first_validation_seconds": 0.8704458167776465,
+        "candidate": {
+          "median_ms": 135.52333068847656,
+          "p25_ms": 135.51922607421875,
+          "p75_ms": 135.53152465820312,
+          "min_ms": 135.51820373535156,
+          "warmup_gpu_ms": 2756.9510383605957,
+          "warmup_pairs": 14,
+          "warmup_median_ms": 135.52537536621094,
+          "slow_sample_threshold_ms": 142.3016441345215,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 61.38572692871094,
+          "p25_ms": 61.37651062011719,
+          "p75_ms": 61.39494323730469,
+          "min_ms": 61.37343978881836,
+          "warmup_gpu_ms": 2756.9510383605957,
+          "warmup_pairs": 14,
+          "warmup_median_ms": 61.3836784362793,
+          "slow_sample_threshold_ms": 64.45286235809327,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 0.4529532045653193,
+        "confirmed": false,
+        "worker_seconds": 6.118366661481559,
+        "process_seconds": 8.277774610556662
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 341039,
+        "attempts": 3,
+        "calls": 14,
+        "input_tokens": 99815,
+        "output_tokens": 7509,
+        "tokens": 107324
+      },
+      "review": {
+        "diagnosis": "The previous proposal successfully repaired the Triton API error by vectorizing the split-K GEMM tile store, resulting in a working kernel. However, the measured performance is substantially worse than the incumbent: median 135.5 ms vs. incumbent's 61.4 ms (paired speedup ~0.45x). This approach launches many more programs (triton.cdiv(M,BM) * triton.cdiv(N,BN) * split_k = 16 * 1024 * 8 = 131072) and increases workspace memory, but does not improve overall throughput. The split-K merge kernel introduces additional global memory reads and writes, increasing memory traffic. Given the incumbent is already memory-bound (confirmed by roofline, 58% of peak bandwidth), the extra workspace and memory movement from split-K outweighs any gain from increased parallelism or occupancy. No correctness issues were observed; output was valid.",
+        "outcome": "Rejected. The split-K GEMM with vectorized store executes correctly but is more than 2x slower than the incumbent and uses significantly more device memory. There is no performance or accuracy win over the two-stage GEMM+fused-epilogue baseline.",
+        "next_step": "Do not pursue split-K for this problem size on this hardware: the overhead from additional memory traffic and workspace outweighs any parallelism gain. Refocus on optimizing the fused GEMM+epilogue kernel: consider tuning tile sizes, increasing num_warps, or merging the row reduction into the epilogue for better cache usage. Only revisit split-K if evidence shows the main kernel is compute/occupancy-bound and cannot saturate the GPU. For further improvement, profile the incumbent's GEMM kernel for tile size, shared memory, and occupancy tradeoffs."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 341039,
+        "attempts": 3,
+        "calls": 15,
+        "input_tokens": 111535,
+        "output_tokens": 7881,
+        "tokens": 119416
+      },
+      "chain": "chain-1",
+      "chain_attempt": 3
+    },
+    {
+      "attempt": 8,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "440d0af9a4964d90502ebc50e5f0f36bc98e305390e394ed0c0fe491188a5bb0",
+      "rationale": "This implementation directly follows the accepted tuning direction: increase GEMM tile sizes (BM=32, BN=128, BK=64) and num_warps=8, while retaining the two-stage structure with a fused bias+sigmoid epilogue in the GEMM. The reduction kernel is unchanged, as it is already parallel and bandwidth-efficient. With these larger tiles and more warps, the GEMM kernel should make better use of the A100's memory bandwidth and register/shmem resources, potentially reducing the number of programs launched (to 4x256=1024) but increasing per-block work and memory coalescing. All masks, strides, and edge-handling are carefully retained. Output correctness, coverage, and precision are as in the incumbent. Only tile sizes, num_warps, and BK are changed; this is a minimal, measured tuning step aligned with the advisor's plan.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "d3dd6a45-da8c-51f9-a9ac-2fe834fe5523",
+          "node": "v330-016.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.5160088641569018,
+        "first_validation_seconds": 1.0249732760712504,
+        "candidate": {
+          "median_ms": 67.95673370361328,
+          "p25_ms": 67.95366668701172,
+          "p75_ms": 67.96083068847656,
+          "min_ms": 67.94649505615234,
+          "warmup_gpu_ms": 2716.827663421631,
+          "warmup_pairs": 21,
+          "warmup_median_ms": 68.0284194946289,
+          "slow_sample_threshold_ms": 71.42984046936036,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 61.38982391357422,
+          "p25_ms": 61.37958526611328,
+          "p75_ms": 61.42259216308594,
+          "min_ms": 61.35808181762695,
+          "warmup_gpu_ms": 2716.827663421631,
+          "warmup_pairs": 21,
+          "warmup_median_ms": 61.37958526611328,
+          "slow_sample_threshold_ms": 64.44856452941895,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 0.903366312179158,
+        "confirmed": false,
+        "worker_seconds": 5.594253127463162,
+        "process_seconds": 7.739941455423832
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 341039,
+        "attempts": 4,
+        "calls": 19,
+        "input_tokens": 150120,
+        "output_tokens": 9708,
+        "tokens": 159828
+      },
+      "review": {
+        "diagnosis": "The proposal implemented a larger-tile GEMM kernel (BM=32, BN=128, BK=64, num_warps=8), retaining the two-stage structure with a fused bias+sigmoid epilogue, and preserved the bandwidth-efficient reduction kernel. The measured performance is a median of 67.96 ms, whereas the incumbent achieves 61.39 ms (paired speedup ~0.90x). Thus, this tuning step is slower than the incumbent. The rationale for tuning was to improve memory coalescing and intra-block data reuse, but for this problem and hardware (A100, batch M=128, very large K=N=32768), the operation remains clearly memory-bound. The number of programs launched was reduced (from 2048 to 1024), which may have decreased GPU occupancy and parallel memory requests, outweighing any benefit from larger tiles. Register/shared memory usage was not exceeded, but the change did not reduce the memory bottleneck.",
+        "outcome": "Rejected. The tuned kernel is functionally correct but slower than the incumbent by about 10%. No improvement in memory bandwidth utilization or latency was achieved. The incumbent's smaller tiles and higher grid size better match the A100's hardware for this shape, saturating more SMs and overlapping memory more effectively.",
+        "next_step": "Restore the incumbent's tile sizes and grid shape, as they provide better latency for this memory-bound workload. If further improvement is needed, consider strategies that overlap the reduction stage with the GEMM output (e.g., pipelined tilewise reductions or double-buffering), or profile the reduction kernel for further bandwidth optimization. Avoid further increases in tile size or reductions in grid size unless profiling shows occupancy or memory throughput is suboptimal."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 341039,
+        "attempts": 4,
+        "calls": 20,
+        "input_tokens": 162348,
+        "output_tokens": 10074,
+        "tokens": 172422
+      },
+      "chain": "chain-1",
+      "chain_attempt": 4
+    }
+  ],
+  "chains": [
+    {
+      "directory": "chain-0",
+      "status": "complete"
+    },
+    {
+      "directory": "chain-1",
+      "status": "complete"
+    }
+  ],
+  "usage": [
+    {
+      "calls": 20,
+      "attempts": 4,
+      "input_tokens": 149959,
+      "output_tokens": 9002,
+      "committed_usd": 0.37193400000000004,
+      "completed_usd": 0.37193400000000004
+    },
+    {
+      "calls": 20,
+      "attempts": 4,
+      "input_tokens": 162348,
+      "output_tokens": 10074,
+      "committed_usd": 0.405288,
+      "completed_usd": 0.405288
+    }
+  ],
+  "committed_usd": 0.7772220000000001,
+  "estimated_usd": 0.7772220000000001,
+  "wall_seconds": 1193.6399434050545,
+  "speedup": 1.0
+}

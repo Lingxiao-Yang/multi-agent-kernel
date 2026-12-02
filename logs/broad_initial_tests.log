@@ -1,0 +1,28 @@
+........................................................................ [ 25%]
+........................................................................ [ 50%]
+........................................................................ [ 76%]
+..F.................................................................     [100%]
+=================================== FAILURES ===================================
+_____________ test_common_referee_checks_modules_before_evaluation _____________
+
+tmp_path = PosixPath('/tmp/broad-initial-20261202/test_common_referee_checks_mod0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a0f411ce030>
+
+    def test_common_referee_checks_modules_before_evaluation(tmp_path, monkeypatch):
+        seen = []
+        monkeypatch.setattr(worker, 'evaluate', lambda r: seen.append(r) or {'status':'ok'})
+        req, out, module = (tmp_path/name for name in ('request.json','output.json','candidate.py'))
+        monkeypatch.setattr(sys, 'argv', ['worker', str(req), str(out)])
+        write_json(req, {'case':{'public_id':4},'source':str(module),'interface':'native'})
+        module.write_text(start({'family':'matvec'}))
+        worker.main()
+>       assert read_json(out)['status']=='ok'
+E       AssertionError: assert 'error' == 'ok'
+E         
+E         - ok
+E         + error
+
+tests/judge/test_evaluate.py:19: AssertionError
+=========================== short test summary info ============================
+FAILED tests/judge/test_evaluate.py::test_common_referee_checks_modules_before_evaluation
+1 failed, 283 passed, 15 deselected in 55.52s

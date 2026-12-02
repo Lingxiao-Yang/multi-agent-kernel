@@ -1,0 +1,559 @@
+{
+  "incumbent": {
+    "rationale": "This revision directly implements the vectorized store pattern for the partial row sums in the first kernel, as prescribed by both the advice and the evidence. The previous compile error was due to using a constexpr loop variable to index a runtime tensor, which Triton does not support. Instead, after accumulating the per-row (BM,) partial sums, we store all BM results at once using tl.store with a vector of indices (row_off * n_part + pid_n) and a vector mask (mask_m), which are both runtime tensors. The rest of the kernel remains unchanged: we retain the 2D tiling, masking, workspace layout, and separate reduction kernel. This ensures full output coverage, preserves accuracy, and is compatible with Triton JIT requirements. No host-side numerical work is performed; all reductions and casting are in Triton device code. Tile sizes remain (BM=8, BN=32, BK=32) to maintain high occupancy for the A100. This change directly addresses the prior cause of compilation failure and implements the most promising untested direction.",
+    "source": "/scratch/11957/sheep_in_clouds/complementary-repair-recovery-20261202/study/campaign/case-56-seed-402/single-portfolio/chain-0/candidate_004.py",
+    "id": 4,
+    "parent_id": 0,
+    "result": {
+      "status": "ok",
+      "environment": {
+        "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+        "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+        "torch": "2.12.1+cu126",
+        "triton": "3.7.1",
+        "cuda": "12.6",
+        "gpu": "NVIDIA A100-PCIE-40GB",
+        "uuid": "d3dd6a45-da8c-51f9-a9ac-2fe834fe5523",
+        "node": "v330-016.ls6.tacc.utexas.edu",
+        "memory_bytes": 42406903808,
+        "capability": [
+          8,
+          0
+        ],
+        "sm_count": 108
+      },
+      "validation": [
+        {
+          "seed": 101,
+          "edge": "random",
+          "elements": 128,
+          "max_abs_error": 0.0283203125,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        }
+      ],
+      "validation_seconds": 2.1228695269674063,
+      "first_validation_seconds": 1.6806742204353213,
+      "candidate": {
+        "median_ms": 25.050111770629883,
+        "p25_ms": 24.94976043701172,
+        "p75_ms": 27.460607528686523,
+        "min_ms": 24.637439727783203,
+        "samples_ms": [
+          24.637439727783203,
+          24.90163230895996,
+          27.474943161010742,
+          24.94976043701172,
+          27.460607528686523,
+          25.050111770629883,
+          27.671552658081055,
+          24.965120315551758,
+          27.11039924621582
+        ],
+        "warmup_gpu_ms": 2649.9584045410156,
+        "warmup_pairs": 29,
+        "warmup_median_ms": 24.91801643371582,
+        "slow_sample_threshold_ms": 26.163917255401614,
+        "slow_sample_indices": [
+          2,
+          4,
+          6,
+          8
+        ]
+      },
+      "incumbent": {
+        "median_ms": 65.24723052978516,
+        "p25_ms": 62.39129638671875,
+        "p75_ms": 68.569091796875,
+        "min_ms": 62.28684616088867,
+        "samples_ms": [
+          65.24723052978516,
+          62.39129638671875,
+          67.81747436523438,
+          62.36979293823242,
+          68.569091796875,
+          62.862335205078125,
+          68.65510559082031,
+          62.28684616088867,
+          68.89676666259766
+        ],
+        "warmup_gpu_ms": 2649.9584045410156,
+        "warmup_pairs": 29,
+        "warmup_median_ms": 66.21695709228516,
+        "slow_sample_threshold_ms": 69.52780494689942,
+        "slow_sample_indices": []
+      },
+      "paired_speedup": 2.6046682396956236,
+      "confirmed": true,
+      "confirmation": {
+        "candidate": {
+          "median_ms": 25.170944213867188,
+          "p25_ms": 24.584192276000977,
+          "p75_ms": 27.54047966003418,
+          "min_ms": 24.52275276184082,
+          "samples_ms": [
+            25.170944213867188,
+            24.584192276000977,
+            27.494400024414062,
+            24.5350399017334,
+            27.589632034301758,
+            24.596479415893555,
+            27.54047966003418,
+            24.52275276184082,
+            27.827199935913086
+          ],
+          "warmup_gpu_ms": 2623.9416370391846,
+          "warmup_pairs": 29,
+          "warmup_median_ms": 24.604671478271484,
+          "slow_sample_threshold_ms": 25.83490505218506,
+          "slow_sample_indices": [
+            2,
+            4,
+            6,
+            8
+          ]
+        },
+        "incumbent": {
+          "median_ms": 64.8806381225586,
+          "p25_ms": 62.712833404541016,
+          "p75_ms": 67.90758514404297,
+          "min_ms": 62.47321701049805,
+          "samples_ms": [
+            64.8806381225586,
+            62.73740768432617,
+            68.35404968261719,
+            62.501888275146484,
+            68.07347106933594,
+            62.712833404541016,
+            67.90758514404297,
+            62.47321701049805,
+            67.8809585571289
+          ],
+          "warmup_gpu_ms": 2623.9416370391846,
+          "warmup_pairs": 29,
+          "warmup_median_ms": 65.97529602050781,
+          "slow_sample_threshold_ms": 69.27406082153321,
+          "slow_sample_indices": []
+        }
+      },
+      "worker_seconds": 9.345890608616173,
+      "process_seconds": 11.573544962331653,
+      "profile": {
+        "mode": "compiler-resources-and-ncu",
+        "kernels": [
+          {
+            "registers_per_thread": 40,
+            "spills": 0,
+            "shared_bytes": 10240,
+            "num_warps": 8
+          },
+          {
+            "registers_per_thread": 31,
+            "spills": 0,
+            "shared_bytes": 0,
+            "num_warps": 4
+          }
+        ],
+        "ncu": {
+          "metrics": {
+            "row_reduce_workspace": {
+              "sm__cycles_active.avg": 27646.31,
+              "sm__warps_active.avg.pct_of_peak_sustained_active": 7.53,
+              "launch__occupancy_limit_blocks": 32,
+              "launch__occupancy_limit_registers": 16,
+              "launch__occupancy_limit_shared_mem": 32,
+              "launch__registers_per_thread": 31,
+              "sm__inst_executed.sum": 1055488,
+              "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+              "dram__bytes_read.sum": 560256,
+              "dram__bytes_write.sum": 201856,
+              "dram__throughput.avg.pct_of_peak_sustained_elapsed": 1.1,
+              "dram__bytes.sum.per_second": 17133812949.64,
+              "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 1.1,
+              "launch__shared_mem_per_block_allocated": 1024,
+              "l1tex__t_sector_hit_rate.pct": 96.85,
+              "l1tex__throughput.avg.pct_of_peak_sustained_active": 17.58,
+              "lts__t_sector_hit_rate.pct": 58.13,
+              "lts__throughput.avg.pct_of_peak_sustained_active": 1.81,
+              "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+              "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 12.5,
+              "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 0.15,
+              "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 80.6,
+              "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 0.0,
+              "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.03,
+              "smsp__sass_average_branch_targets_threads_uniform.pct": 0,
+              "sm__throughput.avg.pct_of_peak_sustained_elapsed": 14.33,
+              "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 14.33
+            }
+          },
+          "roofline": {
+            "compute_sol_pct": 14.33,
+            "memory_sol_pct": 14.33,
+            "efficiency_pct": 14.33,
+            "at_roofline": false,
+            "headroom_pct": 85.67,
+            "bottleneck": "underutilized",
+            "uses_tensor_cores": false,
+            "warnings": []
+          },
+          "kernel_selection": "last"
+        }
+      }
+    }
+  },
+  "history": [
+    {
+      "attempt": 1,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "8a2776ee07ebbe5834616a9d023f7305aa9bcda76b37835f8997448eebb77907",
+      "rationale": "This implementation fuses the GEMM, bias addition, sigmoid activation, and row-wise reduction (sum across N) into a single Triton kernel, as per the selected proposal and implementation plan. Each block computes a tile of the output for BM rows and iterates over N in BN-sized tiles, accumulating the sum of sigmoid-activated outputs for each row without ever materializing the large (128, 32768) intermediate matrix. The reduction is performed immediately after applying the sigmoid, ensuring mathematical correctness. Masking is used at all boundaries, and accumulation is done in float32 for accuracy. Tile sizes BM=16, BN=128, and BK=32 are chosen to balance occupancy and resource usage on A100, but can be tuned further. Only the (128, 1) output is allocated. The kernel_function wrapper allocates output, sets up launch parameters, and leaves inputs unchanged.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "d3dd6a45-da8c-51f9-a9ac-2fe834fe5523",
+          "node": "v330-016.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 2.2803655210882425,
+        "first_validation_seconds": 1.8280306570231915,
+        "candidate": {
+          "median_ms": 1017.0521850585938,
+          "p25_ms": 1017.0408935546875,
+          "p75_ms": 1017.0972290039062,
+          "min_ms": 1017.0337524414062,
+          "warmup_gpu_ms": 3235.5071716308594,
+          "warmup_pairs": 3,
+          "warmup_median_ms": 1017.0623779296875,
+          "slow_sample_threshold_ms": 1067.9154968261719,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 61.43180847167969,
+          "p25_ms": 61.37343978881836,
+          "p75_ms": 61.4389762878418,
+          "min_ms": 61.36729431152344,
+          "warmup_gpu_ms": 3235.5071716308594,
+          "warmup_pairs": 3,
+          "warmup_median_ms": 61.42668914794922,
+          "slow_sample_threshold_ms": 64.49802360534669,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 0.06040182536763393,
+        "confirmed": false,
+        "worker_seconds": 16.36093162652105,
+        "process_seconds": 18.6274934373796
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 1,
+        "calls": 4,
+        "input_tokens": 19567,
+        "output_tokens": 1828,
+        "tokens": 21395
+      },
+      "review": {
+        "diagnosis": "The fused kernel implementation correctly combines GEMM, bias addition, sigmoid activation, and row-wise reduction into a single Triton kernel, which matches the mathematical requirements of the task. However, the measured performance is drastically worse than the incumbent: median latency increased from ~61 ms (two-kernel approach) to ~1017 ms (fused approach), a >16x regression. The implementation avoids materializing the large intermediate matrix, but the performance degradation indicates a major resource or scheduling inefficiency. Likely causes include: (1) insufficient parallelism due to a grid of only 8 program instances (BM=16, m=128 \u2192 grid 8), which underutilizes the 108 SMs of the A100; (2) excessive register/shared memory usage per block, causing low occupancy; (3) possible triton.kernel launch parameter or tile size mismatch for this hardware/problem size. The reduction logic and masking appear correct, and output shape and accuracy are preserved.",
+        "outcome": "Severe performance regression: 1017 ms vs. 61 ms incumbent. The fused approach is mathematically valid but grossly underutilizes the GPU due to an undersized launch grid (only 8 blocks for 108 SMs), causing the kernel to run serially on most of the device. No evidence of correctness or resource errors, but drastic inefficiency.",
+        "next_step": "Increase parallelism by dividing the row tile size (BM) to a smaller value (e.g., BM=4 or 8), so that the launch grid is (m // BM,) = 16 or 32, better matching the 108 SMs and increasing concurrent execution. Consider 2D tiling (over both M and N or splitting M further if possible) for even higher occupancy and memory throughput. Profile register and shared memory usage per block after this change to ensure no excessive resource contention. After grid repair, retest for performance; only tune tile sizes after verifying correct GPU saturation."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 1,
+        "calls": 5,
+        "input_tokens": 26970,
+        "output_tokens": 2241,
+        "tokens": 29211
+      }
+    },
+    {
+      "attempt": 2,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "2b45895683dcc02cb76b30d092e19e139b9ba3470313a89d542903e1e532d455",
+      "rationale": "Previous attempts failed due to severe underutilization of GPU resources: with M=128 and a row tile BM=16, only 8 programs were launched on 108 SMs, resulting in >16x slower performance than the incumbent. The selected direction is to adopt a 2D tiling approach, splitting the computation into tiles of size (BM, BN) over both M and N, so each program instance computes a (BM, BN) submatrix, accumulates per-row partial sums (across BN columns) after GEMM+bias+sigmoid, and writes these to a workspace of shape [M, n_part] (n_part = N//BN). A second kernel then reduces each row's partials to produce the final output. This approach yields a grid of (M//BM, N//BN) = (16, 1024) = 16384 programs, matching the A100's SM count and maximizing occupancy. All masking and accumulation is handled in float32 for correctness. This design avoids materializing the full [M,N] output, keeping only modest workspace for partial sums. The implementation strictly adheres to the proposal, with careful masking at boundaries and launch parameters tuned for the actual input shapes.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "compile_error",
+        "error_type": "CompilationError",
+        "error": "at 47:16:\n        # We'll do x_tile @ w_tile^T\n        acc += tl.dot(x_tile, tl.trans(w_tile))\n    # Add bias and apply sigmoid\n    bias_tile = tl.load(Bias + col_off, mask_n, other=0).to(tl.float32)\n    acc = acc + bias_tile[None, :]\n    acc = 1.0 / (1.0 + tl.exp(-acc))\n    # For each row (BM), sum across BN (columns)\n    partial_row_sum = tl.sum(acc, axis=1)\n    # Store per-row partial to workspace [M, n_part], where n_part = N//BN\n    # Each program handles a specific (row, part) pair\n    for i in range(0, BM):\n        m_idx = row_off[i]\n                ^\nDid you forget to add @triton.jit ? (`_semantic` argument must be provided outside of JIT functions.)",
+        "worker_seconds": 2.2710528867319226,
+        "process_seconds": 3.230492142960429
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 2,
+        "calls": 9,
+        "input_tokens": 55435,
+        "output_tokens": 4544,
+        "tokens": 59979
+      },
+      "review": {
+        "diagnosis": "The most recent attempt failed due to a Triton compilation error caused by an illegal use of a Python for loop inside a Triton kernel: the loop iterating over BM (for i in range(0, BM):) is not allowed unless BM is a tl.constexpr and the loop is fully unrolled at compile time. Triton kernels require that loop bounds inside kernels be static (i.e., known at compile time), and such loops must use tl.static_range or be written in a way that is compatible with JIT requirements. The rest of the kernel logic and the tiling strategy, grid setup, and workspace management all follow the chosen proposal and are conceptually correct. No performance or correctness measurements were made because the code did not compile.",
+        "outcome": "No performance or correctness result: compile-time error. The kernel did not launch due to a forbidden dynamic for loop inside the Triton kernel. No change to output coverage or algorithmic plan, but the implementation must be repaired for Triton JIT constraints.",
+        "next_step": "Repair the Triton kernel by replacing the Python for loop over BM ('for i in range(0, BM):') with 'for i in tl.static_range(0, BM):', which is supported and unrolled at compile time. Ensure BM is passed as a tl.constexpr. Double-check that all such static tile-size loops use tl.static_range and that all index calculations are valid for the given grid/tile layout. After this fix, rerun the kernel to obtain performance and correctness measurements."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 2,
+        "calls": 10,
+        "input_tokens": 65322,
+        "output_tokens": 4867,
+        "tokens": 70189
+      }
+    },
+    {
+      "attempt": 3,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "d6828bc574b207fac2323363427909f8e1dc32cc91501dfc02e8d2097a372c33",
+      "rationale": "This implementation directly repairs the previous compile error by replacing the dynamic for loop over BM in gemm_sigmoid_sum_tile with a static unrolled loop via tl.static_range, and ensures BM is a tl.constexpr. All other loops over tile sizes are checked and use tl.static_range if needed. The two-kernel structure is unchanged: the first kernel computes tile-local partial row sums (GEMM + bias + sigmoid + per-row sum over BN), storing to a workspace of shape [M, n_part]; the second kernel merges these partials into the final row sum. All loads/stores are masked at boundaries. This adheres strictly to the implementation plan, ensures Triton JIT compatibility, covers the entire [M, N] output, and keeps numerical accumulation in float32. No changes are made to tiling or dataflow beyond this necessary fix.",
+      "accepted": false,
+      "previous_failure_attempt": 2,
+      "result": {
+        "status": "compile_error",
+        "error_type": "CompilationError",
+        "error": "at 47:16:\n        # We'll do x_tile @ w_tile^T\n        acc += tl.dot(x_tile, tl.trans(w_tile))\n    # Add bias and apply sigmoid\n    bias_tile = tl.load(Bias + col_off, mask_n, other=0).to(tl.float32)\n    acc = acc + bias_tile[None, :]\n    acc = 1.0 / (1.0 + tl.exp(-acc))\n    # For each row (BM), sum across BN (columns)\n    partial_row_sum = tl.sum(acc, axis=1)\n    # Store per-row partial to workspace [M, n_part], where n_part = N//BN\n    # Each program handles a specific (row, part) pair\n    for i in tl.static_range(0, BM):\n        m_idx = row_off[i]\n                ^\nunsupported tensor index: constexpr[0]",
+        "worker_seconds": 2.2001737654209137,
+        "process_seconds": 3.0993064753711224
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 3,
+        "calls": 14,
+        "input_tokens": 99070,
+        "output_tokens": 6961,
+        "tokens": 106031
+      },
+      "review": {
+        "diagnosis": "The latest attempt failed to compile due to an unsupported usage of a constexpr-based tensor index: the code tries to use a tl.constexpr (from tl.static_range) to index a 1D tensor (row_off[i]) inside the kernel, but Triton's JIT does not fully support using constexpr loop variables as indices into tensors in this way. This is a subtle limitation of Triton's static_range: while the loop unrolls, the index variable 'i' is a compile-time constant, not a runtime integer, and cannot be used directly for indexing torch/tl tensor objects at runtime. The rest of the kernel design\u20142D tiling, partial row reduction, and workspace merge\u2014is mathematically and algorithmically correct. The masking, output coverage, and workspace logic appear to be correct, but the failure is at the interaction of static_range and tensor indexing.",
+        "outcome": "No performance or correctness result: compilation error. The kernel does not launch because Triton does not support indexing runtime tensors with constexpr loop variables in this context.",
+        "next_step": "Rewrite the loop that stores partial_row_sum so that instead of indexing row_off[i], you operate directly on the entire array using vectorized operations. Specifically, use tl.store with a vector of indices and a mask: tl.store(workspace + row_off * n_part + pid_n, partial_row_sum, mask_m). This stores all BM values at once, masked for boundaries, and avoids indexing with a constexpr integer. Audit all similar patterns to ensure all tensor indexing within kernels uses runtime integer tensors or vectorized operations, not constexpr loop indices."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 3,
+        "calls": 15,
+        "input_tokens": 110002,
+        "output_tokens": 7296,
+        "tokens": 117298
+      }
+    },
+    {
+      "attempt": 4,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "e16aa91e690701a8c0ded7aeeea286a2eb3a0f53e4dc71f0a578529236dc57c4",
+      "rationale": "This revision directly implements the vectorized store pattern for the partial row sums in the first kernel, as prescribed by both the advice and the evidence. The previous compile error was due to using a constexpr loop variable to index a runtime tensor, which Triton does not support. Instead, after accumulating the per-row (BM,) partial sums, we store all BM results at once using tl.store with a vector of indices (row_off * n_part + pid_n) and a vector mask (mask_m), which are both runtime tensors. The rest of the kernel remains unchanged: we retain the 2D tiling, masking, workspace layout, and separate reduction kernel. This ensures full output coverage, preserves accuracy, and is compatible with Triton JIT requirements. No host-side numerical work is performed; all reductions and casting are in Triton device code. Tile sizes remain (BM=8, BN=32, BK=32) to maintain high occupancy for the A100. This change directly addresses the prior cause of compilation failure and implements the most promising untested direction.",
+      "accepted": true,
+      "previous_failure_attempt": 3,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "d3dd6a45-da8c-51f9-a9ac-2fe834fe5523",
+          "node": "v330-016.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 2.1228695269674063,
+        "first_validation_seconds": 1.6806742204353213,
+        "candidate": {
+          "median_ms": 25.050111770629883,
+          "p25_ms": 24.94976043701172,
+          "p75_ms": 27.460607528686523,
+          "min_ms": 24.637439727783203,
+          "warmup_gpu_ms": 2649.9584045410156,
+          "warmup_pairs": 29,
+          "warmup_median_ms": 24.91801643371582,
+          "slow_sample_threshold_ms": 26.163917255401614,
+          "slow_sample_indices": [
+            2,
+            4,
+            6,
+            8
+          ]
+        },
+        "incumbent": {
+          "median_ms": 65.24723052978516,
+          "p25_ms": 62.39129638671875,
+          "p75_ms": 68.569091796875,
+          "min_ms": 62.28684616088867,
+          "warmup_gpu_ms": 2649.9584045410156,
+          "warmup_pairs": 29,
+          "warmup_median_ms": 66.21695709228516,
+          "slow_sample_threshold_ms": 69.52780494689942,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 2.6046682396956236,
+        "confirmed": true,
+        "confirmation": {
+          "candidate": {
+            "median_ms": 25.170944213867188,
+            "p25_ms": 24.584192276000977,
+            "p75_ms": 27.54047966003418,
+            "min_ms": 24.52275276184082,
+            "warmup_gpu_ms": 2623.9416370391846,
+            "warmup_pairs": 29,
+            "warmup_median_ms": 24.604671478271484,
+            "slow_sample_threshold_ms": 25.83490505218506,
+            "slow_sample_indices": [
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          "incumbent": {
+            "median_ms": 64.8806381225586,
+            "p25_ms": 62.712833404541016,
+            "p75_ms": 67.90758514404297,
+            "min_ms": 62.47321701049805,
+            "warmup_gpu_ms": 2623.9416370391846,
+            "warmup_pairs": 29,
+            "warmup_median_ms": 65.97529602050781,
+            "slow_sample_threshold_ms": 69.27406082153321,
+            "slow_sample_indices": []
+          }
+        },
+        "worker_seconds": 9.345890608616173,
+        "process_seconds": 11.573544962331653,
+        "profile": {
+          "mode": "compiler-resources-and-ncu",
+          "kernels": [
+            {
+              "registers_per_thread": 40,
+              "spills": 0,
+              "shared_bytes": 10240,
+              "num_warps": 8
+            },
+            {
+              "registers_per_thread": 31,
+              "spills": 0,
+              "shared_bytes": 0,
+              "num_warps": 4
+            }
+          ],
+          "ncu": {
+            "metrics": {
+              "row_reduce_workspace": {
+                "sm__cycles_active.avg": 27646.31,
+                "sm__warps_active.avg.pct_of_peak_sustained_active": 7.53,
+                "launch__occupancy_limit_blocks": 32,
+                "launch__occupancy_limit_registers": 16,
+                "launch__occupancy_limit_shared_mem": 32,
+                "launch__registers_per_thread": 31,
+                "sm__inst_executed.sum": 1055488,
+                "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+                "dram__bytes_read.sum": 560256,
+                "dram__bytes_write.sum": 201856,
+                "dram__throughput.avg.pct_of_peak_sustained_elapsed": 1.1,
+                "dram__bytes.sum.per_second": 17133812949.64,
+                "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 1.1,
+                "launch__shared_mem_per_block_allocated": 1024,
+                "l1tex__t_sector_hit_rate.pct": 96.85,
+                "l1tex__throughput.avg.pct_of_peak_sustained_active": 17.58,
+                "lts__t_sector_hit_rate.pct": 58.13,
+                "lts__throughput.avg.pct_of_peak_sustained_active": 1.81,
+                "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+                "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 12.5,
+                "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 0.15,
+                "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 80.6,
+                "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 0.0,
+                "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.03,
+                "smsp__sass_average_branch_targets_threads_uniform.pct": 0,
+                "sm__throughput.avg.pct_of_peak_sustained_elapsed": 14.33,
+                "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 14.33
+              }
+            },
+            "roofline": {
+              "compute_sol_pct": 14.33,
+              "memory_sol_pct": 14.33,
+              "efficiency_pct": 14.33,
+              "at_roofline": false,
+              "headroom_pct": 85.67,
+              "bottleneck": "underutilized",
+              "uses_tensor_cores": false,
+              "warnings": []
+            },
+            "kernel_selection": "last"
+          }
+        }
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 4,
+        "calls": 19,
+        "input_tokens": 147142,
+        "output_tokens": 9332,
+        "tokens": 156474
+      },
+      "review": {
+        "diagnosis": "The latest attempt is a success: the kernel now uses a vectorized tl.store for partial row sums, which resolves the Triton JIT issues encountered in the previous attempts. The measured performance shows a median latency of ~25 ms, which is a 2.6x speedup over the incumbent's ~65 ms. The implementation passes all correctness checks, with full output coverage and strict accuracy retained. The two-kernel structure (2D-tiled GEMM+sigmoid+partial row sum, then a workspace row-reduction) is preserved, and masking and workspace layout are correct. The kernel grid now generates sufficient parallelism for the A100 (with (16, 1024) = 16384 programs for the main kernel), and resource usage is well-balanced. All numerical work is done in device code, and the host wrapper only allocates outputs and launches kernels. The NCU profile on the reduction kernel indicates underutilization, but since this is only the final reduction and the main GEMM kernel dominates the runtime, the overall performance is strong.",
+        "outcome": "Success: The kernel is accepted, confirmed, and delivers a 2.6x speedup over the previous incumbent. All previous Triton compilation errors are resolved. The approach is correct and efficient for this problem size and hardware.",
+        "next_step": "No further action needed. This kernel should be retained as the new incumbent. Future optimization could focus on further tuning tile sizes or exploring tensor core usage, but current performance is strong and correct for the given task."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 4,
+        "calls": 20,
+        "input_tokens": 160114,
+        "output_tokens": 9655,
+        "tokens": 169769
+      }
+    }
+  ],
+  "budget": {
+    "candidate_cap": 4,
+    "call_cap": 20,
+    "token_safety_cap": 500000,
+    "attempts": 4,
+    "calls": 20,
+    "input_tokens": 160114,
+    "output_tokens": 9655,
+    "tokens": 169769
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "case": {
+    "level": 2,
+    "public_id": 56,
+    "family": "gemm_sigmoid_sum",
+    "output_shape": [
+      128,
+      1
+    ],
+    "dtype": "float32",
+    "atol": 0.0001,
+    "rtol": 0.0001,
+    "parameter_names": [
+      "linear.weight",
+      "linear.bias"
+    ],
+    "extra_stress_edges": [
+      "alternating_sign"
+    ],
+    "algorithm_directions": [
+      "GEMM with fused nonlinear epilogue then row reduction",
+      "tile-local output partial sums followed by a separate merge, avoiding a full intermediate matrix"
+    ],
+    "id": "l2-56",
+    "problem": "import torch\nimport torch.nn as nn\n\nclass Model(nn.Module):\n    \"\"\"\n    Simple model that performs a matrix multiplication, applies sigmoid, and sums the result.\n    \"\"\"\n    def __init__(self, input_size, hidden_size):\n        super(Model, self).__init__()\n        self.linear = nn.Linear(input_size, hidden_size)\n\n    def forward(self, x):\n        \"\"\"\n        Args:\n            x: Input tensor of shape (batch_size, input_size).\n\n        Returns:\n            Output tensor of shape (batch_size, 1).\n        \"\"\"\n        x = self.linear(x)\n        x = torch.sigmoid(x)\n        x = torch.sum(x, dim=1, keepdim=True)\n        return x\n\nbatch_size = 128\ninput_size = 32768\nhidden_size = 32768\n\ndef get_inputs():\n    return [torch.rand(batch_size, input_size)]\n\ndef get_init_inputs():\n    return [input_size, hidden_size]\n\n\ndef get_benchmark_config():\n    return {'warmup': 2610}\n",
+    "test": "from pathlib import Path\nfrom kernel_study.judge.policy import check_source\n\ncheck_source(Path(__file__).with_name('kernel.py').read_text())\n\nimport torch\nfrom kernel import kernel_function\nfrom kernel_study.tasks import kernelbench\nfrom kernel_study.judge.correctness import check_forward\n\ndef test_kernel():\n    plan = kernelbench.experiment()\n    case = {'level': 2, 'public_id': 56, 'family': 'gemm_sigmoid_sum', 'output_shape': [128, 1], 'dtype': 'float32', 'atol': 0.0001, 'rtol': 0.0001, 'parameter_names': ['linear.weight', 'linear.bias'], 'extra_stress_edges': ['alternating_sign'], 'algorithm_directions': ['GEMM with fused nonlinear epilogue then row reduction', 'tile-local output partial sums followed by a separate merge, avoiding a full intermediate matrix'], 'id': 'l2-56', 'problem': 'import torch\\nimport torch.nn as nn\\n\\nclass Model(nn.Module):\\n    \"\"\"\\n    Simple model that performs a matrix multiplication, applies sigmoid, and sums the result.\\n    \"\"\"\\n    def __init__(self, input_size, hidden_size):\\n        super(Model, self).__init__()\\n        self.linear = nn.Linear(input_size, hidden_size)\\n\\n    def forward(self, x):\\n        \"\"\"\\n        Args:\\n            x: Input tensor of shape (batch_size, input_size).\\n\\n        Returns:\\n            Output tensor of shape (batch_size, 1).\\n        \"\"\"\\n        x = self.linear(x)\\n        x = torch.sigmoid(x)\\n        x = torch.sum(x, dim=1, keepdim=True)\\n        return x\\n\\nbatch_size = 128\\ninput_size = 32768\\nhidden_size = 32768\\n\\ndef get_inputs():\\n    return [torch.rand(batch_size, input_size)]\\n\\ndef get_init_inputs():\\n    return [input_size, hidden_size]\\n\\n\\ndef get_benchmark_config():\\n    return {\\'warmup\\': 2610}\\n'}\n    with torch.no_grad():\n        model, inputs, buffers = kernelbench.task_inputs(case, plan['validation_seeds'][0])\n        check_forward(kernel_function, buffers, model(*inputs), case)\n    return True\n\nif __name__ == '__main__':\n    test_kernel()\n    print('PASS')\n"
+  },
+  "protocol": {
+    "schema_version": 2,
+    "status": "development-not-frozen",
+    "proposal": "proposal_final.pdf",
+    "candidate_cap": 4,
+    "call_cap": 20,
+    "token_safety_cap": 500000,
+    "max_output_tokens": 4096,
+    "profile_cap": 21,
+    "temperature": 0.7,
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "warmup": 10,
+    "timing_repeats": 9,
+    "inner_repeats": 1,
+    "validation_seeds": [
+      101
+    ],
+    "final_validation_seeds": [
+      10001,
+      10002,
+      10003,
+      10004,
+      10005
+    ],
+    "improvement_threshold": 1.01,
+    "target_speedup": 1.1,
+    "worker_timeout_s": 600,
+    "feedback_mode": "timing-and-ncu",
+    "model": "gpt-4.1-2025-04-14",
+    "endpoint": "https://api.openai.com/v1",
+    "input_usd_per_million": 2,
+    "output_usd_per_million": 8,
+    "warmup_ms": 2610,
+    "slow_sample_ratio": 1.05,
+    "shared_api_guidance": "native-triton-2026-11-22-v2",
+    "analyst_roofline": true,
+    "search_space": "native",
+    "shared_ncu_metrics": {
+      "reduce_rows": {
+        "sm__cycles_active.avg": 10094.94,
+        "sm__warps_active.avg.pct_of_peak_sustained_active": 18.07,
+        "launch__occupancy_limit_blocks": 32,
+        "launch__occupancy_limit_registers": 8,
+        "launch__occupancy_limit_shared_mem": 28,
+        "launch__registers_per_thread": 32,
+        "sm__inst_executed.sum": 236160,
+        "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+        "dram__bytes_read.sum": 16784512,
+        "dram__bytes_write.sum": 3201920,
+        "dram__throughput.avg.pct_of_peak_sustained_elapsed": 59.39,
+        "dram__bytes.sum.per_second": 919846833578.79,
+        "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 59.39,
+        "launch__shared_mem_per_block_allocated": 1152,
+        "l1tex__t_sector_hit_rate.pct": 0.0,
+        "l1tex__throughput.avg.pct_of_peak_sustained_active": 24.04,
+        "lts__t_sector_hit_rate.pct": 3.01,
+        "lts__throughput.avg.pct_of_peak_sustained_active": 77.2,
+        "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+        "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+        "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 1.92,
+        "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 79.57,
+        "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 1.86,
+        "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.12,
+        "smsp__sass_average_branch_targets_threads_uniform.pct": 0,
+        "sm__throughput.avg.pct_of_peak_sustained_elapsed": 4.83,
+        "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 59.39
+      }
+    },
+    "ncu_capture": "cuda-profiler-api-v1",
+    "precision_policy": "explicit-ieee-dot-v1",
+    "diagnostic_feedback": "compiler-facts-v1",
+    "idea_protocol": "independent-ideas-v1",
+    "chain_attempts": [
+      4,
+      4
+    ],
+    "stage_output_caps": {
+      "idea_a": 768,
+      "idea_b": 768,
+      "critic": 768,
+      "implement": 4096,
+      "review": 512
+    },
+    "direction_menu": [
+      "GEMM with fused nonlinear epilogue then row reduction",
+      "tile-local output partial sums followed by a separate merge, avoiding a full intermediate matrix"
+    ],
+    "profile_scope_note": "NCU counters describe only the last launched kernel. They do not establish the bottleneck of the whole operation. Per-kernel CUDA-event timings, when available, are diagnostic instrumentation, not selection timings. Use end-to-end paired timings for retention and arm comparisons. A model review is a hypothesis, not a compiler fact.",
+    "shared_kernel_timings": {
+      "kernels": [
+        {
+          "launch_index": 0,
+          "kernel": "gemm",
+          "median_ms": 61.29151916503906,
+          "samples_ms": [
+            61.29151916503906,
+            61.28435134887695,
+            61.35603332519531
+          ],
+          "fraction_of_instrumented_launch_time": 0.9997160609211388
+        },
+        {
+          "launch_index": 1,
+          "kernel": "reduce_rows",
+          "median_ms": 0.01740800030529499,
+          "samples_ms": [
+            0.01740800030529499,
+            0.01740800030529499,
+            0.01740800030529499
+          ],
+          "fraction_of_instrumented_launch_time": 0.000283939078861179
+        }
+      ],
+      "sum_median_ms": 61.30892716534436,
+      "repeats": 3,
+      "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+    },
+    "attempt_budget_usd": 1.2
+  },
+  "interface": "native",
+  "final": true,
+  "library": false,
+  "compare_compile": false,
+  "source": "/scratch/11957/sheep_in_clouds/broad-comparison-20261202/study/tasks/l2-56/campaign/case-l2-56-seed-503/multi-portfolio/chain-0/candidate_001.py",
+  "incumbent_source": "/scratch/11957/sheep_in_clouds/broad-comparison-20261202/study/tasks/l2-56/campaign/case-l2-56-seed-503/multi-portfolio/chain-0/baseline.py"
+}

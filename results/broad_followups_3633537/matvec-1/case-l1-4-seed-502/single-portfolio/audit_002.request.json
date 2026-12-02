@@ -1,0 +1,134 @@
+{
+  "case": {
+    "public_id": 4,
+    "family": "matvec",
+    "output_shape": [
+      2048,
+      1
+    ],
+    "k": 1048576,
+    "dtype": "bfloat16",
+    "atol": 0.01,
+    "rtol": 0.01,
+    "id": "l1-4",
+    "problem": "import torch\nimport torch.nn as nn\n\nclass Model(nn.Module):\n    \"\"\"\n    Simple model that performs matrix-vector multiplication (C = A * B).\n    \"\"\"\n    def __init__(self):\n        super(Model, self).__init__()\n    \n    def forward(self, A: torch.Tensor, B: torch.Tensor) -> torch.Tensor:\n        \"\"\"\n        Performs matrix-vector multiplication.\n\n        Args:\n            A: Input matrix of shape (M, K).\n            B: Input vector of shape (K, 1).\n\n        Returns:\n            Output vector of shape (M, 1).\n        \"\"\"\n        return torch.matmul(A, B)\n\nM = 256 * 8 # 2048\nK = 131072 * 8 # 1048576\n\ndef get_inputs():\n    A = torch.rand(M, K)\n    B = torch.rand(K, 1)\n    return [A, B]\n\ndef get_init_inputs():\n    return []  # No special initialization inputs needed\n\n\ndef get_benchmark_config():\n    return {'warmup': 2610}\n",
+    "test": "from pathlib import Path\nfrom kernel_study.judge.policy import check_source\n\ncheck_source(Path(__file__).with_name('kernel.py').read_text())\n\nimport torch\nfrom kernel import kernel_function\nfrom kernel_study.tasks import kernelbench\nfrom kernel_study.judge.correctness import check_forward\n\ndef test_kernel():\n    plan = kernelbench.experiment()\n    case = {'public_id': 4, 'family': 'matvec', 'output_shape': [2048, 1], 'k': 1048576, 'dtype': 'bfloat16', 'atol': 0.01, 'rtol': 0.01, 'id': 'l1-4', 'problem': 'import torch\\nimport torch.nn as nn\\n\\nclass Model(nn.Module):\\n    \"\"\"\\n    Simple model that performs matrix-vector multiplication (C = A * B).\\n    \"\"\"\\n    def __init__(self):\\n        super(Model, self).__init__()\\n    \\n    def forward(self, A: torch.Tensor, B: torch.Tensor) -> torch.Tensor:\\n        \"\"\"\\n        Performs matrix-vector multiplication.\\n\\n        Args:\\n            A: Input matrix of shape (M, K).\\n            B: Input vector of shape (K, 1).\\n\\n        Returns:\\n            Output vector of shape (M, 1).\\n        \"\"\"\\n        return torch.matmul(A, B)\\n\\nM = 256 * 8 # 2048\\nK = 131072 * 8 # 1048576\\n\\ndef get_inputs():\\n    A = torch.rand(M, K)\\n    B = torch.rand(K, 1)\\n    return [A, B]\\n\\ndef get_init_inputs():\\n    return []  # No special initialization inputs needed\\n\\n\\ndef get_benchmark_config():\\n    return {\\'warmup\\': 2610}\\n'}\n    with torch.no_grad():\n        model, inputs, buffers = kernelbench.task_inputs(case, plan['validation_seeds'][0])\n        check_forward(kernel_function, buffers, model(*inputs), case)\n    return True\n\nif __name__ == '__main__':\n    test_kernel()\n    print('PASS')\n"
+  },
+  "protocol": {
+    "schema_version": 2,
+    "status": "development-not-frozen",
+    "proposal": "proposal_final.pdf",
+    "candidate_cap": 8,
+    "call_cap": 40,
+    "token_safety_cap": 500000,
+    "max_output_tokens": 4096,
+    "profile_cap": 21,
+    "temperature": 0.7,
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "warmup": 10,
+    "timing_repeats": 9,
+    "inner_repeats": 1,
+    "validation_seeds": [
+      101
+    ],
+    "final_validation_seeds": [
+      10001,
+      10002,
+      10003,
+      10004,
+      10005
+    ],
+    "improvement_threshold": 1.01,
+    "target_speedup": 1.1,
+    "worker_timeout_s": 600,
+    "feedback_mode": "timing-and-ncu",
+    "model": "gpt-4.1-2025-04-14",
+    "endpoint": "https://api.openai.com/v1",
+    "input_usd_per_million": 2,
+    "output_usd_per_million": 8,
+    "warmup_ms": 2610,
+    "slow_sample_ratio": 1.05,
+    "shared_api_guidance": "native-triton-2026-11-22-v2",
+    "analyst_roofline": true,
+    "search_space": "native",
+    "shared_ncu_metrics": {
+      "_matvec_kernel": {
+        "sm__cycles_active.avg": 2081434.1,
+        "sm__warps_active.avg.pct_of_peak_sustained_active": 6.24,
+        "launch__occupancy_limit_blocks": 32,
+        "launch__occupancy_limit_registers": 2,
+        "launch__occupancy_limit_shared_mem": 5,
+        "launch__registers_per_thread": 255,
+        "sm__inst_executed.sum": 320874368,
+        "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+        "dram__bytes_read.sum": 4299191040,
+        "dram__bytes_write.sum": 2426624,
+        "dram__throughput.avg.pct_of_peak_sustained_elapsed": 14.69,
+        "dram__bytes.sum.per_second": 228444328129.17,
+        "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 14.69,
+        "launch__shared_mem_per_block_allocated": 1536,
+        "l1tex__t_sector_hit_rate.pct": 0.0,
+        "l1tex__throughput.avg.pct_of_peak_sustained_active": 34.59,
+        "lts__t_sector_hit_rate.pct": 25.14,
+        "lts__throughput.avg.pct_of_peak_sustained_active": 18.86,
+        "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+        "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+        "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 2.17,
+        "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 22.76,
+        "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 8.11,
+        "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.09,
+        "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+        "sm__throughput.avg.pct_of_peak_sustained_elapsed": 5.17,
+        "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 14.69
+      }
+    },
+    "ncu_capture": "cuda-profiler-api-v1",
+    "precision_policy": "explicit-ieee-dot-v1",
+    "diagnostic_feedback": "compiler-facts-v1",
+    "idea_protocol": "independent-ideas-v1",
+    "chain_attempts": [
+      4,
+      4
+    ],
+    "stage_output_caps": {
+      "idea_a": 768,
+      "idea_b": 768,
+      "critic": 768,
+      "implement": 4096,
+      "review": 512
+    },
+    "direction_menu": [
+      "Split the long reduction across programs and combine partial results",
+      "Change row grouping and reduction organization to improve bandwidth without excessive partial buffers"
+    ],
+    "profile_scope_note": "NCU counters describe only the last launched kernel. They do not establish the bottleneck of the whole operation. Per-kernel CUDA-event timings, when available, are diagnostic instrumentation, not selection timings. Use end-to-end paired timings for retention and arm comparisons. A model review is a hypothesis, not a compiler fact.",
+    "shared_kernel_timings": {
+      "kernels": [
+        {
+          "launch_index": 0,
+          "kernel": "_matvec_kernel",
+          "median_ms": 10.766336441040039,
+          "samples_ms": [
+            10.766336441040039,
+            10.678272247314453,
+            10.805248260498047
+          ],
+          "fraction_of_instrumented_launch_time": 1.0
+        }
+      ],
+      "sum_median_ms": 10.766336441040039,
+      "repeats": 3,
+      "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+    }
+  },
+  "interface": "native",
+  "final": true,
+  "library": false,
+  "compare_compile": false,
+  "source": "/scratch/11957/sheep_in_clouds/broad-followups-20261202/matvec-1/case-l1-4-seed-502/single-portfolio/candidate_002.py",
+  "incumbent_source": "/scratch/11957/sheep_in_clouds/broad-followups-20261202/matvec-1/case-l1-4-seed-502/single-portfolio/candidate_001.py"
+}

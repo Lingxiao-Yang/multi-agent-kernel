@@ -1,0 +1,561 @@
+{
+  "incumbent": {
+    "rationale": "This implements the repair for the previous MF=2 multi-row tile fusion attempt: rows0 and rows1 (the row indices for each fused tile) are now computed outside the K-loop, so they are in scope after accumulation for masking and output storage. Two local FP32 accumulators (acc0 and acc1) are used, one per fused tile. After the K-loop, each accumulator is written to the correct slice of the output tensor with masking to handle boundaries. The grid launch is (N/BN, M//(BM*MF)), covering the output. All numerical work is in device code using Triton, and input_precision='ieee' is preserved. This is distinct from the incumbent (MF=1) and from previous failed attempts, and addresses the scope and masking issue identified in the last compile error.",
+    "source": "/scratch/11957/sheep_in_clouds/broad-comparison-20261202/study/tasks/l1-2/campaign/case-l1-2-seed-502/multi-portfolio/chain-0/candidate_004.py",
+    "id": 4,
+    "parent_id": 0,
+    "result": {
+      "status": "ok",
+      "environment": {
+        "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+        "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+        "torch": "2.12.1+cu126",
+        "triton": "3.7.1",
+        "cuda": "12.6",
+        "gpu": "NVIDIA A100-PCIE-40GB",
+        "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+        "node": "v330-001.ls6.tacc.utexas.edu",
+        "memory_bytes": 42406903808,
+        "capability": [
+          8,
+          0
+        ],
+        "sm_count": 108
+      },
+      "validation": [
+        {
+          "seed": 101,
+          "edge": "random",
+          "elements": 8388608,
+          "max_abs_error": 0.013427734375,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        }
+      ],
+      "validation_seconds": 1.3028507819399238,
+      "first_validation_seconds": 0.8320959797129035,
+      "candidate": {
+        "median_ms": 9.661439895629883,
+        "p25_ms": 9.650176048278809,
+        "p75_ms": 9.663488388061523,
+        "min_ms": 9.53548812866211,
+        "samples_ms": [
+          9.663488388061523,
+          9.661439895629883,
+          9.657343864440918,
+          9.53548812866211,
+          9.579520225524902,
+          9.751551628112793,
+          9.663488388061523,
+          9.650176048278809,
+          9.768959999084473
+        ],
+        "warmup_gpu_ms": 2621.484034538269,
+        "warmup_pairs": 122,
+        "warmup_median_ms": 9.657343864440918,
+        "slow_sample_threshold_ms": 10.140211057662965,
+        "slow_sample_indices": []
+      },
+      "incumbent": {
+        "median_ms": 11.22713565826416,
+        "p25_ms": 11.159551620483398,
+        "p75_ms": 11.23532772064209,
+        "min_ms": 11.070464134216309,
+        "samples_ms": [
+          11.23532772064209,
+          11.22713565826416,
+          11.195391654968262,
+          11.074560165405273,
+          11.23635196685791,
+          11.232255935668945,
+          11.159551620483398,
+          11.070464134216309,
+          11.308032035827637
+        ],
+        "warmup_gpu_ms": 2621.484034538269,
+        "warmup_pairs": 122,
+        "warmup_median_ms": 11.234304428100586,
+        "slow_sample_threshold_ms": 11.796019649505615,
+        "slow_sample_indices": []
+      },
+      "paired_speedup": 1.162056151003173,
+      "confirmed": true,
+      "confirmation": {
+        "candidate": {
+          "median_ms": 9.558015823364258,
+          "p25_ms": 9.556991577148438,
+          "p75_ms": 9.660415649414062,
+          "min_ms": 9.553919792175293,
+          "samples_ms": [
+            9.660415649414062,
+            9.704447746276855,
+            9.768959999084473,
+            9.556991577148438,
+            9.555968284606934,
+            9.553919792175293,
+            9.559040069580078,
+            9.556991577148438,
+            9.558015823364258
+          ],
+          "warmup_gpu_ms": 2611.793924331665,
+          "warmup_pairs": 126,
+          "warmup_median_ms": 9.660415649414062,
+          "slow_sample_threshold_ms": 10.143436431884766,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 11.13907241821289,
+          "p25_ms": 11.13804817199707,
+          "p75_ms": 11.230208396911621,
+          "min_ms": 11.12883186340332,
+          "samples_ms": [
+            11.230208396911621,
+            11.223039627075195,
+            11.284480094909668,
+            11.13804817199707,
+            11.12883186340332,
+            11.13804817199707,
+            11.132927894592285,
+            11.13907241821289,
+            11.234304428100586
+          ],
+          "warmup_gpu_ms": 2611.793924331665,
+          "warmup_pairs": 126,
+          "warmup_median_ms": 11.2291841506958,
+          "slow_sample_threshold_ms": 11.790643358230591,
+          "slow_sample_indices": []
+        }
+      },
+      "worker_seconds": 7.093022166751325,
+      "process_seconds": 9.567045822739601,
+      "profile": {
+        "mode": "compiler-resources-and-ncu",
+        "kernels": [
+          {
+            "registers_per_thread": 80,
+            "spills": 0,
+            "shared_bytes": 12288,
+            "num_warps": 4
+          }
+        ],
+        "kernel_timings": {
+          "kernels": [
+            {
+              "launch_index": 0,
+              "kernel": "matmul_tensor_multirow",
+              "median_ms": 9.21395206451416,
+              "samples_ms": [
+                8.284159660339355,
+                9.21395206451416,
+                9.274368286132812
+              ],
+              "fraction_of_instrumented_launch_time": 1.0
+            }
+          ],
+          "sum_median_ms": 9.21395206451416,
+          "repeats": 3,
+          "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+        },
+        "ncu": {
+          "metrics": {
+            "matmul_tensor_multirow": {
+              "sm__cycles_active.avg": 11377535.94,
+              "sm__warps_active.avg.pct_of_peak_sustained_active": 35.4,
+              "launch__occupancy_limit_blocks": 32,
+              "launch__occupancy_limit_registers": 6,
+              "launch__occupancy_limit_shared_mem": 7,
+              "launch__registers_per_thread": 80,
+              "sm__inst_executed.sum": 2728787968,
+              "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+              "dram__bytes_read.sum": 4194138880,
+              "dram__bytes_write.sum": 35179904,
+              "dram__throughput.avg.pct_of_peak_sustained_elapsed": 18.22,
+              "dram__bytes.sum.per_second": 283370379581.83,
+              "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 18.22,
+              "launch__shared_mem_per_block_allocated": 13312,
+              "l1tex__t_sector_hit_rate.pct": 0.06,
+              "l1tex__throughput.avg.pct_of_peak_sustained_active": 82.59,
+              "lts__t_sector_hit_rate.pct": 63.05,
+              "lts__throughput.avg.pct_of_peak_sustained_active": 23.92,
+              "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+              "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+              "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 5.75,
+              "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 10.1,
+              "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 9.16,
+              "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.05,
+              "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+              "sm__throughput.avg.pct_of_peak_sustained_elapsed": 87.1,
+              "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 82.32
+            }
+          },
+          "roofline": {
+            "compute_sol_pct": 87.1,
+            "memory_sol_pct": 82.32,
+            "efficiency_pct": 87.1,
+            "at_roofline": false,
+            "headroom_pct": 12.900000000000006,
+            "bottleneck": "compute",
+            "uses_tensor_cores": false,
+            "warnings": []
+          },
+          "kernel_selection": "last"
+        }
+      }
+    }
+  },
+  "history": [
+    {
+      "attempt": 1,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "f2b1c7df13234c400ee834e770fb18acd6e749924000f2b875f127d3fffbdaff",
+      "rationale": "This module implements the proposal by:\n- Swapping the order of grid launch: The first grid dimension (program_id(0)) now maps to N (columns), and the second (program_id(1)) to M (rows), so tiles are traversed in column-major order. This is reflected in the calculation of cols and rows.\n- Increasing BK from 32 to 64, increasing the contiguous K-chunk size, as suggested by the implementation plan. This could increase register/shared memory pressure but remains within practical limits for these tile sizes (BM=32, BN=32, BK=64).\n- All masking at tile boundaries is preserved, as (rows[:, None] < M), (cols[None, :] < N), and (ks[None,:] < K) are used on loads and stores.\n- The kernel uses only Triton JIT code for all FP32 work, with input_precision='ieee' as required.\n- The host wrapper allocates the output fresh, launches the kernel with the new grid order, and returns the result, leaving inputs unchanged.\n\nThis change should improve cache reuse for B tiles across nearby tiles in the grid, potentially reducing DRAM traffic if the hypothesis is correct. If so, it will be reflected in reduced dram__bytes_read.sum and possibly improved L1/L2 hit rates.\n",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.3566229799762368,
+        "first_validation_seconds": 0.8503871317952871,
+        "candidate": {
+          "median_ms": 11.469823837280273,
+          "p25_ms": 11.454463958740234,
+          "p75_ms": 11.539456367492676,
+          "min_ms": 11.44934368133545,
+          "warmup_gpu_ms": 2616.569854736328,
+          "warmup_pairs": 112,
+          "warmup_median_ms": 11.699199676513672,
+          "slow_sample_threshold_ms": 12.284159660339355,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 11.339776039123535,
+          "p25_ms": 11.2609281539917,
+          "p75_ms": 11.35206413269043,
+          "min_ms": 11.258879661560059,
+          "warmup_gpu_ms": 2616.569854736328,
+          "warmup_pairs": 112,
+          "warmup_median_ms": 11.499520301818848,
+          "slow_sample_threshold_ms": 12.07449631690979,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 0.9886617440684621,
+        "confirmed": false,
+        "worker_seconds": 4.322493785992265,
+        "process_seconds": 7.155713094398379
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 1,
+        "calls": 4,
+        "input_tokens": 18829,
+        "output_tokens": 1722,
+        "tokens": 20551
+      },
+      "review": {
+        "diagnosis": "The proposed optimization\u2014swapping the grid traversal order to column-major and increasing BK from 32 to 64\u2014was implemented and tested. The measured result shows a small regression in median kernel time compared to the incumbent (11.4698ms vs 11.3398ms), with paired speedup <1.0 (0.9887). This means the attempted change did not improve performance. The likely reasons are: (1) the expected cache reuse for B tiles was not realized, possibly due to insufficient spatial locality or contention; (2) the increase in BK may have raised register/shared memory pressure or introduced less favorable memory access patterns, offsetting any benefit. There is no evidence of improved memory throughput or L1/L2 hit rates, and DRAM traffic was not reduced. The kernel remains memory-bound and highly efficient (memory_sol_pct >94%), so further tile traversal tuning offers minimal gains.",
+        "outcome": "The attempted change (column-major tile traversal and BK=64) did not improve performance and in fact slightly regressed it. The incumbent approach (row-major traversal, BK=32) remains optimal for this case. The hypothesis that adjacent tiles would better reuse operand data in this scheme is not supported by the measurements.",
+        "next_step": "Revert to the incumbent tiling and grid order. Do not pursue further traversal or BK size tuning for this shape on this hardware, as the kernel is already near the memory efficiency limit. Consider alternative strategies only if the memory bottleneck can be directly addressed, such as through hardware-specific asynchronous copy or tensor core utilization, but for pure FP32 on this case, further major gains are unlikely."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 1,
+        "calls": 5,
+        "input_tokens": 26126,
+        "output_tokens": 2068,
+        "tokens": 28194
+      }
+    },
+    {
+      "attempt": 2,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "97be208a81a2e68f818a67596f69c9594fcd43020736c98cbf4547dc6dd188ab",
+      "rationale": "This module implements the plan to process multiple BMxBN tiles along the M (row) dimension per program instance (i.e., multi-tile fusion) to increase operand A reuse. Specifically, it sets MF=2, so each kernel instance computes two consecutive BMxBN tiles stacked in the M direction. The kernel maintains an accumulator of shape (MF, BM, BN), loads A and B tiles per K-slice, and accumulates partial results for each of the MF tiles. Proper masking is applied to handle boundary conditions in M, N, and K. The grid is set as (N/BN, M/(BM*MF)). Resource usage (registers, shared memory) should remain reasonable for BM=32, BN=32, BK=32, MF=2. This module is different from the incumbent, which processes only a single tile per program (MF=1).",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "static_rejected",
+        "error": "line 21: device assignments must target local names"
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 2,
+        "calls": 9,
+        "input_tokens": 53126,
+        "output_tokens": 3914,
+        "tokens": 57040
+      },
+      "review": {
+        "diagnosis": "The proposed candidate attempted to implement multi-row tile fusion by processing MF=2 tiles in the M direction per program instance. However, the kernel was statically rejected with the error: 'line 21: device assignments must target local names'. This is a Triton compilation rule: tl.store (and other device-side ops) cannot assign directly to slices or fields of a non-local array variable, such as acc[mf, :, :], within a loop over mf. Instead, each accumulation for mf must use a local variable within the device function scope. This error is unrelated to the performance hypothesis or resource usage; it is a syntactic/semantic API misuse. No kernel was launched, so no performance or correctness data was generated, and the proposal cannot be evaluated further until this is fixed.",
+        "outcome": "The attempt failed due to a static Triton compilation error involving illegal device assignment to non-local names (acc[mf, :, :]). No performance or correctness evaluation was possible. The plan to fuse multiple M tiles per program remains untested.",
+        "next_step": "Repair the kernel by ensuring that all device-side assignments target local variables. Specifically, within the loop over mf, allocate a local accumulator for each mf (e.g., acc_tile = acc[mf]), perform dot and accumulation on acc_tile, then write back to acc[mf] after each step. Similarly, ensure that device masking and output storage are done per-tile using local variables. Re-submit with this fix to enable proper compilation and evaluation of the multi-tile fusion hypothesis."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 2,
+        "calls": 10,
+        "input_tokens": 62001,
+        "output_tokens": 4238,
+        "tokens": 66239
+      }
+    },
+    {
+      "attempt": 3,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "0f0512f13e4c9266f188e0977d021b6681723fd6e06d1ced62ca7722ba0e5f78",
+      "rationale": "This implements the corrected multi-row tile fusion plan, using MF=2. The repair is: replace the illegal device assignment to acc[mf,:,:] with two local FP32 accumulator variables, acc0 and acc1. Each program instance computes two BMxBN tiles stacked in M; for each K-slice, it loads the two A tiles, the shared B tile, and performs dot+accumulate into acc0 and acc1. After the K loop, each accumulator is stored to the correct output region using proper masking for M and N. Grid launch is (N/BN, M/(BM*MF)), covering the full (M,N) output. All numerical work is in Triton device code with input_precision='ieee'. This is distinct from the incumbent and prior proposals. Register/shared memory usage should be safe for MF=2 at these tile sizes.",
+      "accepted": false,
+      "previous_failure_attempt": 2,
+      "result": {
+        "status": "compile_error",
+        "error_type": "CompilationError",
+        "error": "at 30:13:\n        # Tile 1\n        rows1 = base_row1 + tl.arange(0, BM)\n        a1 = tl.load(A + rows1[:, None] * K + ks[None, :],\n                     (rows1[:, None] < M) & (ks[None, :] < K), other=0)\n        # Shared B tile\n        b = tl.load(B + ks[:, None] * N + cols[None, :],\n                    (ks[:, None] < K) & (cols[None, :] < N), other=0)\n        # Accumulate\n        acc0 = tl.dot(a0, b, acc0, input_precision='ieee')\n        acc1 = tl.dot(a1, b, acc1, input_precision='ieee')\n    # Store each tile, with boundary masking\n    mask0 = (rows0[:, None] < M) & (cols[None, :] < N)\n             ^\nNameError('rows0 is not defined')",
+        "worker_seconds": 2.4616234777495265,
+        "compiler_facts": {
+          "origin": "harness_exception",
+          "error_type": "CompilationError",
+          "diagnostic": "at 30:13:\n        # Tile 1\n        rows1 = base_row1 + tl.arange(0, BM)\n        a1 = tl.load(A + rows1[:, None] * K + ks[None, :],\n                     (rows1[:, None] < M) & (ks[None, :] < K), other=0)\n        # Shared B tile\n        b = tl.load(B + ks[:, None] * N + cols[None, :],\n                    (ks[:, None] < K) & (cols[None, :] < N), other=0)\n        # Accumulate\n        acc0 = tl.dot(a0, b, acc0, input_precision='ieee')\n        acc1 = tl.dot(a1, b, acc1, input_precision='ieee')\n    # Store each tile, with boundary masking\n    mask0 = (rows0[:, None] < M) & (cols[None, :] < N)\n             ^\nNameError('rows0 is not defined')",
+          "interpretation": "The caret/source excerpt and exception are observations. Review text is a model hypothesis; do not treat it as a verified API restriction."
+        },
+        "process_seconds": 3.492179038003087
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 3,
+        "calls": 14,
+        "input_tokens": 91871,
+        "output_tokens": 6119,
+        "tokens": 97990
+      },
+      "review": {
+        "diagnosis": "The attempt to implement multi-row tile fusion with MF=2 resulted in a Triton compilation error. The error is a NameError for 'rows0' at the point of defining the store mask ('mask0 = (rows0[:, None] < M) & (cols[None, :] < N)'). This indicates that 'rows0' is not in scope at that stage of the kernel. The root cause is that the local row index variables (rows0 and rows1) were defined inside the K-loop and not accessible after the loop terminates, where the results must be stored. This is a scoping issue, not a problem with the algorithm or resource usage. No kernel was built or run, so there is no performance or correctness data for this approach.",
+        "outcome": "The proposal was not evaluated due to a compilation error caused by local variable scoping. Specifically, the tile row indices (rows0, rows1) for the output mask and store must be defined outside the K-loop and remain in scope for use after accumulation. The multi-row tile fusion plan remains untested for this case.",
+        "next_step": "Repair the kernel by moving the computation of tile row indices (rows0, rows1) outside of the K-loop, so they are available for the store and mask operations after accumulation. Verify that all variables needed for output storage and masking are defined in the correct scope. Once this is fixed, re-run to obtain performance and correctness measurements for the multi-row tile fusion approach."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 3,
+        "calls": 15,
+        "input_tokens": 102032,
+        "output_tokens": 6434,
+        "tokens": 108466
+      }
+    },
+    {
+      "attempt": 4,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "4efe8cb52d1f7be68899121ecb3673b47e9b5ddda767340c83409c1093ac39bd",
+      "rationale": "This implements the repair for the previous MF=2 multi-row tile fusion attempt: rows0 and rows1 (the row indices for each fused tile) are now computed outside the K-loop, so they are in scope after accumulation for masking and output storage. Two local FP32 accumulators (acc0 and acc1) are used, one per fused tile. After the K-loop, each accumulator is written to the correct slice of the output tensor with masking to handle boundaries. The grid launch is (N/BN, M//(BM*MF)), covering the output. All numerical work is in device code using Triton, and input_precision='ieee' is preserved. This is distinct from the incumbent (MF=1) and from previous failed attempts, and addresses the scope and masking issue identified in the last compile error.",
+      "accepted": true,
+      "previous_failure_attempt": 3,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.3028507819399238,
+        "first_validation_seconds": 0.8320959797129035,
+        "candidate": {
+          "median_ms": 9.661439895629883,
+          "p25_ms": 9.650176048278809,
+          "p75_ms": 9.663488388061523,
+          "min_ms": 9.53548812866211,
+          "warmup_gpu_ms": 2621.484034538269,
+          "warmup_pairs": 122,
+          "warmup_median_ms": 9.657343864440918,
+          "slow_sample_threshold_ms": 10.140211057662965,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 11.22713565826416,
+          "p25_ms": 11.159551620483398,
+          "p75_ms": 11.23532772064209,
+          "min_ms": 11.070464134216309,
+          "warmup_gpu_ms": 2621.484034538269,
+          "warmup_pairs": 122,
+          "warmup_median_ms": 11.234304428100586,
+          "slow_sample_threshold_ms": 11.796019649505615,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 1.162056151003173,
+        "confirmed": true,
+        "confirmation": {
+          "candidate": {
+            "median_ms": 9.558015823364258,
+            "p25_ms": 9.556991577148438,
+            "p75_ms": 9.660415649414062,
+            "min_ms": 9.553919792175293,
+            "warmup_gpu_ms": 2611.793924331665,
+            "warmup_pairs": 126,
+            "warmup_median_ms": 9.660415649414062,
+            "slow_sample_threshold_ms": 10.143436431884766,
+            "slow_sample_indices": []
+          },
+          "incumbent": {
+            "median_ms": 11.13907241821289,
+            "p25_ms": 11.13804817199707,
+            "p75_ms": 11.230208396911621,
+            "min_ms": 11.12883186340332,
+            "warmup_gpu_ms": 2611.793924331665,
+            "warmup_pairs": 126,
+            "warmup_median_ms": 11.2291841506958,
+            "slow_sample_threshold_ms": 11.790643358230591,
+            "slow_sample_indices": []
+          }
+        },
+        "worker_seconds": 7.093022166751325,
+        "process_seconds": 9.567045822739601,
+        "profile": {
+          "mode": "compiler-resources-and-ncu",
+          "kernels": [
+            {
+              "registers_per_thread": 80,
+              "spills": 0,
+              "shared_bytes": 12288,
+              "num_warps": 4
+            }
+          ],
+          "kernel_timings": {
+            "kernels": [
+              {
+                "launch_index": 0,
+                "kernel": "matmul_tensor_multirow",
+                "median_ms": 9.21395206451416,
+                "fraction_of_instrumented_launch_time": 1.0
+              }
+            ],
+            "sum_median_ms": 9.21395206451416,
+            "repeats": 3,
+            "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+          },
+          "ncu": {
+            "metrics": {
+              "matmul_tensor_multirow": {
+                "sm__cycles_active.avg": 11377535.94,
+                "sm__warps_active.avg.pct_of_peak_sustained_active": 35.4,
+                "launch__occupancy_limit_blocks": 32,
+                "launch__occupancy_limit_registers": 6,
+                "launch__occupancy_limit_shared_mem": 7,
+                "launch__registers_per_thread": 80,
+                "sm__inst_executed.sum": 2728787968,
+                "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+                "dram__bytes_read.sum": 4194138880,
+                "dram__bytes_write.sum": 35179904,
+                "dram__throughput.avg.pct_of_peak_sustained_elapsed": 18.22,
+                "dram__bytes.sum.per_second": 283370379581.83,
+                "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 18.22,
+                "launch__shared_mem_per_block_allocated": 13312,
+                "l1tex__t_sector_hit_rate.pct": 0.06,
+                "l1tex__throughput.avg.pct_of_peak_sustained_active": 82.59,
+                "lts__t_sector_hit_rate.pct": 63.05,
+                "lts__throughput.avg.pct_of_peak_sustained_active": 23.92,
+                "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+                "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+                "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 5.75,
+                "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 10.1,
+                "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 9.16,
+                "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.05,
+                "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+                "sm__throughput.avg.pct_of_peak_sustained_elapsed": 87.1,
+                "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 82.32
+              }
+            },
+            "roofline": {
+              "compute_sol_pct": 87.1,
+              "memory_sol_pct": 82.32,
+              "efficiency_pct": 87.1,
+              "at_roofline": false,
+              "headroom_pct": 12.900000000000006,
+              "bottleneck": "compute",
+              "uses_tensor_cores": false,
+              "warnings": []
+            },
+            "kernel_selection": "last"
+          }
+        }
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 4,
+        "calls": 19,
+        "input_tokens": 137460,
+        "output_tokens": 8266,
+        "tokens": 145726
+      },
+      "review": {
+        "diagnosis": "The repaired multi-row tile fusion kernel (MF=2), with row indices (rows0, rows1) moved outside the K-loop and using separate accumulators (acc0, acc1), compiled successfully, produced correct results, and measurably outperformed the incumbent kernel. The best measured median time was 9.56ms (candidate, confirmation) versus 11.14ms (incumbent), yielding a 16% speedup. The NCU profile shows the kernel transitioned from memory-bound (incumbent: memory_sol_pct 94.8%) to compute-bound (candidate: compute_sol_pct 87.1%, memory_sol_pct 82.3%), indicating that A operand reuse reduced DRAM traffic, and arithmetic is now the limiting factor. Resource usage (registers and shared memory) increased as expected but did not cause spills or excessive occupancy loss.",
+        "outcome": "Success: The MF=2 multi-row tile fusion optimization is both correct and provides a substantial speedup for this matmul shape on this hardware. The kernel is now compute-bound, with further memory optimizations likely to have little effect. All output coverage and accuracy requirements were met.",
+        "next_step": "Retain this kernel as the new incumbent. Do not increase MF further unless specifically motivated and resource usage is re-evaluated. Consider exploring further compute-side optimizations only if higher arithmetic throughput is possible without sacrificing precision or output coverage."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 500000,
+        "attempts": 4,
+        "calls": 20,
+        "input_tokens": 149897,
+        "output_tokens": 8566,
+        "tokens": 158463
+      }
+    }
+  ],
+  "budget": {
+    "candidate_cap": 4,
+    "call_cap": 20,
+    "token_safety_cap": 500000,
+    "attempts": 4,
+    "calls": 20,
+    "input_tokens": 149897,
+    "output_tokens": 8566,
+    "tokens": 158463
+  }
+}

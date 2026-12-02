@@ -1,0 +1,32 @@
+{
+  "source": "/scratch/11957/sheep_in_clouds/broad-comparison-20261202/study/tasks/l2-56/campaign/case-l2-56-seed-501/single-portfolio/chain-1/candidate_003.py",
+  "case": {
+    "level": 2,
+    "public_id": 56,
+    "family": "gemm_sigmoid_sum",
+    "output_shape": [
+      128,
+      1
+    ],
+    "dtype": "float32",
+    "atol": 0.0001,
+    "rtol": 0.0001,
+    "parameter_names": [
+      "linear.weight",
+      "linear.bias"
+    ],
+    "extra_stress_edges": [
+      "alternating_sign"
+    ],
+    "algorithm_directions": [
+      "GEMM with fused nonlinear epilogue then row reduction",
+      "tile-local output partial sums followed by a separate merge, avoiding a full intermediate matrix"
+    ],
+    "id": "l2-56",
+    "problem": "import torch\nimport torch.nn as nn\n\nclass Model(nn.Module):\n    \"\"\"\n    Simple model that performs a matrix multiplication, applies sigmoid, and sums the result.\n    \"\"\"\n    def __init__(self, input_size, hidden_size):\n        super(Model, self).__init__()\n        self.linear = nn.Linear(input_size, hidden_size)\n\n    def forward(self, x):\n        \"\"\"\n        Args:\n            x: Input tensor of shape (batch_size, input_size).\n\n        Returns:\n            Output tensor of shape (batch_size, 1).\n        \"\"\"\n        x = self.linear(x)\n        x = torch.sigmoid(x)\n        x = torch.sum(x, dim=1, keepdim=True)\n        return x\n\nbatch_size = 128\ninput_size = 32768\nhidden_size = 32768\n\ndef get_inputs():\n    return [torch.rand(batch_size, input_size)]\n\ndef get_init_inputs():\n    return [input_size, hidden_size]\n\n\ndef get_benchmark_config():\n    return {'warmup': 2610}\n",
+    "test": "from pathlib import Path\nfrom kernel_study.judge.policy import check_source\n\ncheck_source(Path(__file__).with_name('kernel.py').read_text())\n\nimport torch\nfrom kernel import kernel_function\nfrom kernel_study.tasks import kernelbench\nfrom kernel_study.judge.correctness import check_forward\n\ndef test_kernel():\n    plan = kernelbench.experiment()\n    case = {'level': 2, 'public_id': 56, 'family': 'gemm_sigmoid_sum', 'output_shape': [128, 1], 'dtype': 'float32', 'atol': 0.0001, 'rtol': 0.0001, 'parameter_names': ['linear.weight', 'linear.bias'], 'extra_stress_edges': ['alternating_sign'], 'algorithm_directions': ['GEMM with fused nonlinear epilogue then row reduction', 'tile-local output partial sums followed by a separate merge, avoiding a full intermediate matrix'], 'id': 'l2-56', 'problem': 'import torch\\nimport torch.nn as nn\\n\\nclass Model(nn.Module):\\n    \"\"\"\\n    Simple model that performs a matrix multiplication, applies sigmoid, and sums the result.\\n    \"\"\"\\n    def __init__(self, input_size, hidden_size):\\n        super(Model, self).__init__()\\n        self.linear = nn.Linear(input_size, hidden_size)\\n\\n    def forward(self, x):\\n        \"\"\"\\n        Args:\\n            x: Input tensor of shape (batch_size, input_size).\\n\\n        Returns:\\n            Output tensor of shape (batch_size, 1).\\n        \"\"\"\\n        x = self.linear(x)\\n        x = torch.sigmoid(x)\\n        x = torch.sum(x, dim=1, keepdim=True)\\n        return x\\n\\nbatch_size = 128\\ninput_size = 32768\\nhidden_size = 32768\\n\\ndef get_inputs():\\n    return [torch.rand(batch_size, input_size)]\\n\\ndef get_init_inputs():\\n    return [input_size, hidden_size]\\n\\n\\ndef get_benchmark_config():\\n    return {\\'warmup\\': 2610}\\n'}\n    with torch.no_grad():\n        model, inputs, buffers = kernelbench.task_inputs(case, plan['validation_seeds'][0])\n        check_forward(kernel_function, buffers, model(*inputs), case)\n    return True\n\nif __name__ == '__main__':\n    test_kernel()\n    print('PASS')\n"
+  },
+  "source_hash": "c7ba3a7b840cf299a40497058238480861ededd5e41f742485221929a79c165d",
+  "seed": 101,
+  "capture": "cuda-profiler-api-v1"
+}

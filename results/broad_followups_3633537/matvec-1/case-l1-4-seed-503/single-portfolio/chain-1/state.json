@@ -1,0 +1,863 @@
+{
+  "incumbent": {
+    "rationale": "This implementation increases N_SPLITS from 4 to 8 in the split-K scheme as outlined in the implementation plan and proposal. This raises the number of launched programs from 128 (32 row tiles \u00d7 4 splits) to 256 (32 \u00d7 8), further exceeding the 108 A100 SMs and maximizing parallelism and memory-level concurrency. The [M, 8] partial buffer for BF16 partial sums is still very small (~32 KB). All tile/block sizes (BLOCK_M=64, BLOCK_K=128), masking, and FP32 accumulation are preserved for correctness and accuracy. The host wrapper allocates the new larger partial buffer and updates both kernel launches to use N_SPLITS=8. This approach is directly measurable against the N_SPLITS=4 incumbent, and risks are low at this buffer size and launch count.",
+    "source": "/scratch/11957/sheep_in_clouds/broad-followups-20261202/matvec-1/case-l1-4-seed-503/single-portfolio/chain-1/candidate_003.py",
+    "id": 3,
+    "parent_id": 2,
+    "result": {
+      "status": "ok",
+      "environment": {
+        "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+        "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+        "torch": "2.12.1+cu126",
+        "triton": "3.7.1",
+        "cuda": "12.6",
+        "gpu": "NVIDIA A100-PCIE-40GB",
+        "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+        "node": "v330-001.ls6.tacc.utexas.edu",
+        "memory_bytes": 42406903808,
+        "capability": [
+          8,
+          0
+        ],
+        "sm_count": 108
+      },
+      "validation": [
+        {
+          "seed": 101,
+          "edge": "random",
+          "elements": 2048,
+          "max_abs_error": 1024.0,
+          "inputs_unchanged": true,
+          "reference": "eager"
+        }
+      ],
+      "validation_seconds": 1.3034500209614635,
+      "first_validation_seconds": 0.7822145009413362,
+      "candidate": {
+        "median_ms": 3.5829761028289795,
+        "p25_ms": 3.5778560638427734,
+        "p75_ms": 3.5880959033966064,
+        "min_ms": 3.5696640014648438,
+        "samples_ms": [
+          3.5778560638427734,
+          3.5819520950317383,
+          3.5696640014648438,
+          3.5880959033966064,
+          3.5880959033966064,
+          3.675136089324951,
+          3.5737600326538086,
+          3.5829761028289795,
+          3.586047887802124
+        ],
+        "warmup_gpu_ms": 2615.3420774936676,
+        "warmup_pairs": 282,
+        "warmup_median_ms": 3.579904079437256,
+        "slow_sample_threshold_ms": 3.758899283409119,
+        "slow_sample_indices": []
+      },
+      "incumbent": {
+        "median_ms": 5.398528099060059,
+        "p25_ms": 5.395455837249756,
+        "p75_ms": 5.400576114654541,
+        "min_ms": 5.393407821655273,
+        "samples_ms": [
+          5.393407821655273,
+          5.398528099060059,
+          5.394432067871094,
+          5.397503852844238,
+          5.413887977600098,
+          5.399551868438721,
+          5.400576114654541,
+          5.395455837249756,
+          5.400576114654541
+        ],
+        "warmup_gpu_ms": 2615.3420774936676,
+        "warmup_pairs": 282,
+        "warmup_median_ms": 5.398528099060059,
+        "slow_sample_threshold_ms": 5.668454504013062,
+        "slow_sample_indices": []
+      },
+      "paired_speedup": 1.5067161890355867,
+      "confirmed": true,
+      "confirmation": {
+        "candidate": {
+          "median_ms": 3.5778560638427734,
+          "p25_ms": 3.57478404045105,
+          "p75_ms": 3.5880959033966064,
+          "min_ms": 3.570688009262085,
+          "samples_ms": [
+            3.5778560638427734,
+            3.5737600326538086,
+            3.5932159423828125,
+            3.5778560638427734,
+            3.5788800716400146,
+            3.570688009262085,
+            3.5880959033966064,
+            3.5921919345855713,
+            3.57478404045105
+          ],
+          "warmup_gpu_ms": 2616.9692227840424,
+          "warmup_pairs": 291,
+          "warmup_median_ms": 3.580928087234497,
+          "slow_sample_threshold_ms": 3.759974491596222,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 5.402624130249023,
+          "p25_ms": 5.402624130249023,
+          "p75_ms": 5.4036478996276855,
+          "min_ms": 5.395455837249756,
+          "samples_ms": [
+            5.402624130249023,
+            5.402624130249023,
+            5.404672145843506,
+            5.395455837249756,
+            5.402624130249023,
+            5.501952171325684,
+            5.402624130249023,
+            5.4036478996276855,
+            5.399551868438721
+          ],
+          "warmup_gpu_ms": 2616.9692227840424,
+          "warmup_pairs": 291,
+          "warmup_median_ms": 5.4036478996276855,
+          "slow_sample_threshold_ms": 5.67383029460907,
+          "slow_sample_indices": []
+        }
+      },
+      "worker_seconds": 6.8407213827595115,
+      "process_seconds": 9.190327551215887,
+      "profile": {
+        "mode": "compiler-resources-and-ncu",
+        "kernels": [
+          {
+            "registers_per_thread": 115,
+            "spills": 0,
+            "shared_bytes": 256,
+            "num_warps": 4
+          },
+          {
+            "registers_per_thread": 29,
+            "spills": 0,
+            "shared_bytes": 0,
+            "num_warps": 1
+          }
+        ],
+        "kernel_timings": {
+          "kernels": [
+            {
+              "launch_index": 0,
+              "kernel": "_splitk_partial_kernel",
+              "median_ms": 3.56659197807312,
+              "samples_ms": [
+                3.56659197807312,
+                3.571712017059326,
+                3.56659197807312
+              ],
+              "fraction_of_instrumented_launch_time": 0.9982803094730055
+            },
+            {
+              "launch_index": 1,
+              "kernel": "_splitk_final_reduce_kernel",
+              "median_ms": 0.006144000217318535,
+              "samples_ms": [
+                0.006144000217318535,
+                0.006144000217318535,
+                0.005119999870657921
+              ],
+              "fraction_of_instrumented_launch_time": 0.0017196905269945112
+            }
+          ],
+          "sum_median_ms": 3.5727359782904387,
+          "repeats": 3,
+          "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+        },
+        "ncu": {
+          "metrics": {
+            "_splitk_final_reduce_kernel": {
+              "sm__cycles_active.avg": 573.8,
+              "sm__warps_active.avg.pct_of_peak_sustained_active": 1.56,
+              "launch__occupancy_limit_blocks": 32,
+              "launch__occupancy_limit_registers": 64,
+              "launch__occupancy_limit_shared_mem": 32,
+              "launch__registers_per_thread": 29,
+              "sm__inst_executed.sum": 5152,
+              "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0,
+              "dram__bytes_read.sum": 38016,
+              "dram__bytes_write.sum": 0,
+              "dram__throughput.avg.pct_of_peak_sustained_elapsed": 0.45,
+              "dram__bytes.sum.per_second": 6827586206.9,
+              "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 0.45,
+              "launch__shared_mem_per_block_allocated": 1024,
+              "l1tex__t_sector_hit_rate.pct": 93.02,
+              "l1tex__throughput.avg.pct_of_peak_sustained_active": 6.71,
+              "lts__t_sector_hit_rate.pct": 69.41,
+              "lts__throughput.avg.pct_of_peak_sustained_active": 5.55,
+              "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0,
+              "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 6.25,
+              "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 0.0,
+              "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 29.18,
+              "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 0.0,
+              "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 1.04,
+              "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+              "sm__throughput.avg.pct_of_peak_sustained_elapsed": 0.32,
+              "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 0.93
+            }
+          },
+          "roofline": {
+            "compute_sol_pct": 0.32,
+            "memory_sol_pct": 0.93,
+            "efficiency_pct": 0.93,
+            "at_roofline": false,
+            "headroom_pct": 99.07,
+            "bottleneck": "underutilized",
+            "uses_tensor_cores": false,
+            "warnings": []
+          },
+          "kernel_selection": "last"
+        }
+      }
+    }
+  },
+  "history": [
+    {
+      "attempt": 1,
+      "parent_id": 0,
+      "interface": "native",
+      "source_hash": "6db673e9f602d47a0938cbb3a68c61e0e843a12071378beb6e810a92504bcba6",
+      "rationale": "This module reduces the tile sizes (BLOCK_M=64, BLOCK_K=128) compared to the incumbent (BLOCK_M=128, BLOCK_K=256), increasing the number of launched programs over the M dimension. For M=2048, this means 32 programs (vs. 16 previously), which better matches the 108 SMs of the A100 and should raise occupancy and memory-level concurrency. All reduction, masking, and boundary handling remain correct; accumulation is still in FP32 for accuracy. The wrapper allocates the output, computes strides, and launches a single kernel as before. No extra buffers or kernel launches are introduced. This implements the selected direction aimed at improving bandwidth and latency by increasing parallelism.",
+      "accepted": true,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.2057912396267056,
+        "first_validation_seconds": 0.6616167705506086,
+        "candidate": {
+          "median_ms": 9.248767852783203,
+          "p25_ms": 9.242624282836914,
+          "p75_ms": 9.251839637756348,
+          "min_ms": 9.233407974243164,
+          "warmup_gpu_ms": 2627.2870330810547,
+          "warmup_pairs": 129,
+          "warmup_median_ms": 9.248767852783203,
+          "slow_sample_threshold_ms": 9.711206245422364,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 10.801152229309082,
+          "p25_ms": 10.792960166931152,
+          "p75_ms": 10.979328155517578,
+          "min_ms": 10.661888122558594,
+          "warmup_gpu_ms": 2627.2870330810547,
+          "warmup_pairs": 129,
+          "warmup_median_ms": 10.671104431152344,
+          "slow_sample_threshold_ms": 11.204659652709962,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 1.1678476961727096,
+        "confirmed": true,
+        "confirmation": {
+          "candidate": {
+            "median_ms": 9.248767852783203,
+            "p25_ms": 9.246720314025879,
+            "p75_ms": 9.251839637756348,
+            "min_ms": 9.237504005432129,
+            "warmup_gpu_ms": 2622.3247356414795,
+            "warmup_pairs": 131,
+            "warmup_median_ms": 9.246720314025879,
+            "slow_sample_threshold_ms": 9.709056329727174,
+            "slow_sample_indices": []
+          },
+          "incumbent": {
+            "median_ms": 10.928128242492676,
+            "p25_ms": 10.743807792663574,
+            "p75_ms": 10.962944030761719,
+            "min_ms": 10.563584327697754,
+            "warmup_gpu_ms": 2622.3247356414795,
+            "warmup_pairs": 131,
+            "warmup_median_ms": 10.763263702392578,
+            "slow_sample_threshold_ms": 11.301426887512207,
+            "slow_sample_indices": []
+          }
+        },
+        "worker_seconds": 6.958653968758881,
+        "process_seconds": 9.356503698974848,
+        "profile": {
+          "mode": "compiler-resources-and-ncu",
+          "kernels": [
+            {
+              "registers_per_thread": 80,
+              "spills": 0,
+              "shared_bytes": 256,
+              "num_warps": 4
+            }
+          ],
+          "kernel_timings": {
+            "kernels": [
+              {
+                "launch_index": 0,
+                "kernel": "_matvec_kernel",
+                "median_ms": 9.248767852783203,
+                "fraction_of_instrumented_launch_time": 1.0
+              }
+            ],
+            "sum_median_ms": 9.248767852783203,
+            "repeats": 3,
+            "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+          },
+          "ncu": {
+            "metrics": {
+              "_matvec_kernel": {
+                "sm__cycles_active.avg": 3276156.44,
+                "sm__warps_active.avg.pct_of_peak_sustained_active": 6.25,
+                "launch__occupancy_limit_blocks": 32,
+                "launch__occupancy_limit_registers": 6,
+                "launch__occupancy_limit_shared_mem": 12,
+                "launch__registers_per_thread": 80,
+                "sm__inst_executed.sum": 330311488,
+                "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0.0,
+                "dram__bytes_read.sum": 4297588992,
+                "dram__bytes_write.sum": 2479488,
+                "dram__throughput.avg.pct_of_peak_sustained_elapsed": 18.87,
+                "dram__bytes.sum.per_second": 293498556283.12,
+                "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 18.87,
+                "launch__shared_mem_per_block_allocated": 1280,
+                "l1tex__t_sector_hit_rate.pct": 0.0,
+                "l1tex__throughput.avg.pct_of_peak_sustained_active": 22.46,
+                "lts__t_sector_hit_rate.pct": 25.47,
+                "lts__throughput.avg.pct_of_peak_sustained_active": 23.3,
+                "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0.0,
+                "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 100,
+                "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 3.88,
+                "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 30.77,
+                "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 21.64,
+                "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.22,
+                "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+                "sm__throughput.avg.pct_of_peak_sustained_elapsed": 6.82,
+                "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 18.87
+              }
+            },
+            "roofline": {
+              "compute_sol_pct": 6.82,
+              "memory_sol_pct": 18.87,
+              "efficiency_pct": 18.87,
+              "at_roofline": false,
+              "headroom_pct": 81.13,
+              "bottleneck": "underutilized",
+              "uses_tensor_cores": false,
+              "warnings": []
+            },
+            "kernel_selection": "last"
+          }
+        }
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 786822,
+        "attempts": 1,
+        "calls": 4,
+        "input_tokens": 25009,
+        "output_tokens": 2528,
+        "tokens": 27537
+      },
+      "review": {
+        "diagnosis": "Reducing tile sizes (BLOCK_M=64, BLOCK_K=128) and increasing launched programs from 16 to 32 successfully improved performance: median kernel time dropped from 10.8 ms to 9.25 ms, a 16.8% speedup. Memory bandwidth utilization (dram__throughput.avg.pct_of_peak_sustained_elapsed) increased from 14.7% to 18.9%. Register usage fell from 255 to 80 per thread, and shared memory per block increased slightly but remains very low. Occupancy is improved, and kernel correctness is preserved (confirmed by test). However, overall utilization is still well below the A100's peak (memory and compute), with ongoing headroom (81% of theoretical bandwidth unused). The kernel remains memory-bound, but is closer to the ridge point. No API or masking errors are present.",
+        "outcome": "The proposed direction is validated: smaller tile sizes and more programs gave a measurable speedup, higher bandwidth, and better resource balance with no loss in accuracy. This candidate should be retained as the new incumbent.",
+        "next_step": "Further improvement may require: (1) investigating further reductions in BLOCK_M to see if even higher SM utilization is possible given the low register usage; (2) exploring increased BLOCK_K or loop unrolling if loop overhead becomes significant; (3) considering memory prefetch or coalescing optimizations if bandwidth utilization plateaus. For now, retain this approach and, if budget allows, sweep BLOCK_M and BLOCK_K to search for further gains."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 786822,
+        "attempts": 1,
+        "calls": 5,
+        "input_tokens": 35404,
+        "output_tokens": 2855,
+        "tokens": 38259
+      }
+    },
+    {
+      "attempt": 2,
+      "parent_id": 1,
+      "interface": "native",
+      "source_hash": "c745abc739314a213c5c51572e1257d51f2dd64f111f24c665e6a1a6d86b0dc3",
+      "rationale": "We implement a true split-K reduction as described in the selected proposal and implementation plan. We partition the K dimension into N_SPLITS (chosen as 4 to slightly exceed the A100's 108 SMs given the grid shape). The first kernel computes partial dot products for each row and split (each program handles a block of rows for a chunk of K), writing [M, N_SPLITS] partial sums (BF16) to a temporary buffer. The second kernel reduces these partials in FP32 (to preserve accuracy) to produce the final [M, 1] output, only converting to BF16 at the end. All masking and stride logic is preserved, and all numerical work is performed in Triton device code. This approach increases parallelism and memory-level concurrency, at the cost of a small extra memory buffer and an additional reduction kernel, and should better utilize the GPU for this long reduction, low-M/high-K regime.",
+      "accepted": true,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.3781849378719926,
+        "first_validation_seconds": 0.8295763852074742,
+        "candidate": {
+          "median_ms": 5.396480083465576,
+          "p25_ms": 5.395455837249756,
+          "p75_ms": 5.399551868438721,
+          "min_ms": 5.393407821655273,
+          "warmup_gpu_ms": 2617.460723400116,
+          "warmup_pairs": 175,
+          "warmup_median_ms": 5.396480083465576,
+          "slow_sample_threshold_ms": 5.6663040876388555,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 9.250816345214844,
+          "p25_ms": 9.247743606567383,
+          "p75_ms": 9.254912376403809,
+          "min_ms": 9.240575790405273,
+          "warmup_gpu_ms": 2617.460723400116,
+          "warmup_pairs": 175,
+          "warmup_median_ms": 9.248767852783203,
+          "slow_sample_threshold_ms": 9.711206245422364,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 1.7142315365081535,
+        "confirmed": true,
+        "confirmation": {
+          "candidate": {
+            "median_ms": 5.401599884033203,
+            "p25_ms": 5.398528099060059,
+            "p75_ms": 5.4036478996276855,
+            "min_ms": 5.394432067871094,
+            "warmup_gpu_ms": 2622.1608843803406,
+            "warmup_pairs": 179,
+            "warmup_median_ms": 5.401599884033203,
+            "slow_sample_threshold_ms": 5.671679878234864,
+            "slow_sample_indices": []
+          },
+          "incumbent": {
+            "median_ms": 9.249792098999023,
+            "p25_ms": 9.245696067810059,
+            "p75_ms": 9.250816345214844,
+            "min_ms": 9.23852825164795,
+            "warmup_gpu_ms": 2622.1608843803406,
+            "warmup_pairs": 179,
+            "warmup_median_ms": 9.242624282836914,
+            "slow_sample_threshold_ms": 9.70475549697876,
+            "slow_sample_indices": []
+          }
+        },
+        "worker_seconds": 7.01737037114799,
+        "process_seconds": 9.426510081626475,
+        "profile": {
+          "mode": "compiler-resources-and-ncu",
+          "kernels": [
+            {
+              "registers_per_thread": 115,
+              "spills": 0,
+              "shared_bytes": 256,
+              "num_warps": 4
+            },
+            {
+              "registers_per_thread": 29,
+              "spills": 0,
+              "shared_bytes": 0,
+              "num_warps": 1
+            }
+          ],
+          "kernel_timings": {
+            "kernels": [
+              {
+                "launch_index": 0,
+                "kernel": "_splitk_partial_kernel",
+                "median_ms": 5.377024173736572,
+                "fraction_of_instrumented_launch_time": 0.9990487062952038
+              },
+              {
+                "launch_index": 1,
+                "kernel": "_splitk_final_reduce_kernel",
+                "median_ms": 0.005119999870657921,
+                "fraction_of_instrumented_launch_time": 0.000951293704796166
+              }
+            ],
+            "sum_median_ms": 5.38214417360723,
+            "repeats": 3,
+            "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+          },
+          "ncu": {
+            "metrics": {
+              "_splitk_final_reduce_kernel": {
+                "sm__cycles_active.avg": 533.96,
+                "sm__warps_active.avg.pct_of_peak_sustained_active": 1.49,
+                "launch__occupancy_limit_blocks": 32,
+                "launch__occupancy_limit_registers": 64,
+                "launch__occupancy_limit_shared_mem": 32,
+                "launch__registers_per_thread": 29,
+                "sm__inst_executed.sum": 3200,
+                "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0,
+                "dram__bytes_read.sum": 21632,
+                "dram__bytes_write.sum": 0,
+                "dram__throughput.avg.pct_of_peak_sustained_elapsed": 0.27,
+                "dram__bytes.sum.per_second": 4121951219.51,
+                "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 0.27,
+                "launch__shared_mem_per_block_allocated": 1024,
+                "l1tex__t_sector_hit_rate.pct": 84.85,
+                "l1tex__throughput.avg.pct_of_peak_sustained_active": 1.89,
+                "lts__t_sector_hit_rate.pct": 78.82,
+                "lts__throughput.avg.pct_of_peak_sustained_active": 4.65,
+                "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0,
+                "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 12.5,
+                "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 0.0,
+                "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 27.0,
+                "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 0.0,
+                "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 0.95,
+                "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+                "sm__throughput.avg.pct_of_peak_sustained_elapsed": 0.2,
+                "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 0.6
+              }
+            },
+            "roofline": {
+              "compute_sol_pct": 0.2,
+              "memory_sol_pct": 0.6,
+              "efficiency_pct": 0.6,
+              "at_roofline": false,
+              "headroom_pct": 99.4,
+              "bottleneck": "underutilized",
+              "uses_tensor_cores": false,
+              "warnings": []
+            },
+            "kernel_selection": "last"
+          }
+        }
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 786822,
+        "attempts": 2,
+        "calls": 9,
+        "input_tokens": 80816,
+        "output_tokens": 5913,
+        "tokens": 86729
+      },
+      "review": {
+        "diagnosis": "The true split-K reduction implementation, which partitions the K dimension into 4 segments (N_SPLITS=4), delivers a substantial performance improvement over the previous incumbent that only increased the number of row tiles. The new approach achieved a median kernel time of 5.40 ms (speedup: 1.71x compared to 9.25 ms), with correctness preserved. This is achieved by launching 128 programs (32 row groups \u00d7 4 splits), exceeding the A100's 108 SMs and thereby significantly increasing memory-level and SM concurrency. The extra global memory traffic for partial sums was not a limiting factor, as evidenced by the large speedup and negligible time contribution from the final reduction kernel. The reduction step is efficiently implemented in FP32 and only cast to BF16 at the end, maintaining output accuracy. NCU and resource metrics show no spill or excessive shared memory usage, and kernel timings are dominated by the partial-sum kernel, indicating that the two-stage reduction overhead is minimal.",
+        "outcome": "The split-K approach is validated as highly effective for this low-M, high-K, bandwidth-bound matvec. It is now the new incumbent, offering a 1.7x speedup over the previous best. All output coverage, masking, and reduction precision requirements are met, and no API or correctness errors are present. The memory traffic increase from partial buffers is far outweighed by the concurrency and bandwidth utilization gains.",
+        "next_step": "Retain this split-K direction as the new baseline. For further optimization, consider tuning N_SPLITS and tile sizes (BLOCK_M, BLOCK_K) to more closely match SM count and hardware specifics. Profile with larger N_SPLITS or alternate block sizes to see if bandwidth utilization can be increased further. However, diminishing returns are likely as memory bandwidth is increasingly saturated. Optionally, investigate any remaining inefficiencies in the partial kernel's memory access patterns, but do not change the fundamental algorithm."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 786822,
+        "attempts": 2,
+        "calls": 10,
+        "input_tokens": 97021,
+        "output_tokens": 6317,
+        "tokens": 103338
+      }
+    },
+    {
+      "attempt": 3,
+      "parent_id": 2,
+      "interface": "native",
+      "source_hash": "ebfac0212559875e3e5f494732a02080ac3cb3da6b2d57a08e13995ff8609e48",
+      "rationale": "This implementation increases N_SPLITS from 4 to 8 in the split-K scheme as outlined in the implementation plan and proposal. This raises the number of launched programs from 128 (32 row tiles \u00d7 4 splits) to 256 (32 \u00d7 8), further exceeding the 108 A100 SMs and maximizing parallelism and memory-level concurrency. The [M, 8] partial buffer for BF16 partial sums is still very small (~32 KB). All tile/block sizes (BLOCK_M=64, BLOCK_K=128), masking, and FP32 accumulation are preserved for correctness and accuracy. The host wrapper allocates the new larger partial buffer and updates both kernel launches to use N_SPLITS=8. This approach is directly measurable against the N_SPLITS=4 incumbent, and risks are low at this buffer size and launch count.",
+      "accepted": true,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.3034500209614635,
+        "first_validation_seconds": 0.7822145009413362,
+        "candidate": {
+          "median_ms": 3.5829761028289795,
+          "p25_ms": 3.5778560638427734,
+          "p75_ms": 3.5880959033966064,
+          "min_ms": 3.5696640014648438,
+          "warmup_gpu_ms": 2615.3420774936676,
+          "warmup_pairs": 282,
+          "warmup_median_ms": 3.579904079437256,
+          "slow_sample_threshold_ms": 3.758899283409119,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 5.398528099060059,
+          "p25_ms": 5.395455837249756,
+          "p75_ms": 5.400576114654541,
+          "min_ms": 5.393407821655273,
+          "warmup_gpu_ms": 2615.3420774936676,
+          "warmup_pairs": 282,
+          "warmup_median_ms": 5.398528099060059,
+          "slow_sample_threshold_ms": 5.668454504013062,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 1.5067161890355867,
+        "confirmed": true,
+        "confirmation": {
+          "candidate": {
+            "median_ms": 3.5778560638427734,
+            "p25_ms": 3.57478404045105,
+            "p75_ms": 3.5880959033966064,
+            "min_ms": 3.570688009262085,
+            "warmup_gpu_ms": 2616.9692227840424,
+            "warmup_pairs": 291,
+            "warmup_median_ms": 3.580928087234497,
+            "slow_sample_threshold_ms": 3.759974491596222,
+            "slow_sample_indices": []
+          },
+          "incumbent": {
+            "median_ms": 5.402624130249023,
+            "p25_ms": 5.402624130249023,
+            "p75_ms": 5.4036478996276855,
+            "min_ms": 5.395455837249756,
+            "warmup_gpu_ms": 2616.9692227840424,
+            "warmup_pairs": 291,
+            "warmup_median_ms": 5.4036478996276855,
+            "slow_sample_threshold_ms": 5.67383029460907,
+            "slow_sample_indices": []
+          }
+        },
+        "worker_seconds": 6.8407213827595115,
+        "process_seconds": 9.190327551215887,
+        "profile": {
+          "mode": "compiler-resources-and-ncu",
+          "kernels": [
+            {
+              "registers_per_thread": 115,
+              "spills": 0,
+              "shared_bytes": 256,
+              "num_warps": 4
+            },
+            {
+              "registers_per_thread": 29,
+              "spills": 0,
+              "shared_bytes": 0,
+              "num_warps": 1
+            }
+          ],
+          "kernel_timings": {
+            "kernels": [
+              {
+                "launch_index": 0,
+                "kernel": "_splitk_partial_kernel",
+                "median_ms": 3.56659197807312,
+                "fraction_of_instrumented_launch_time": 0.9982803094730055
+              },
+              {
+                "launch_index": 1,
+                "kernel": "_splitk_final_reduce_kernel",
+                "median_ms": 0.006144000217318535,
+                "fraction_of_instrumented_launch_time": 0.0017196905269945112
+              }
+            ],
+            "sum_median_ms": 3.5727359782904387,
+            "repeats": 3,
+            "caveat": "Instrumented warmed JIT launches; CUDA-event intervals can include dispatch gaps. Excludes host allocation/library work. Diagnostic only; use uninstrumented end-to-end paired timings for selection."
+          },
+          "ncu": {
+            "metrics": {
+              "_splitk_final_reduce_kernel": {
+                "sm__cycles_active.avg": 573.8,
+                "sm__warps_active.avg.pct_of_peak_sustained_active": 1.56,
+                "launch__occupancy_limit_blocks": 32,
+                "launch__occupancy_limit_registers": 64,
+                "launch__occupancy_limit_shared_mem": 32,
+                "launch__registers_per_thread": 29,
+                "sm__inst_executed.sum": 5152,
+                "sm__inst_executed_pipe_tensor.avg.pct_of_peak_sustained_active": 0,
+                "dram__bytes_read.sum": 38016,
+                "dram__bytes_write.sum": 0,
+                "dram__throughput.avg.pct_of_peak_sustained_elapsed": 0.45,
+                "dram__bytes.sum.per_second": 6827586206.9,
+                "gpu__dram_throughput.avg.pct_of_peak_sustained_elapsed": 0.45,
+                "launch__shared_mem_per_block_allocated": 1024,
+                "l1tex__t_sector_hit_rate.pct": 93.02,
+                "l1tex__throughput.avg.pct_of_peak_sustained_active": 6.71,
+                "lts__t_sector_hit_rate.pct": 69.41,
+                "lts__throughput.avg.pct_of_peak_sustained_active": 5.55,
+                "sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed": 0,
+                "smsp__sass_average_data_bytes_per_sector_mem_global_op_ld.pct": 6.25,
+                "smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct": 0.0,
+                "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 29.18,
+                "smsp__warp_issue_stalled_barrier_per_warp_active.pct": 0.0,
+                "smsp__warp_issue_stalled_branch_resolving_per_warp_active.pct": 1.04,
+                "smsp__sass_average_branch_targets_threads_uniform.pct": 100,
+                "sm__throughput.avg.pct_of_peak_sustained_elapsed": 0.32,
+                "gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed": 0.93
+              }
+            },
+            "roofline": {
+              "compute_sol_pct": 0.32,
+              "memory_sol_pct": 0.93,
+              "efficiency_pct": 0.93,
+              "at_roofline": false,
+              "headroom_pct": 99.07,
+              "bottleneck": "underutilized",
+              "uses_tensor_cores": false,
+              "warnings": []
+            },
+            "kernel_selection": "last"
+          }
+        }
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 786822,
+        "attempts": 3,
+        "calls": 14,
+        "input_tokens": 154668,
+        "output_tokens": 9299,
+        "tokens": 163967
+      },
+      "review": {
+        "diagnosis": "Increasing N_SPLITS from 4 to 8 in the split-K reduction further improved performance. The measured median kernel time decreased from 5.40 ms (N_SPLITS=4) to 3.58 ms (N_SPLITS=8), yielding a 1.51x paired speedup over the previous best. All output accuracy and masking requirements are preserved, with no correctness or API errors. The partial-result buffer remains very small (~32 KB). The measured speedup confirms that the operation is still memory-bound (very low compute utilization and efficiency per NCU/roofline), but the increased number of launched programs (256 vs. 128) allows better SM and memory concurrency, further masking stalls and latency. There is no sign of excessive memory traffic or kernel launch overhead at this N_SPLITS value. The reduction kernel's time and bandwidth usage remain negligible relative to the total. This confirms that, for this low-M/high-K regime, the split-K concurrency leverages more of the available bandwidth and parallelism.",
+        "outcome": "The increased split-K parallelism (N_SPLITS=8) provides a substantial, measured speedup over the previous best (N_SPLITS=4). This direction is validated and should be retained as the new incumbent. All output and accuracy requirements are met, and the risks of excessive memory traffic or overhead do not materialize at this scale.",
+        "next_step": "Retain the N_SPLITS=8 split-K scheme as the new baseline. Further improvement may be possible by tuning BLOCK_M or BLOCK_K (e.g., reducing BLOCK_M to increase grid count, or adjusting BLOCK_K for memory access patterns), or by sweeping N_SPLITS higher to determine the saturation point. If resources allow, profile additional N_SPLITS (e.g., 16, 32) to empirically find the point of diminishing returns. Do not change the fundamental split-K direction, as it is clearly effective for this shape."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 786822,
+        "attempts": 3,
+        "calls": 15,
+        "input_tokens": 173847,
+        "output_tokens": 9704,
+        "tokens": 183551
+      }
+    },
+    {
+      "attempt": 4,
+      "parent_id": 3,
+      "interface": "native",
+      "source_hash": "53f0f6dd73e81aa9d9ae781beaf33df7f0b14a5c74a6225a35af8ffe3eaad698",
+      "rationale": "This implementation increases N_SPLITS from 8 to 16 throughout the split-K scheme as per the supplied implementation plan. All kernel arguments, launch grid, partial buffer allocation, and loop bounds are updated accordingly. The wrapper now allocates a [M, 16] BF16 partial buffer and launches the partial and reduction kernels with N_SPLITS=16, resulting in 512 launched programs (32 row tiles \u00d7 16 splits) for the partial kernel. TILE sizes BLOCK_M=64 and BLOCK_K=128 are retained for both kernels. All boundary masking, stride logic, and numerical precision policies are preserved: reductions are performed in FP32, and the output is cast to BF16 at the end. This submission is distinct from the N_SPLITS=8 incumbent and directly tests for further concurrency benefit or if bandwidth/launch overheads have saturated.",
+      "accepted": false,
+      "previous_failure_attempt": null,
+      "result": {
+        "status": "ok",
+        "environment": {
+          "python": "3.12.11 (main, Jan 15 2026, 17:04:57) [GCC 8.5.0 20210514 (Red Hat 8.5.0-22)]",
+          "platform": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "torch": "2.12.1+cu126",
+          "triton": "3.7.1",
+          "cuda": "12.6",
+          "gpu": "NVIDIA A100-PCIE-40GB",
+          "uuid": "a3f516c0-0ff7-5bcf-97d9-4631fc7e63ed",
+          "node": "v330-001.ls6.tacc.utexas.edu",
+          "memory_bytes": 42406903808,
+          "capability": [
+            8,
+            0
+          ],
+          "sm_count": 108
+        },
+        "validation_seconds": 1.357089520432055,
+        "first_validation_seconds": 0.831944284029305,
+        "candidate": {
+          "median_ms": 3.886080026626587,
+          "p25_ms": 3.876863956451416,
+          "p75_ms": 3.8973441123962402,
+          "min_ms": 3.5246078968048096,
+          "warmup_gpu_ms": 2612.7093753814697,
+          "warmup_pairs": 344,
+          "warmup_median_ms": 3.857408046722412,
+          "slow_sample_threshold_ms": 4.050278449058533,
+          "slow_sample_indices": []
+        },
+        "incumbent": {
+          "median_ms": 3.668992042541504,
+          "p25_ms": 3.654655933380127,
+          "p75_ms": 3.6771841049194336,
+          "min_ms": 3.6485118865966797,
+          "warmup_gpu_ms": 2612.7093753814697,
+          "warmup_pairs": 344,
+          "warmup_median_ms": 3.6331520080566406,
+          "slow_sample_threshold_ms": 3.814809608459473,
+          "slow_sample_indices": []
+        },
+        "paired_speedup": 0.9441370268760183,
+        "confirmed": false,
+        "worker_seconds": 4.147187425754964,
+        "process_seconds": 6.5980508755892515
+      },
+      "cards": [],
+      "budget": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 786822,
+        "attempts": 4,
+        "calls": 19,
+        "input_tokens": 240142,
+        "output_tokens": 12601,
+        "tokens": 252743
+      },
+      "review": {
+        "diagnosis": "Increasing N_SPLITS from 8 (incumbent) to 16 resulted in a regression in end-to-end latency. The measured median latency increased from 3.58 ms (N_SPLITS=8) to 3.89 ms (N_SPLITS=16), a paired speedup of only 0.94x (i.e., a 6% slowdown). This confirms that, for this M=2048, K=1048576 matvec on A100, the memory subsystem and/or kernel launch/reduction overheads have saturated, and further split-K parallelism does not increase effective bandwidth or concurrency. The partial buffer is still very small (~64 KB), so the performance loss is not due to memory pressure, but rather to per-split overheads and the reduced K-range per program, which makes kernel launch/reduction and load imbalance more significant relative to useful work. All output, masking, and accuracy requirements remain satisfied.",
+        "outcome": "The N_SPLITS=16 variant should be rejected. The N_SPLITS=8 split-K scheme remains the optimal measured configuration for this kernel and hardware setup. The measured result falsifies the hypothesis that more split-K always brings more speedup: the operation is now saturated on bandwidth and/or launch overhead, and further splitting is counterproductive.",
+        "next_step": "Retain the N_SPLITS=8 split-K configuration as the baseline. Further optimization, if desired, should focus on tuning tile sizes (BLOCK_M, BLOCK_K) or investigating memory access patterns, but not increasing N_SPLITS further. Optionally, profile with N_SPLITS between 4 and 16 or sweep tile sizes for marginal gains, but do not increase split count beyond the empirically determined saturation point."
+      },
+      "budget_after_review": {
+        "candidate_cap": 4,
+        "call_cap": 20,
+        "token_safety_cap": 786822,
+        "attempts": 4,
+        "calls": 20,
+        "input_tokens": 260316,
+        "output_tokens": 12965,
+        "tokens": 273281
+      }
+    }
+  ],
+  "budget": {
+    "candidate_cap": 4,
+    "call_cap": 20,
+    "token_safety_cap": 786822,
+    "attempts": 4,
+    "calls": 20,
+    "input_tokens": 260316,
+    "output_tokens": 12965,
+    "tokens": 273281
+  }
+}
