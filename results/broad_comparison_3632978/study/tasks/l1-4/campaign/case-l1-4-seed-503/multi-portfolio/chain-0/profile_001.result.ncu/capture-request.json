@@ -1,0 +1,21 @@
+{
+  "source": "/scratch/11957/sheep_in_clouds/broad-comparison-20261202/study/tasks/l1-4/campaign/case-l1-4-seed-503/multi-portfolio/chain-0/candidate_001.py",
+  "case": {
+    "public_id": 4,
+    "family": "matvec",
+    "output_shape": [
+      2048,
+      1
+    ],
+    "k": 1048576,
+    "dtype": "bfloat16",
+    "atol": 0.01,
+    "rtol": 0.01,
+    "id": "l1-4",
+    "problem": "import torch\nimport torch.nn as nn\n\nclass Model(nn.Module):\n    \"\"\"\n    Simple model that performs matrix-vector multiplication (C = A * B).\n    \"\"\"\n    def __init__(self):\n        super(Model, self).__init__()\n    \n    def forward(self, A: torch.Tensor, B: torch.Tensor) -> torch.Tensor:\n        \"\"\"\n        Performs matrix-vector multiplication.\n\n        Args:\n            A: Input matrix of shape (M, K).\n            B: Input vector of shape (K, 1).\n\n        Returns:\n            Output vector of shape (M, 1).\n        \"\"\"\n        return torch.matmul(A, B)\n\nM = 256 * 8 # 2048\nK = 131072 * 8 # 1048576\n\ndef get_inputs():\n    A = torch.rand(M, K)\n    B = torch.rand(K, 1)\n    return [A, B]\n\ndef get_init_inputs():\n    return []  # No special initialization inputs needed\n\n\ndef get_benchmark_config():\n    return {'warmup': 2610}\n",
+    "test": "from pathlib import Path\nfrom kernel_study.judge.policy import check_source\n\ncheck_source(Path(__file__).with_name('kernel.py').read_text())\n\nimport torch\nfrom kernel import kernel_function\nfrom kernel_study.tasks import kernelbench\nfrom kernel_study.judge.correctness import check_forward\n\ndef test_kernel():\n    plan = kernelbench.experiment()\n    case = {'public_id': 4, 'family': 'matvec', 'output_shape': [2048, 1], 'k': 1048576, 'dtype': 'bfloat16', 'atol': 0.01, 'rtol': 0.01, 'id': 'l1-4', 'problem': 'import torch\\nimport torch.nn as nn\\n\\nclass Model(nn.Module):\\n    \"\"\"\\n    Simple model that performs matrix-vector multiplication (C = A * B).\\n    \"\"\"\\n    def __init__(self):\\n        super(Model, self).__init__()\\n    \\n    def forward(self, A: torch.Tensor, B: torch.Tensor) -> torch.Tensor:\\n        \"\"\"\\n        Performs matrix-vector multiplication.\\n\\n        Args:\\n            A: Input matrix of shape (M, K).\\n            B: Input vector of shape (K, 1).\\n\\n        Returns:\\n            Output vector of shape (M, 1).\\n        \"\"\"\\n        return torch.matmul(A, B)\\n\\nM = 256 * 8 # 2048\\nK = 131072 * 8 # 1048576\\n\\ndef get_inputs():\\n    A = torch.rand(M, K)\\n    B = torch.rand(K, 1)\\n    return [A, B]\\n\\ndef get_init_inputs():\\n    return []  # No special initialization inputs needed\\n\\n\\ndef get_benchmark_config():\\n    return {\\'warmup\\': 2610}\\n'}\n    with torch.no_grad():\n        model, inputs, buffers = kernelbench.task_inputs(case, plan['validation_seeds'][0])\n        check_forward(kernel_function, buffers, model(*inputs), case)\n    return True\n\nif __name__ == '__main__':\n    test_kernel()\n    print('PASS')\n"
+  },
+  "source_hash": "b591cda2e2409927afe99b5416cf28dfc686afe8e0d8185c11542cb11a3f5c66",
+  "seed": 101,
+  "capture": "cuda-profiler-api-v1"
+}

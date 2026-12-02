@@ -1,4 +1,10 @@
-# Broad comparison: jobs submitted
+# Broad comparison: jobs finished and retrieved
+
+**Completion update, December 2:** verification and five task jobs passed; matvec ended with four token-reservation interruptions. The registered analysis gives **4 multi wins, 4 single wins, 7 unresolved and 3 missing pairs**. All three pooling seeds favor multi; all three GEMM seeds favor single. The round settled **$29.497504 across 1,433 calls**, with zero pending charges. No automatic retries or new jobs were launched.
+
+See the [completed-job report](BROAD_COMPARISON_REPORT.md), [audit](../results/broad_comparison_3632978/audit.json), and [raw results](../results/broad_comparison_3632978/study/analysis.json). Code remains on `experiment/broad-comparison`; artifacts are on `experiment-results/broad-comparison`. No PR has been opened.
+
+The following submission record is retained as historical context; statements about pending verification describe submission time.
 
 Six tasks, three seeds, two arms: 36 conditions and 18 matched pairs. Tasks: L1/4 matvec, L1/2 matmul, L1/89 prefix sum, L1/82 depthwise convolution, L1/42 overlapping pooling, L2/56 GEMM/bias/sigmoid/sum.
 
