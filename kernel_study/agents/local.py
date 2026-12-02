@@ -237,9 +237,12 @@ def search(case, variant, seed, protocol, provider, output, drop_role=None, drop
                 context['stage_instructions'] = {'analyze':ROOFLINE}
             if last_proposal is not None:
                 context['previous_proposal'] = last_proposal
+            if protocol.get('profile_scope_note'):
+                context['profile_scope_note'] = protocol['profile_scope_note']
             try:
                 if idea_mode:
-                    ideas.plan(call,context,independent=variant=='multi-independent')
+                    ideas.plan(call,context,independent=variant=='multi-independent',
+                               direction_menu=protocol.get('direction_menu'))
                 else:
                     for stage in ['analyze','advise']:
                         context[stage] = call(stage, context)

@@ -25,9 +25,15 @@ CONDITIONS = ('single-chain', 'multi-chain', 'single-portfolio', 'multi-portfoli
 CONTRASTS = ((0, 1), (2, 3), (0, 2), (1, 3))
 
 
-def allocations(condition, seed):
+def allocations(condition, seed, chain_attempts=None):
     if condition not in CONDITIONS:
         raise ValueError('unknown condition')
+    if chain_attempts is not None:
+        if (not condition.endswith('portfolio') or not isinstance(chain_attempts,list) or
+                not 1<=len(chain_attempts)<=8 or
+                any(type(n) is not int or not 1<=n<=8 for n in chain_attempts) or sum(chain_attempts)>16):
+            raise ValueError('invalid registered chain allocation')
+        return [(seed * 1000 + i * 100,n) for i,n in enumerate(chain_attempts)]
     count = 3 if condition.endswith('portfolio') else 1
     # The two roles use the same seed schedule. Chains cannot collide in API seeds.
     return [(seed * 1000 + i * 100, 6 // count) for i in range(count)]
@@ -103,7 +109,12 @@ def run_condition(case, condition, seed, protocol, output, spec, metrics,
     try:
         idea_mode = protocol.get('idea_protocol') == ideas.VERSION
         calls_per_attempt = len(ideas.STAGES) if idea_mode else 4
-        for i, (chain_seed, attempts) in enumerate(allocations(condition, seed)):
+        schedule = allocations(condition, seed, protocol.get('chain_attempts'))
+        if protocol.get('chain_attempts') is not None and (
+                protocol['candidate_cap'] != sum(n for _,n in schedule) or
+                protocol['call_cap'] != calls_per_attempt * sum(n for _,n in schedule)):
+            raise ValueError('chain allocation and condition limits differ')
+        for i, (chain_seed, attempts) in enumerate(schedule):
             allowance, token_allowance = remaining(summaries, spec['condition_cap_usd'], 500000)
             if allowance <= 0 or token_allowance <= 0:
                 raise BudgetExceeded('condition_budget_exhausted')
