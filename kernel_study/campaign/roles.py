@@ -111,15 +111,21 @@ def integrity_problem(directory, rounds, stage_sequence=('analyze','advise','imp
     return None
 
 
-def starting_metrics(pair, source, problem):
+def starting_metrics(pair, source, problem, *, case=None):
     path = pair/'starting-metrics.json'
     fingerprint = digest(source.read_text())
     with (pair/'starting-metrics.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         if not path.exists():
-            evidence = ncu_evidence(source,problem,pair/'initial-ncu')
-            write_json(path,dict(source_hash=fingerprint,metrics=evidence['metrics']))
+            evidence = (ncu_evidence(source,problem,pair/'initial-ncu',case=case) if case is not None
+                        else ncu_evidence(source,problem,pair/'initial-ncu'))
+            record=dict(source_hash=fingerprint,metrics=evidence['metrics'])
+            if case is not None:
+                record.update(capture='cuda-profiler-api-v1',case_hash=digest(case))
+            write_json(path,record)
         record = read_json(path)
     if record['source_hash']!=fingerprint:
         raise ValueError('initial hardware evidence belongs to a different starting program')
+    if case is not None and (record.get('capture')!='cuda-profiler-api-v1' or record.get('case_hash')!=digest(case)):
+        raise ValueError('initial hardware evidence capture or task binding changed')
     return record['metrics']

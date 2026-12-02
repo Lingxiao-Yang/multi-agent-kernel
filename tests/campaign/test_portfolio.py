@@ -128,10 +128,13 @@ def test_completed_chains_share_allowance_and_stop_on_bad_accounting(tmp_path,mo
     assert result['status']=='interrupted' and allowances==[1]
 
 
-def test_full_portfolio_decrements_allowance_and_revalidates_joint_finalist(tmp_path,monkeypatch):
+@pytest.mark.parametrize('token_cap',[500000,1000000])
+def test_full_portfolio_decrements_allowance_and_revalidates_joint_finalist(tmp_path,monkeypatch,token_cap):
     allowances=[]
+    token_allowances=[]
     def provider(ledger,directory,**kwargs):
         allowances.append(ledger.allowance)
+        token_allowances.append(ledger.token_allowance)
         return ledger
     def fake_search(case,variant,seed,protocol,ledger,directory):
         directory.mkdir()
@@ -147,8 +150,9 @@ def test_full_portfolio_decrements_allowance_and_revalidates_joint_finalist(tmp_
         return dict(candidate_id=0,source='baseline.py',result=dict(paired_speedup=1.03)),[],[]
     monkeypatch.setattr(p,'select_condition',select)
     result=p.run_condition({},'multi-portfolio',201,dict(max_output_tokens=100,temperature=.7),
-                           tmp_path/'run',spec(),{},search_fn=fake_search,provider_factory=provider)
+                           tmp_path/'run',dict(spec(),token_cap_per_condition=token_cap),{},search_fn=fake_search,provider_factory=provider)
     assert result['status']=='complete' and result['speedup']==1
+    assert token_allowances==[token_cap,token_cap-110,token_cap-220]
     assert allowances==pytest.approx([1, .99972, .99944])
     assert result['estimated_usd']==pytest.approx(.00084)
 

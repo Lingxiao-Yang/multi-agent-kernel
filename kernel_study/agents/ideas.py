@@ -20,12 +20,25 @@ RULES = (
 )
 
 
-def plan(call, context, independent):
+def plan(call, context, independent, direction_menu=None):
     """Two API calls; only sequential control can see its first proposal in call 2."""
     shared = copy.deepcopy(context)
     shared['shared_implementation_rules'] = RULES
-    first = call('idea_a',copy.deepcopy(shared))
+    if direction_menu is not None:
+        if (not isinstance(direction_menu,list) or len(direction_menu)!=2 or
+                any(not isinstance(d,str) or not d.strip() for d in direction_menu) or
+                direction_menu[0]==direction_menu[1]):
+            raise ValueError('two distinct nonempty algorithm directions required')
+        shared['direction_menu'] = copy.deepcopy(direction_menu)
+        shared['direction_rule'] = ('Develop the assigned direction, or explain its specific correctness/feasibility obstacle. '
+                                    'Use the measured failure history to repair previous attempts. Do not claim an unmeasured win.')
+    first_context = copy.deepcopy(shared)
     second_context = copy.deepcopy(shared)
+    if direction_menu is not None:
+        offset = (context['attempt']-1) % 2
+        first_context['assigned_direction'] = direction_menu[offset]
+        second_context['assigned_direction'] = direction_menu[1-offset]
+    first = call('idea_a',first_context)
     if not independent:
         second_context['previous_idea'] = first
     second = call('idea_b',second_context)
@@ -40,3 +53,5 @@ def plan(call, context, independent):
                    advise={'selected_proposal':[first,second][selected],
                            'implementation_plan':criticism.get('implementation_plan',
                                'Critic output invalid; validate the selected proposal against evidence before implementing.')})
+    if direction_menu is not None:
+        context.update(direction_menu=shared['direction_menu'],direction_rule=shared['direction_rule'])

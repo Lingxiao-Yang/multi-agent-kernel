@@ -25,9 +25,15 @@ CONDITIONS = ('single-chain', 'multi-chain', 'single-portfolio', 'multi-portfoli
 CONTRASTS = ((0, 1), (2, 3), (0, 2), (1, 3))
 
 
-def allocations(condition, seed):
+def allocations(condition, seed, chain_attempts=None):
     if condition not in CONDITIONS:
         raise ValueError('unknown condition')
+    if chain_attempts is not None:
+        if (not condition.endswith('portfolio') or not isinstance(chain_attempts,list) or
+                not 1<=len(chain_attempts)<=8 or
+                any(type(n) is not int or not 1<=n<=8 for n in chain_attempts) or sum(chain_attempts)>16):
+            raise ValueError('invalid registered chain allocation')
+        return [(seed * 1000 + i * 100,n) for i,n in enumerate(chain_attempts)]
     count = 3 if condition.endswith('portfolio') else 1
     # The two roles use the same seed schedule. Chains cannot collide in API seeds.
     return [(seed * 1000 + i * 100, 6 // count) for i in range(count)]
@@ -103,8 +109,16 @@ def run_condition(case, condition, seed, protocol, output, spec, metrics,
     try:
         idea_mode = protocol.get('idea_protocol') == ideas.VERSION
         calls_per_attempt = len(ideas.STAGES) if idea_mode else 4
-        for i, (chain_seed, attempts) in enumerate(allocations(condition, seed)):
-            allowance, token_allowance = remaining(summaries, spec['condition_cap_usd'], 500000)
+        schedule = allocations(condition, seed, protocol.get('chain_attempts'))
+        if protocol.get('chain_attempts') is not None and (
+                protocol['candidate_cap'] != sum(n for _,n in schedule) or
+                protocol['call_cap'] != calls_per_attempt * sum(n for _,n in schedule)):
+            raise ValueError('chain allocation and condition limits differ')
+        for i, (chain_seed, attempts) in enumerate(schedule):
+            token_cap = spec.get('token_cap_per_condition', 500000)
+            if type(token_cap) is not int or token_cap <= 0:
+                raise ValueError('positive integer condition token cap required')
+            allowance, token_allowance = remaining(summaries, spec['condition_cap_usd'], token_cap)
             if allowance <= 0 or token_allowance <= 0:
                 raise BudgetExceeded('condition_budget_exhausted')
             directory = output / f'chain-{i}'
@@ -217,6 +231,13 @@ def search_protocol(spec, plan, metrics):
                     validation_seeds=plan['validation_seeds'], final_validation_seeds=plan['final_validation_seeds'],
                     model=spec['model'], endpoint=spec['endpoint'],
                     input_usd_per_million=spec['input_price'], output_usd_per_million=spec['output_price'])
+    if spec.get('ncu_capture'):
+        if spec['ncu_capture']!='cuda-profiler-api-v1':
+            raise ValueError('unregistered NCU capture mode')
+        protocol['ncu_capture']=spec['ncu_capture']
+    for key in ('precision_policy','diagnostic_feedback'):
+        if spec.get(key):
+            protocol[key]=spec[key]
     return protocol
 
 

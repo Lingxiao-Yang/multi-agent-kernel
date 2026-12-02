@@ -66,5 +66,9 @@ def code_hashes():
                                  'configs/idea_task_screen.json', 'scripts/run_idea_study.py',
                                  'scripts/run_idea_recovery.py', 'scripts/run_independent_ideas.py',
                                  'configs/broader_task_screen.json', 'scripts/run_broader_task_screen.py',
-                                 'scripts/ls6_broader_task_screen.sbatch'))
+                                 'scripts/ls6_broader_task_screen.sbatch',
+                                 'configs/complementary_repair.json', 'scripts/run_complementary_repair.py',
+                                 'scripts/diagnose_gemm_sum.py', 'scripts/ls6_complementary_repair.sbatch',
+                                 'configs/broad_comparison.json', 'configs/broad_comparison_authorization.json', 'scripts/run_broad_comparison.py',
+                                 'scripts/ls6_broad_comparison.sbatch', 'scripts/analyze_broad_comparison.py'))
     return {path.relative_to(ROOT).as_posix():digest(path.read_text(encoding='utf-8')) for path in sorted(files)}

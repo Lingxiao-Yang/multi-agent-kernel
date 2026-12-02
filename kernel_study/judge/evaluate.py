@@ -17,6 +17,9 @@ from ..tasks.starts import load_native
 from . import timing
 from .correctness import check_forward, fp64_chunks, stress_input
 from .policy import StaticRejection, check_source
+from .scoped_ncu import collect as collect_scoped_ncu
+from .precision import check_precision, compiler_facts
+from .kernel_times import measure as measure_kernel_times
 
 
 def bind(source, buffers):
@@ -30,7 +33,9 @@ def describe_ncu(metrics):
     return dict(metrics=metrics, roofline=RooflineAnalyzer().analyze(last_kernel).to_dict(), kernel_selection='last')
 
 
-def ncu_evidence(source, problem, directory):
+def ncu_evidence(source, problem, directory, *, case=None):
+    if case is not None:
+        return describe_ncu(collect_scoped_ncu(source,case,directory))
     from triton_kernel_agent.opt_worker_component.profiling.kernel_profiler import KernelProfiler
     directory.mkdir(parents=True, exist_ok=True)
     profiler = KernelProfiler(logging.getLogger(__name__), directory, directory)
@@ -90,6 +95,8 @@ def evaluate(request):
     import torch
     case, protocol = request['case'], request['protocol']
     torch.backends.cuda.matmul.allow_tf32 = False
+    if protocol.get('precision_policy')=='explicit-ieee-dot-v1':
+        torch.backends.cudnn.allow_tf32 = False
     started = time.perf_counter()
     source = request['source']
     seeds = protocol['final_validation_seeds' if request.get('final') else 'validation_seeds']
@@ -119,6 +126,9 @@ def evaluate(request):
             result['compile_candidate'],result['compile'] = timing.time_pair(forward,compiled_forward,protocol)
         if request.get('profile'):
             result['profile'] = {'mode':'compiler-resources','kernels':compile_resources(load_module(source),buffers)}
+            if protocol.get('diagnostic_feedback')=='compiler-facts-v1':
+                result['profile']['kernel_timings'] = (request['shared_kernel_timings'] if 'shared_kernel_timings' in request
+                    else measure_kernel_times(load_module(source),buffers))
     result['worker_seconds'] = time.perf_counter()-started
     return result
 
@@ -152,10 +162,12 @@ def main():
     p.add_argument("output")
     args = p.parse_args()
     start = time.perf_counter()
+    request = {}
     try:
         request = read_json(args.request)
         for path in {request['source'],request.get('incumbent_source', request['source'])}:
             check_source(Path(path).read_text())
+            check_precision(Path(path).read_text(),request.get('protocol',{}).get('precision_policy'))
         result = evaluate(request)
         if request.get('profile') and request['protocol'].get('feedback_mode') == 'timing-and-ncu':
             import torch
@@ -164,7 +176,11 @@ def main():
             if 'shared_ncu_metrics' in request:
                 result['profile']['ncu'] = describe_ncu(request['shared_ncu_metrics'])
             else:
-                result['profile']['ncu'] = ncu_evidence(Path(request['source']), task_path(request['case']), directory)
+                if request['protocol'].get('ncu_capture')=='cuda-profiler-api-v1':
+                    result['profile']['ncu'] = ncu_evidence(Path(request['source']), task_path(request['case']), directory,
+                                                          case=request['case'])
+                else:
+                    result['profile']['ncu'] = ncu_evidence(Path(request['source']), task_path(request['case']), directory)
             result['profile']['mode'] = 'compiler-resources-and-ncu'
     except StaticRejection as exc:
         result = dict(status='static_rejected',error=str(exc),worker_seconds=time.perf_counter()-start)
@@ -177,6 +193,8 @@ def main():
         result = {"status": status,
                   "error_type": type(exc).__name__, "error": str(exc),
                   "traceback": traceback.format_exc(), "worker_seconds": time.perf_counter() - start}
+        if request.get('protocol',{}).get('diagnostic_feedback')=='compiler-facts-v1':
+            result['compiler_facts']=compiler_facts(type(exc).__name__,str(exc))
     write_json(args.output, result)
 
 
