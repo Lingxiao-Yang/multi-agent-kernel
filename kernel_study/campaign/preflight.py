@@ -4,7 +4,7 @@ import subprocess
 from ..judge.correctness import check_forward
 from ..judge.evaluate import validate
 from ..judge.timing import check_noise, first_call, time_pair
-from ..records import digest, environment, read_json, write_json
+from ..records import digest, environment, normalize_gpu_name, read_json, write_json
 from ..tasks import kernelbench, starts
 
 
@@ -32,7 +32,7 @@ def check_device(plan):
     if len(selected)!=1:
         raise ValueError(f'CUDA device {visible} not found in nvidia-smi inventory')
     uuid,driver = selected[0]
-    if (info['gpu'].lower().replace('-',' ')!=plan['gpu'].lower().replace('-',' ')
+    if (normalize_gpu_name(info['gpu'])!=normalize_gpu_name(plan['gpu'])
             or driver!=plan['driver'] or any(info[k]!=plan[k] for k in ('torch','triton','cuda'))
             or ('device_uuid_sha256' in plan and digest(uuid)!=plan['device_uuid_sha256'])):
         raise ValueError(f'GPU or software differs from registered environment: {driver}, {info}')

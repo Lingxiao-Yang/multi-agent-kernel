@@ -28,7 +28,13 @@ def load_module(path):
 
 
 def task_path(case):
-    return next((upstream('KernelBench')/'KernelBench/level1').glob(f"{case['public_id']}_*.py"))
+    level = case.get('level', 1)
+    if type(level) is not int or level not in (1, 2, 3):
+        raise ValueError('unsupported KernelBench level')
+    matches = list((upstream('KernelBench')/f'KernelBench/level{level}').glob(f"{case['public_id']}_*.py"))
+    if len(matches) != 1:
+        raise ValueError(f'expected one task for level {level}, id {case["public_id"]}')
+    return matches[0]
 
 
 def matvec_path():
@@ -43,7 +49,8 @@ def task_inputs(case, seed):
     with torch.device('cuda'):
         model = task.Model(*task.get_init_inputs()).to(dtype).eval()
         inputs = [x.to(dtype) for x in task.get_inputs()]
-    parameters = [model.ln.weight, model.ln.bias] if case['family']=='layernorm' else []
+    names = case.get('parameter_names', ['ln.weight', 'ln.bias'] if case['family']=='layernorm' else [])
+    parameters = [model.get_parameter(name) for name in names]
     return model, inputs, inputs+parameters
 
 
@@ -60,7 +67,7 @@ from kernel_study.judge.correctness import check_forward
 
 def test_kernel():
     plan = kernelbench.experiment()
-    case = plan['cases'][{str(case['public_id'])!r}]
+    case = {case!r}
     with torch.no_grad():
         model, inputs, buffers = kernelbench.task_inputs(case, plan['validation_seeds'][0])
         check_forward(kernel_function, buffers, model(*inputs), case)

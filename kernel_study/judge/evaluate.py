@@ -66,6 +66,7 @@ def validate(case, source, seeds, stress):
         edges = ['zeros','constant','large','negative']
         if case['family']=='layernorm':
             edges.append('large_offset')
+        edges.extend(case.get('extra_stress_edges', []))
         samples.extend((seeds[0], edge) for edge in edges)
     for seed, edge in samples:
         model,inputs,buffers = task_inputs(case,seed)

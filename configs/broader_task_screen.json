@@ -1,0 +1,15 @@
+{
+  "version": "broader-task-screen-v1",
+  "api_budget_usd": 0,
+  "phase_timeout_s": 1200,
+  "min_reference_headroom": 1.2,
+  "max_self_false_wins_per_20": 1,
+  "selection_rule": "Retain every qualifying task; no selection using agent performance. Freeze a matched-comparison registration before any inference.",
+  "cases": {
+    "l1-89": {"level":1,"public_id":89,"family":"prefix_sum","output_shape":[32768,32768],"dtype":"float32","atol":0.0001,"rtol":0.0001,"extra_stress_edges":["alternating_sign"],"algorithm_directions":["one program per row with a parallel scan","hierarchical block scans with a separate carry propagation pass"]},
+    "l1-82": {"level":1,"public_id":82,"family":"depthwise_conv","output_shape":[16,64,510,510],"dtype":"float32","atol":0.0001,"rtol":0.0001,"parameter_names":["conv2d.weight"],"extra_stress_edges":["alternating_sign"],"algorithm_directions":["direct spatial stencil","spatial tiling and reuse of overlapping input neighborhoods"]},
+    "l1-42": {"level":1,"public_id":42,"family":"overlap_pool","output_shape":[32,64,511,511],"dtype":"float32","atol":0,"rtol":0,"extra_stress_edges":["alternating_sign"],"algorithm_directions":["direct two-dimensional sliding-window reduction","separable horizontal and vertical max reductions"]},
+    "l2-14": {"level":2,"public_id":14,"family":"gemm_sum","output_shape":[1024,1],"dtype":"float32","atol":0.0001,"rtol":0.0001,"parameter_names":["weight"],"extra_stress_edges":["alternating_sign"],"algorithm_directions":["GEMM then output reduction or tiled partial reductions","algebraic reassociation: reduce weights then matrix-vector multiplication, subject to unchanged numerical gates"]},
+    "l2-56": {"level":2,"public_id":56,"family":"gemm_sigmoid_sum","output_shape":[128,1],"dtype":"float32","atol":0.0001,"rtol":0.0001,"parameter_names":["linear.weight","linear.bias"],"extra_stress_edges":["alternating_sign"],"algorithm_directions":["GEMM with fused nonlinear epilogue then row reduction","tile-local output partial sums followed by a separate merge, avoiding a full intermediate matrix"]}
+  }
+}
