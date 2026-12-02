@@ -111,6 +111,17 @@ def test_prior_accounting_rejects_missing_and_duplicate_cohorts(tmp_path):
         runner.prior_usage([tmp_path/'a',tmp_path/'b',tmp_path/'c'])
 
 
+@pytest.mark.parametrize('mutation',['status','lock','ledger'])
+def test_recovery_cannot_reset_a_predecessor_with_possible_api_spend(tmp_path,mutation):
+    write_json(tmp_path/'status.json',{'status':'verification_failed','new_api_calls':0})
+    write_json(tmp_path/'registration.json',{'revision':'original'})
+    assert runner.failed_round_record(tmp_path)['new_api_calls']==0
+    if mutation=='status':write_json(tmp_path/'status.json',{'status':'pilot_incomplete','new_api_calls':0})
+    if mutation=='lock':(tmp_path/'pilot.lock').touch()
+    if mutation=='ledger':(tmp_path/'usage.sqlite3').touch()
+    with pytest.raises(ValueError,match='reconcile'):runner.failed_round_record(tmp_path)
+
+
 def test_prior_accounting_checks_settlements_and_authorized_total(tmp_path):
     import sqlite3
     roots=[tmp_path/str(i) for i in range(3)]

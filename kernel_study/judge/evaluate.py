@@ -17,6 +17,7 @@ from ..tasks.starts import load_native
 from . import timing
 from .correctness import check_forward, fp64_chunks, stress_input
 from .policy import StaticRejection, check_source
+from .scoped_ncu import collect as collect_scoped_ncu
 
 
 def bind(source, buffers):
@@ -30,7 +31,9 @@ def describe_ncu(metrics):
     return dict(metrics=metrics, roofline=RooflineAnalyzer().analyze(last_kernel).to_dict(), kernel_selection='last')
 
 
-def ncu_evidence(source, problem, directory):
+def ncu_evidence(source, problem, directory, *, case=None):
+    if case is not None:
+        return describe_ncu(collect_scoped_ncu(source,case,directory))
     from triton_kernel_agent.opt_worker_component.profiling.kernel_profiler import KernelProfiler
     directory.mkdir(parents=True, exist_ok=True)
     profiler = KernelProfiler(logging.getLogger(__name__), directory, directory)
@@ -164,7 +167,11 @@ def main():
             if 'shared_ncu_metrics' in request:
                 result['profile']['ncu'] = describe_ncu(request['shared_ncu_metrics'])
             else:
-                result['profile']['ncu'] = ncu_evidence(Path(request['source']), task_path(request['case']), directory)
+                if request['protocol'].get('ncu_capture')=='cuda-profiler-api-v1':
+                    result['profile']['ncu'] = ncu_evidence(Path(request['source']), task_path(request['case']), directory,
+                                                          case=request['case'])
+                else:
+                    result['profile']['ncu'] = ncu_evidence(Path(request['source']), task_path(request['case']), directory)
             result['profile']['mode'] = 'compiler-resources-and-ncu'
     except StaticRejection as exc:
         result = dict(status='static_rejected',error=str(exc),worker_seconds=time.perf_counter()-start)

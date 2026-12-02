@@ -80,7 +80,9 @@ def verify_case(case, spec, plan, preflight, directory):
         raise ValueError('preflight input source changed')
     case = dict(case, problem=p.benchmark_problem(p.kernelbench.task_path(case).read_text(),plan['timing']['warmup_ms']),
                 test=p.kernelbench.test_source(case))
-    metrics = p.roles.starting_metrics(directory,source,p.kernelbench.task_path(case))
+    metrics = (p.roles.starting_metrics(directory,source,p.kernelbench.task_path(case),case=case)
+               if spec.get('ncu_capture')=='cuda-profiler-api-v1' else
+               p.roles.starting_metrics(directory,source,p.kernelbench.task_path(case)))
     protocol = p.search_protocol(spec,plan,metrics)
     # Real GPU worker, baseline correctness and fresh endpoint validation; no provider/network.
     positive = search(case,'single',spec['seed'],dict(protocol,candidate_cap=0,call_cap=0),

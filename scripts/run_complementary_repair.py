@@ -59,6 +59,8 @@ def validate_spec(spec):
     if (spec['model']!='gpt-4.1-2025-04-14' or spec['endpoint']!='https://api.openai.com/v1' or
             spec['input_price']!=2 or spec['output_price']!=8):
         raise ValueError('model, endpoint or pricing changed')
+    if spec.get('ncu_capture')!='cuda-profiler-api-v1':
+        raise ValueError('explicit scoped NCU capture required')
     menu=spec['direction_menu']
     if len(menu)!=2 or any(not isinstance(s,str) or not s.strip() for s in menu) or menu[0]==menu[1]:
         raise ValueError('two complementary directions required')
@@ -82,12 +84,24 @@ def registered_case(screen):
     return case,frozen['plan'],selected
 
 
-def registration(screen,roots):
+def failed_round_record(directory):
+    status=read_json(directory/'status.json')
+    if (status.get('status')!='verification_failed' or status.get('new_api_calls')!=0 or
+            (directory/'pilot.lock').exists() or list(directory.rglob('usage.sqlite3'))):
+        raise ValueError('predecessor may have spent money; reconcile before retry')
+    return dict(directory=str(directory.resolve()),status_hash=digest(status),
+                registration_hash=digest(read_json(directory/'registration.json')),new_api_calls=0)
+
+
+def registration(screen,roots,failed_round=None):
     spec=validate_spec(read_json(ROOT/'configs/complementary_repair.json'))
     case,plan,selected=registered_case(screen)
+    if failed_round is None:
+        raise ValueError('recovery requires preserved failed-round evidence')
+    predecessor=failed_round_record(failed_round)
     return dict(spec,revision=subprocess.check_output(['git','-C',str(ROOT),'rev-parse','HEAD'],text=True).strip(),
                 code_hashes=code_hashes(),screen=str(screen.resolve()),history=[str(r.resolve()) for r in roots],
-                prior_usage=prior_usage(roots),selected_screen=selected,case=case,
+                prior_usage=prior_usage(roots),selected_screen=selected,case=case,predecessor=predecessor,
                 candidates_per_condition=8,calls_per_condition=40,token_cap_per_condition=500000,
                 stage_sequence=list(ideas.STAGES),stage_output_caps=ideas.CAPS,
                 prior_conservative_exposure_usd=float(PRIOR_EXPOSURE+EXPECTED_PRIOR))
@@ -101,14 +115,14 @@ def make_protocol(spec,plan,metrics):
     return protocol
 
 
-def verify(output,screen,roots):
+def verify(output,screen,roots,failed_round=None):
     if os.getenv('OPENAI_API_KEY'):
         raise ValueError('verification must run without API credentials')
     output.mkdir(parents=True,exist_ok=False)
     journal=output/'steps.jsonl'
     event(journal,'verification_started',new_api_calls=0)
     try:
-        spec=registration(screen,roots)
+        spec=registration(screen,roots,failed_round)
         write_json(output/'registration.json',spec)
         case,plan,_=registered_case(screen)
         device=p.check_device(plan)
@@ -159,7 +173,8 @@ def report(output,spec):
 def pilot(output):
     spec=read_json(output/'registration.json')
     gate=read_json(output/'verification.json')
-    if (spec!=registration(Path(spec['screen']),[Path(s) for s in spec['history']]) or
+    predecessor=spec.get('predecessor',{}).get('directory')
+    if (spec!=registration(Path(spec['screen']),[Path(s) for s in spec['history']],Path(predecessor) if predecessor else None) or
             gate['status']!='passed' or gate['registration_hash']!=digest(spec) or
             gate['new_api_calls']!=0 or read_json(output/'status.json')['status']!='verified'):
         raise ValueError('verification, registration or prior accounting changed')
@@ -208,11 +223,12 @@ def main():
     parser.add_argument('--output',required=True,type=Path)
     parser.add_argument('--screen',type=Path)
     parser.add_argument('--history',type=Path,nargs=3)
+    parser.add_argument('--failed-round',type=Path)
     args=parser.parse_args()
     if args.phase=='verify':
-        if args.screen is None or args.history is None:
-            parser.error('verify requires screen and three history roots')
-        verify(args.output.resolve(),args.screen.resolve(),[p.resolve() for p in args.history])
+        if args.screen is None or args.history is None or args.failed_round is None:
+            parser.error('verify requires screen, three history roots and failed-round evidence')
+        verify(args.output.resolve(),args.screen.resolve(),[p.resolve() for p in args.history],args.failed_round.resolve())
     else:
         pilot(args.output.resolve())
 

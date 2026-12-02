@@ -228,6 +228,10 @@ def search_protocol(spec, plan, metrics):
                     validation_seeds=plan['validation_seeds'], final_validation_seeds=plan['final_validation_seeds'],
                     model=spec['model'], endpoint=spec['endpoint'],
                     input_usd_per_million=spec['input_price'], output_usd_per_million=spec['output_price'])
+    if spec.get('ncu_capture'):
+        if spec['ncu_capture']!='cuda-profiler-api-v1':
+            raise ValueError('unregistered NCU capture mode')
+        protocol['ncu_capture']=spec['ncu_capture']
     return protocol
 
 

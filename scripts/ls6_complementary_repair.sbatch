@@ -19,6 +19,7 @@ if [[ "$phase" == diagnose ]]; then
 elif [[ "$phase" == verify ]]; then
     python -m scripts.run_complementary_repair verify --output "$work/study" \
         --screen "$SCRATCH/broader-tasks-20261201/study" \
+        --failed-round "$SCRATCH/complementary-repair-20261201/study" \
         --history "$SCRATCH/idea-search-20261130/study" \
                   "$SCRATCH/idea-search-recovery-20261130/study" \
                   "$SCRATCH/independent-ideas-20261201/study"
