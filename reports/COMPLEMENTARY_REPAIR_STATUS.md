@@ -1,4 +1,6 @@
-# Complementary directions and longer repair: initial attempt audited; recovery staged
+# Complementary directions and longer repair: recovery jobs submitted
+
+**Current jobs: verification 3631612 and dependent pilot 3631613. Initial verification failed with $0 API spend; its records are archived. No PR until the paid round is fully analyzed.**
 
 The next pilot uses the qualified **L2/56 GEMM/bias/sigmoid/sum** task. Two seed blocks compare single sequential proposals with multi independent proposals. Both arms receive the same two complementary algorithm directions and alternating assignments, and each gets two four-attempt chains: eight candidate slots and forty API-call slots per condition.
 
@@ -37,3 +39,16 @@ The diagnostic reduced failing elements from 12/10,240 to 7/10,240 with FP64 fin
 Recovery changes profiling capture only: exact judge input/parameter binding, three unprofiled warmups, and one CUDA-profiler API capture window. The model, task, source baseline, seeds, directions, chain lengths, numerical/timing rules and **$3.80 ceiling** stay unchanged. Recovery refuses to reuse the allowance if the previous attempt has any sign of inference. The completed diagnostic will not be rerun. Tests: 283 full-suite CPU tests passed; 39 targeted tests passed, including an added process-group timeout test.
 
 Recovery code: `6582add5491620fa7bf07e458e7375c9bafb0b9b`. **No PRs opened or updated.** Continue waiting for the paid round's full results before preparing a PR.
+
+## Recovery submission
+
+| Job | Phase | Estimated execution after starting | Wall limit |
+|---|---|---|---|
+| **3631612** | Zero-API verification with scoped profiling | 5–15 minutes | 1 hour |
+| **3631613** | Matched single/multi pilot, cap $3.80 | 60–120 minutes | 4 hours |
+
+The paid job uses `afterok:3631612` and automatic cancellation on invalid dependency. Both jobs were queued for resources without start estimates at submission. Estimates exclude queue time. No job-status polling continues after submission.
+
+Remote recovery directory: `/scratch/11957/sheep_in_clouds/complementary-repair-recovery-20261202`; output under `study/` and `complementary-<jobid>.out` / `.err`. [Exact commands, dependency and code revision](../logs/complementary-recovery-submission/submission.json) and full read-only registration are archived. The original directory and completed diagnostic remain unchanged.
+
+The same $3.80 authorization is reserved for this recovery; it is not a second $3.80 allowance. Reconcile these new jobs' ledgers before another paid run or retry. Await completion, collect the full comparison and audit its accounting, then consider a PR.
