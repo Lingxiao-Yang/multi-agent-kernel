@@ -13,6 +13,8 @@ def stress_input(x, edge):
         x.neg_().sub_(1.)
     elif edge == 'large_offset':
         x.mul_(1/32).add_(1024.)
+    elif edge == 'alternating_sign':
+        x[..., 1::2].neg_()
     else:
         raise ValueError(edge)
 
