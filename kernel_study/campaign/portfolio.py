@@ -115,7 +115,10 @@ def run_condition(case, condition, seed, protocol, output, spec, metrics,
                 protocol['call_cap'] != calls_per_attempt * sum(n for _,n in schedule)):
             raise ValueError('chain allocation and condition limits differ')
         for i, (chain_seed, attempts) in enumerate(schedule):
-            allowance, token_allowance = remaining(summaries, spec['condition_cap_usd'], 500000)
+            token_cap = spec.get('token_cap_per_condition', 500000)
+            if type(token_cap) is not int or token_cap <= 0:
+                raise ValueError('positive integer condition token cap required')
+            allowance, token_allowance = remaining(summaries, spec['condition_cap_usd'], token_cap)
             if allowance <= 0 or token_allowance <= 0:
                 raise BudgetExceeded('condition_budget_exhausted')
             directory = output / f'chain-{i}'
