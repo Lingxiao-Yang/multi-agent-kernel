@@ -21,3 +21,5 @@ Remote work directory: `/scratch/11957/sheep_in_clouds/broader-tasks-20261201`. 
 An initial pre-submission checksum check rejected a transcribed expected hash before `sbatch` ran. The runtime archive itself matches the original archived SHA-256 (`9d7d48f17062631c75115ff6d52ccde57c9a306ae010e3e2b0c5107db7574a7a`). The correction and both precheck lock records are preserved; only one job was submitted. [Submission receipt](../logs/broader-task-screen-submission/submission.json) and raw scheduler acknowledgment are archived with checksums.
 
 Work stops after submission and publication of the logs. No GPU result or agent advantage is claimed yet.
+
+Draft PRs: [main #15](https://github.com/Lingxiao-Yang/multi-agent-kernel/pull/15), [results #16](https://github.com/Lingxiao-Yang/multi-agent-kernel/pull/16). GPU validation remains pending.
