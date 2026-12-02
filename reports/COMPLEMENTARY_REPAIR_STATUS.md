@@ -1,4 +1,4 @@
-# Complementary directions and longer repair: jobs submitted
+# Complementary directions and longer repair: initial attempt audited; recovery staged
 
 The next pilot uses the qualified **L2/56 GEMM/bias/sigmoid/sum** task. Two seed blocks compare single sequential proposals with multi independent proposals. Both arms receive the same two complementary algorithm directions and alternating assignments, and each gets two four-attempt chains: eight candidate slots and forty API-call slots per condition.
 
@@ -12,7 +12,7 @@ Validation: 273 tests passed in the full CPU suite (15 GPU/upstream tests exclud
 
 [Design](https://github.com/Lingxiao-Yang/multi-agent-kernel/blob/experiment/complementary-repair/docs/COMPLEMENTARY_REPAIR.md) and [step journal](../logs/complementary_repair_steps.jsonl).
 
-## Submitted jobs
+## Initial submitted jobs (now finished)
 
 | Job | Phase | Expected execution after starting | Wall limit |
 |---|---|---|---|
@@ -27,3 +27,13 @@ Remote directory: `/scratch/11957/sheep_in_clouds/complementary-repair-20261201`
 The login-node read-only registration check reconciled all 550 prior settled calls ($10.964510), verified task eligibility and recorded 53 code hashes before submission. No GPU workload ran on the login node. Actual new inference spending will be reconciled after completion; $3.80 is the total reservation ceiling for this round, not a reported charge.
 
 **No PRs have been opened or updated for this round.** Wait for the user to report completion, retrieve every scheduled job's results, audit the matched protocol and accounting, and only then prepare a PR.
+
+## December 2 audit and recovery
+
+Initial diagnostic job **3631419 completed** in 37 seconds. Verification **3631420 failed** after a 300-second NCU timeout (total runtime 5m35s); dependent pilot **3631421 was canceled before execution**. **No API calls or spending occurred.** There are no new single/multi comparison outcomes.
+
+The diagnostic reduced failing elements from 12/10,240 to 7/10,240 with FP64 final reduction, but neither version passes the registered gate. Both remain excluded. See the [complete initial report](COMPLEMENTARY_REPAIR_INITIAL_REPORT.md) and [audited raw results](../results/complementary_initial_3631419/audit-summary.json).
+
+Recovery changes profiling capture only: exact judge input/parameter binding, three unprofiled warmups, and one CUDA-profiler API capture window. The model, task, source baseline, seeds, directions, chain lengths, numerical/timing rules and **$3.80 ceiling** stay unchanged. Recovery refuses to reuse the allowance if the previous attempt has any sign of inference. The completed diagnostic will not be rerun. Tests: 283 full-suite CPU tests passed; 39 targeted tests passed, including an added process-group timeout test.
+
+Recovery code: `6582add5491620fa7bf07e458e7375c9bafb0b9b`. **No PRs opened or updated.** Continue waiting for the paid round's full results before preparing a PR.
