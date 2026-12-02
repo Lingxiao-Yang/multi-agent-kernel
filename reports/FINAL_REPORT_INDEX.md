@@ -77,3 +77,10 @@ Older status documents retain submission-time history. Prefer the completed repo
 - [SOURCE_PILOT_REPORT.md](SOURCE_PILOT_REPORT.md)
 - [TASK_SELECTION_IDEA_SEARCH_STATUS.md](TASK_SELECTION_IDEA_SEARCH_STATUS.md)
 - [WORK_LOG.md](WORK_LOG.md)
+
+## Integration PRs
+
+- [Code into main: PR #17](https://github.com/Lingxiao-Yang/multi-agent-kernel/pull/17)
+- [Evidence into results: PR #18](https://github.com/Lingxiao-Yang/multi-agent-kernel/pull/18)
+
+Both are open for review; neither has been merged.
