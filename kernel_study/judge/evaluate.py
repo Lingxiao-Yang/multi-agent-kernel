@@ -95,6 +95,8 @@ def evaluate(request):
     import torch
     case, protocol = request['case'], request['protocol']
     torch.backends.cuda.matmul.allow_tf32 = False
+    if protocol.get('precision_policy')=='explicit-ieee-dot-v1':
+        torch.backends.cudnn.allow_tf32 = False
     started = time.perf_counter()
     source = request['source']
     seeds = protocol['final_validation_seeds' if request.get('final') else 'validation_seeds']
